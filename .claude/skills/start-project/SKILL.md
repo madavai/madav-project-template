@@ -30,7 +30,8 @@ If this repository is the template itself (`madav-project-template`), stop and s
    - the project is not set up until `node tools/gate.mjs --ci` passes.
 5. By the project's type:
    - **An agent**: write `agent.py` and `requirements.txt` from the current Agent SDK documentation, never from memory, holding only what the agent needs to run.
-   - **An interface**: it follows the Madav House Theme. Before any screen is built, ask the owner where its values come from.
+   - **Any project with a screen**: take the Madav House Theme in with the skill `update-theme`, before any screen is built.
+     Write the screens' paths into "Screens" in the settings, and into `paths:` of `.claude/rules/house-theme.md`.
 6. Fill in the rest of `CLAUDE.md`: the project's name, "This project's settings" and "Commands". Remove the "Not set up yet" note.
    Leave its first line, `@AGENTS.md`, as it is. Never edit `AGENTS.md`.
 7. Write the status file: who coordinates, and that nothing is merged or running yet.

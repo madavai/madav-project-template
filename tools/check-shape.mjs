@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { themeProblems } from './theme.mjs';
 
 // The budgets. A line's length is counted, so a file cannot stay "short" by growing its lines.
 export const BUDGET = {
@@ -19,7 +20,7 @@ export const BUDGET = {
 // Allowed at the top of every repository: what the template brings, and the usual files of a toolchain.
 const BASE = new Set([
   '.claude', '.github', '.git', '.gitignore', '.gitattributes', '.editorconfig', '.env.example',
-  'AGENTS.md', 'CLAUDE.md', 'README.md', 'LICENSE', 'docs', 'tools',
+  'AGENTS.md', 'CLAUDE.md', 'README.md', 'LICENSE', 'docs', 'tools', 'design',
   'package.json', 'package-lock.json', 'tsconfig.json', 'requirements.txt', 'pyproject.toml', 'agent.py',
 ]);
 
@@ -167,6 +168,25 @@ export function shapeProblems(root) {
         }
       }
     }
+  }
+
+  // The House theme: the project's copy as it was taken in, and no colour written by hand in a screen.
+  problems.push(...themeProblems(root));
+  const screens = /^- Screens: (.+)$/m.exec(project);
+  const where = screens ? [...screens[1].matchAll(/`([^`]+)`/g)].map((m) => matcher(m[1])) : [];
+  if (files && where.length) {
+    const colour = /(?<![&\w])#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b|\b(?:rgba?|hsla?)\(/;
+    const found = [];
+    for (const f of files) {
+      if (found.length >= 10) break;
+      if (f.startsWith('design/house-theme/') || f.includes('.test.')) continue;
+      if (!/\.(css|scss|less|tsx|jsx|ts|js|mjs|html|vue|svelte)$/.test(f) || !where.some((t) => t.test(f)) || !fs.existsSync(at(f))) continue;
+      lines(read(at(f))).forEach((l, i) => {
+        const m = colour.exec(l);
+        if (m && found.length < 10) found.push(`${f}, line ${i + 1}: a colour written by hand (${m[0]}). A screen names a value of the House theme.`);
+      });
+    }
+    problems.push(...found);
   }
   return problems;
 }

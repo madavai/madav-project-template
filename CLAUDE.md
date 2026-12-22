@@ -12,6 +12,8 @@ What the product is: `docs/product.md`.
 - Status file: `docs/status.md`
 - Project type: (not set)
 - A part's shape: (not set)
+- The House theme: (not taken in)
+- Screens: (not set)
 - Who reviews a pull request: the `reviewer` role
 - Workers at once: 2
 - A worker's model: the coordinator chooses; the simpler model for a mechanical step.
