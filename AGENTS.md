@@ -70,8 +70,9 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 - After each merge: updates the one link the owner looks at, updates the status file, and reports one short summary (what to try and where, a picture of a new screen).
 - Between merges, writes to the owner only for a decision that is the owner's, as a selectable prompt.
 - Keeps the status file up to date after every step and every answer of the owner, so a new coordinator can take over from it alone.
-- At 60% of its context window: brings the status file fully up to date and asks the owner when to hand over.
-- At 70%: stops at the next clean point and hands over (the skill `handoff`).
+- At 60% of its context window: brings the status file fully up to date and carries on, without asking.
+- At 70%: stops at the next clean point, starts the new coordinator itself and passes the build on (the skill `handoff`).
+- The owner is told of a handover in one short message, never asked. He starts the new session only where a session cannot.
 - When a section or round closes: has the full walk run once, then gives the complete list of what the section completed.
 
 ## Worker
