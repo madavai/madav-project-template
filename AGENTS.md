@@ -11,7 +11,7 @@ Each rule here is stated as it is in force today. Why it exists is in `docs/refe
 - **Worker**: a coordinator started you with a brief.
 - **Reviewer**: a coordinator asked you to review work you did not build.
 - **Capture session**: you write down the owner's requirements and build nothing.
-- **Walkthrough session**: you run the full walk and deal with what it finds.
+- **Walkthrough session**: you run the full walk and report what it finds.
 
 Read "Everyone", then your own role. The other roles' sections are not yours to follow.
 
@@ -44,7 +44,6 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 - Every option says what speaks for it and what speaks against it.
 - When the owner has said to carry on with all of them, do not ask again.
 - Before building something, say what will be visible and ask its open questions.
-- End every finished piece of work with proposed next steps, as a selectable prompt.
 - Plain words, short, what happened first.
 
 ## Direct session
@@ -53,6 +52,7 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 - Finish and check a build without waiting or asking. Push it, publish it, and say where to look.
 - Merge when the owner says the build is good (the skill `merge-and-report`).
 - After every merge, give the complete list of what was completed.
+- End every finished piece of work with proposed next steps, as a selectable prompt. A coordinator does not: it builds on.
 - One session per step of a long build. Say when it is time for a new session, at a clean point.
 - Run the full walk once before the session closes (the skill `full-walk`), and fix what it finds.
 
@@ -102,7 +102,8 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 ## Walkthrough session
 
 - Runs the full walk on the built page and on the published link (the skill `full-walk`).
-- Reports what it finds to the coordinator, or to the owner when there is no coordinator.
+- Reports what it finds to the coordinator, who hands each fix to a worker.
+- With no coordinator: fixes what it finds itself, and reports to the owner.
 
 ## Madav standards
 
