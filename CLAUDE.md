@@ -11,6 +11,7 @@ What the product is: `docs/product.md`.
 
 - Status file: `docs/status.md`
 - Project type: (not set)
+- A part's shape: (not set)
 - Who reviews a pull request: the `reviewer` role
 - Workers at once: 2
 - A worker's model: the coordinator chooses; the simpler model for a mechanical step.
@@ -28,6 +29,9 @@ What the product is: `docs/product.md`.
 
 ## Where things are
 
+The layout. One line a part: its path in backticks, then what it is for. `packages/*` means every folder inside is a part.
+The shape check holds the project to it: nothing new at the top, and every part in its shape.
+
 (not set)
 
 ## Project rules
@@ -36,7 +40,9 @@ What the product is: `docs/product.md`.
 
 ## Instruction files
 
+- This file and `AGENTS.md` are locked: a change to either asks the owner first. A worker proposes a rule to its coordinator.
 - Add a line to this file only when the same mistake happened twice. Never what can be read from the code.
+- A rule says what holds now. Its date, the owner's words and the reason go into `docs/decisions.md`.
 - A rule for one part of the project goes in `.claude/rules/<subject>.md`, with `paths:` naming the files it is for.
 - Name a rule file by its subject, never by the step that built it. One short line a rule.
 - The sizes are held by the shape check. A file that grows past its budget is split, not squeezed into longer lines.

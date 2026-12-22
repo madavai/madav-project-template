@@ -12,7 +12,7 @@ The brief says, in this order:
 
 1. **Why**: the observation numbers it builds, and the owner's words that matter.
 2. **What the owner will see**: where to look and what is new, point by point.
-3. **What to build**: the files and the parts, by name.
+3. **What to build**: the files and the parts, by name, where the skill `add-feature` said the feature lands.
 4. **What not to do, and who else is in these files**: the parts to leave alone, and other sessions' open work on the same files.
 5. **The checks**: the targeted checks to run.
 6. **The report**: what the worker sends back.

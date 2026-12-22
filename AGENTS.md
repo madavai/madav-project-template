@@ -22,6 +22,8 @@ Read "Everyone", then your own role. The other roles' sections are not yours to 
 - If it is not in the repository, it is not known. Never rely on an earlier chat or on a summary.
 - No assumptions. A fact that is missing is checked or asked, never invented.
 - Stay inside the request. A change touches only the part the owner named, and nothing is built beyond it.
+- Before building a feature, decide where it lands (the skill `add-feature`). The layout in `CLAUDE.md` is followed, never improvised.
+- `CLAUDE.md` and `AGENTS.md` change only on the owner's yes. A rule you think is missing is proposed, never written in.
 - Never remove a capability already built, also when redesigning.
 - When the owner says "remove", ask how far it goes: off the screen only, or out of the codebase. Say first what depends on it. Nothing is left half removed.
 - Nothing is done without evidence: test output, a screenshot, or a file to open.

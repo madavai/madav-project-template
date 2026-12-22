@@ -1,5 +1,9 @@
 {
   "permissions": {
+    "ask": [
+      "Edit(./CLAUDE.md)",
+      "Edit(./AGENTS.md)"
+    ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",

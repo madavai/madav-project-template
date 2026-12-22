@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// The shape check. Instruction files stay small, a rule file names the files it is for,
-// and an agent project has its two files. Run it with: node tools/check-shape.mjs
+// The shape check. Instruction files stay small, a rule file names the files it is for, the project keeps
+// to its layout, and an agent project has its two files. Run it with: node tools/check-shape.mjs
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +13,15 @@ export const BUDGET = {
   status: { lines: 150, line: 300 },      // the status file CLAUDE.md names
   rule: { bytes: 8 * 1024, line: 300 },   // .claude/rules/**/*.md
   skill: { bytes: 10 * 1024 },            // .claude/skills/*/SKILL.md
+  load: { bytes: 24 * 1024 },             // all the rule files one file of the project brings with it
 };
+
+// Allowed at the top of every repository: what the template brings, and the usual files of a toolchain.
+const BASE = new Set([
+  '.claude', '.github', '.git', '.gitignore', '.gitattributes', '.editorconfig', '.env.example',
+  'AGENTS.md', 'CLAUDE.md', 'README.md', 'LICENSE', 'docs', 'tools',
+  'package.json', 'package-lock.json', 'tsconfig.json', 'requirements.txt', 'pyproject.toml', 'agent.py',
+]);
 
 const read = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 const lines = (text) => text.replace(/\n$/, '').split('\n');
@@ -38,6 +47,33 @@ function sized(problems, name, text, budget) {
   }
 }
 
+// The files of the project: what git tracks, and what is new and not ignored. Null outside a git checkout.
+function projectFiles(root) {
+  const run = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  const kept = run('ls-files');
+  if (kept.status !== 0) return null;
+  const fresh = run('ls-files', '--others', '--exclude-standard');
+  return (kept.stdout + (fresh.status === 0 ? fresh.stdout : '')).split('\n').filter(Boolean);
+}
+
+// The lines under "## <title>" in CLAUDE.md, up to the next heading of the same level.
+function section(text, title) {
+  const ls = lines(text);
+  const start = ls.indexOf(`## ${title}`);
+  if (start < 0) return [];
+  const rest = ls.slice(start + 1);
+  const end = rest.findIndex((l) => l.startsWith('## '));
+  return end < 0 ? rest : rest.slice(0, end);
+}
+
+// A paths: pattern as a test: ** crosses folders, * stays inside one.
+function matcher(pattern) {
+  const body = pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*\*\//g, '\u0000').replace(/\*\*/g, '\u0001').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]')
+    .replace(/\u0000/g, '(?:.*/)?').replace(/\u0001/g, '.*');
+  return new RegExp(`^${body}$`);
+}
+
 export function shapeProblems(root) {
   const problems = [];
   const at = (...p) => path.join(root, ...p);
@@ -57,11 +93,20 @@ export function shapeProblems(root) {
   const status = /^- Status file: `([^`]+)`/m.exec(project);
   if (status && fs.existsSync(at(status[1]))) sized(problems, status[1], read(at(status[1])), BUDGET.status);
 
+  // The rule files: each small, each naming the files it is for.
+  const rules = [];
   for (const f of walk(at('.claude', 'rules')).filter((p) => p.endsWith('.md'))) {
     const text = read(f);
     sized(problems, rel(f), text, BUDGET.rule);
     const front = /^---\n([\s\S]*?)\n---\n/.exec(text);
-    if (!front || !/^paths:/m.test(front[1])) problems.push(`${rel(f)}: a rule file names the files it is for, with paths: at its top`);
+    if (!front || !/^paths:/m.test(front[1])) {
+      problems.push(`${rel(f)}: a rule file names the files it is for, with paths: at its top`);
+      continue;
+    }
+    const after = front[1].slice(front[1].indexOf('paths:') + 6);
+    let patterns = [...after.matchAll(/["']([^"']+)["']/g)].map((m) => m[1]);
+    if (!patterns.length) patterns = [...after.matchAll(/^\s*-\s*(\S+)\s*$/gm)].map((m) => m[1]);
+    rules.push({ name: rel(f), bytes: Buffer.byteLength(text), tests: patterns.map(matcher) });
   }
 
   const skills = at('.claude', 'skills');
@@ -81,6 +126,46 @@ export function shapeProblems(root) {
   if (/^- Project type: agent\b/m.test(project)) {
     for (const f of ['agent.py', 'requirements.txt']) {
       if (!fs.existsSync(at(f))) problems.push(`${f} is missing: an agent project has agent.py and requirements.txt at its top`);
+    }
+  }
+
+  const files = projectFiles(root);
+
+  // What one file brings with it: all the rule files whose paths name it, added up.
+  if (files && rules.length) {
+    const worst = new Map();
+    for (const f of files) {
+      const hit = rules.filter((r) => r.tests.some((t) => t.test(f)));
+      const total = hit.reduce((sum, r) => sum + r.bytes, 0);
+      if (total <= BUDGET.load.bytes) continue;
+      const key = hit.map((r) => r.name).join(', ');
+      const seen = worst.get(key) || { file: f, total, count: 0 };
+      seen.count += 1;
+      worst.set(key, seen);
+    }
+    for (const [key, w] of [...worst].slice(0, 5)) {
+      problems.push(`${w.file}${w.count > 1 ? ` and ${w.count - 1} more` : ''}: loads ${w.total} bytes of rules (${key}); the budget is ${BUDGET.load.bytes}. Narrow their paths or split them by subject.`);
+    }
+  }
+
+  // The layout: nothing new at the top, and every part in its shape.
+  const layout = section(project, 'Where things are').map((l) => /^- `([^`]+)`/.exec(l)).filter(Boolean).map((m) => m[1]);
+  if (layout.length) {
+    const allowed = new Set([...BASE, ...layout.map((p) => p.split('/')[0])]);
+    const tops = files ? new Set(files.map((f) => f.split('/')[0])) : new Set(fs.readdirSync(root).filter((n) => n !== 'node_modules' && n !== '.venv'));
+    for (const top of [...tops].sort()) {
+      if (!allowed.has(top)) problems.push(`${top}: not in the layout. Move it into a part, or add it to "Where things are" in CLAUDE.md on the owner's yes.`);
+    }
+    const shape = /^- A part's shape: (.+)$/m.exec(project);
+    const needs = shape ? [...shape[1].matchAll(/`([^`]+)`/g)].map((m) => m[1].replace(/\/$/, '')) : [];
+    for (const holder of layout.filter((p) => p.endsWith('/*')).map((p) => p.slice(0, -2))) {
+      if (!needs.length || !fs.existsSync(at(holder))) continue;
+      for (const e of fs.readdirSync(at(holder), { withFileTypes: true })) {
+        if (!e.isDirectory() || e.name.startsWith('.') || e.name === 'node_modules') continue;
+        for (const need of needs) {
+          if (!fs.existsSync(at(holder, e.name, need))) problems.push(`${holder}/${e.name}: is missing ${need}. Every part has ${needs.join(', ')}.`);
+        }
+      }
     }
   }
   return problems;
