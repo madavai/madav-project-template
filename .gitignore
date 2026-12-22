@@ -1,0 +1,11 @@
+# Secrets never go into the repository.
+.env
+.env.*
+!.env.example
+
+# What a machine makes for itself.
+node_modules/
+.venv/
+.claude/.gate-state.json
+.claude/.setup-stamp
+.claude/settings.local.json

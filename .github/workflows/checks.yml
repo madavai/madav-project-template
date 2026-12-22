@@ -1,0 +1,19 @@
+name: checks
+
+# Every pull request is checked before it can merge. Protect main on GitHub so this check is required.
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set-up
+        run: node tools/setup.mjs
+      - name: The shape check and the project's checks
+        run: node tools/gate.mjs --ci

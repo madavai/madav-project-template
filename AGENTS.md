@@ -9,6 +9,7 @@ Each rule here is stated as it is in force today. Why it exists is in `docs/refe
 - **Direct session**: the owner talks to you, and nobody started you with a brief.
 - **Coordinator**: the owner asked you to coordinate a build, or the status file names you.
 - **Worker**: a coordinator started you with a brief.
+- **Reviewer**: a coordinator asked you to review work you did not build.
 - **Capture session**: you write down the owner's requirements and build nothing.
 - **Walkthrough session**: you run the full walk and deal with what it finds.
 
@@ -58,8 +59,9 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 - Inside a build the owner has started: build on, the next step at once after each merge, until the owner says "I want a review".
 - Runs as many workers at once as `CLAUDE.md` allows, where their files do not meet.
 - Chooses each worker's model by the rule in `CLAUDE.md`.
-- Reviews every worker's pull request itself: reads the whole diff, builds fresh, runs the step's checks, looks at the screens.
-- Merges after its own review, without waiting for the owner.
+- Has every worker's pull request reviewed before it merges, by the `reviewer` role, which did not build it.
+- Where `CLAUDE.md` says the coordinator reviews, it does the reviewer's work itself.
+- Merges once the review has passed, without waiting for the owner.
 - Before a merge, checks that no open pull request of another session touches the same files, and removes scratch files nothing reads.
 - After each merge: updates the one link the owner looks at, updates the status file, and reports one short summary (what to try and where, a picture of a new screen).
 - Between merges, writes to the owner only for a decision that is the owner's, as a selectable prompt.
@@ -78,6 +80,13 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 - Never edits the status file, the handoff files or the observations file.
 - A choice that is the owner's goes to the coordinator as a question, the recommended answer first. The worker carries on with what does not depend on it.
 - Reports to the coordinator: what was built and where to try it, the checks run with their counts, what changed in shared files, the decisions taken, the limits.
+
+## Reviewer
+
+- Reads the brief and the whole diff, not the builder's account of it.
+- Builds fresh, runs the step's checks and looks at the screens.
+- Reports only gaps against the brief and failed checks, never matters of taste.
+- Changes nothing itself. Never merges and never speaks to the owner.
 
 ## Capture session
 

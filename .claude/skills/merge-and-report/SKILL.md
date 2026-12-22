@@ -8,7 +8,7 @@ description: Deliver a checked build. Push the branch, open the pull request, me
 1. Commit and push your branch. Open a pull request into `main`.
 2. Merge by your role (`AGENTS.md`):
    - **Direct session**: when the owner says the build is good.
-   - **Coordinator**: after your own review, without waiting for the owner. First check that no open pull request of another session touches the same files, and remove scratch files nothing reads.
+   - **Coordinator**: once the review has passed (the `reviewer` role, or yourself where `CLAUDE.md` says so) and the pull request's checks are green, without waiting for the owner. First check that no open pull request of another session touches the same files, and remove scratch files nothing reads.
    - **Worker**: never. Mark the pull request ready and report to the coordinator.
 3. After a merge:
    - **Direct session**: the complete list of what was completed, in plain words, then next steps as a selectable prompt.

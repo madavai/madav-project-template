@@ -5,9 +5,11 @@ description: Check one change or one step with the targeted checks of the part t
 
 # Check a step
 
-1. Run the targeted checks `CLAUDE.md` names under "Commands", for the part you touched only.
-2. If a screen changed, look at it: a screenshot in light, in dark and at phone width.
-3. Fix what fails and run the same checks again. A check that already failed on `main` before your change is reported, never hidden.
-4. Show the evidence: the commands run, their counts, the screenshots.
+1. Run the shape check: `node tools/check-shape.mjs`.
+2. Run the targeted checks `CLAUDE.md` names under "Commands", for the part you touched only.
+3. If a screen changed, look at it: a screenshot in light, in dark and at phone width.
+4. Fix what fails and run the same checks again. A check that already failed on `main` before your change is reported, never hidden.
+5. Show the evidence: the commands run, their counts, the screenshots.
 
 If `CLAUDE.md` names no targeted check, say so and ask the coordinator or the owner. Never mark a step done without a check.
+The gate (`tools/gate.mjs`) runs the fast checks again when you finish. Never go around it.
