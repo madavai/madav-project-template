@@ -12,6 +12,7 @@ export const BUDGET = {
   rulebook: { lines: 120, line: 200 },    // AGENTS.md
   project: { lines: 150, line: 300 },     // CLAUDE.md
   status: { lines: 150, line: 300 },      // the status file CLAUDE.md names
+  readme: { lines: 80, line: 300 },       // README.md, the page for a person
   rule: { bytes: 8 * 1024, line: 300 },   // .claude/rules/**/*.md
   skill: { bytes: 10 * 1024 },            // .claude/skills/*/SKILL.md
   load: { bytes: 24 * 1024 },             // all the rule files one file of the project brings with it
@@ -89,6 +90,16 @@ export function shapeProblems(root) {
     project = read(at('CLAUDE.md'));
     sized(problems, 'CLAUDE.md', project, BUDGET.project);
     if (lines(project).find((l) => l.trim() !== '') !== '@AGENTS.md') problems.push('CLAUDE.md: its first line must be @AGENTS.md');
+  }
+
+  // The page for a person: short, and with its three parts.
+  if (!fs.existsSync(at('README.md'))) problems.push('README.md is missing: the page that says in plain words what the project is');
+  else {
+    const page = read(at('README.md'));
+    sized(problems, 'README.md', page, BUDGET.readme);
+    for (const part of ['What it is', 'How to try it', 'Where things are']) {
+      if (!lines(page).includes(`## ${part}`)) problems.push(`README.md: the part "## ${part}" is missing`);
+    }
   }
 
   const status = /^- Status file: `([^`]+)`/m.exec(project);

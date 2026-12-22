@@ -27,6 +27,8 @@ Read "Everyone", then your own role. The other roles' sections are not yours to 
 - Never remove a capability already built, also when redesigning.
 - When the owner says "remove", ask how far it goes: off the screen only, or out of the codebase. Say first what depends on it. Nothing is left half removed.
 - Nothing is done without evidence: test output, a screenshot, or a file to open.
+- A fix comes with a check that fails without it. Fix the cause where it lives, never the symptom.
+- `README.md` says in plain words what the project is, how to try it and where things are. A change that makes it untrue updates it.
 - Check each change with the targeted checks of the part you touched (the skill `check-step`). Never the full walk for one change.
 - Every parallel session works on its own branch, never on `main`.
 - A recorded decision is not reopened without the owner.

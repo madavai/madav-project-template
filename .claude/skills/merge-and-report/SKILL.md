@@ -5,7 +5,8 @@ description: Deliver a checked build. Push the branch, open the pull request, me
 
 # Merge and report
 
-1. Commit and push your branch. Open a pull request into `main`.
+1. If the change makes `README.md` untrue (what the project is, how to try it, where things are), bring it up to date first.
+   Then commit and push your branch, and open a pull request into `main`.
 2. Merge by your role (`AGENTS.md`):
    - **Direct session**: when the owner says the build is good.
    - **Coordinator**: once the review has passed (the `reviewer` role, or yourself where `CLAUDE.md` says so) and the pull request's checks are green, without waiting for the owner. First check that no open pull request of another session touches the same files, and remove scratch files nothing reads.
