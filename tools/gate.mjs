@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { shapeProblems } from './check-shape.mjs';
+import { openProblems } from './check-shape.mjs';
 
 // The project's fast checks, one command each. The skill start-project fills this in, for example ['npm test'].
 export const CHECKS = [];
@@ -33,7 +33,7 @@ function fingerprint() {
 }
 
 function failures() {
-  const out = shapeProblems(root);
+  const out = openProblems(root);
   for (const cmd of CHECKS) {
     const r = spawnSync(cmd, { cwd: root, shell: true, encoding: 'utf8', timeout: 150000, maxBuffer: 64 * 1024 * 1024 });
     if (r.status !== 0) {

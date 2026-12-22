@@ -202,9 +202,32 @@ export function shapeProblems(root) {
   return problems;
 }
 
+// The known debts: what an older project still owed when it took the template in (tools/shape-debts.json).
+// They are let through, and they may only shrink: a new problem fails, and so does a debt that no longer holds.
+const DEBTS = 'tools/shape-debts.json';
+export function openProblems(root) {
+  const all = shapeProblems(root);
+  const file = path.join(root, DEBTS);
+  if (!fs.existsSync(file)) return all;
+  let debts;
+  try { debts = JSON.parse(read(file)).debts || []; } catch { return [...all, `${DEBTS} cannot be read`]; }
+  const open = all.filter((p) => !debts.includes(p));
+  for (const d of debts) {
+    if (!all.includes(d)) open.push(`A debt that no longer holds. Remove it from ${DEBTS}, or put the smaller one in its place: ${d}`);
+  }
+  return open;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const problems = shapeProblems(root);
+  if (process.argv.includes('--record-debts')) {
+    // Only for the skill adopt-template, once, when an existing project takes the template in.
+    const debts = shapeProblems(root).sort();
+    fs.writeFileSync(path.join(root, DEBTS), `${JSON.stringify({ debts }, null, 2)}\n`);
+    console.log(`${debts.length} known debts written to ${DEBTS}. They may only shrink.`);
+    process.exit(0);
+  }
+  const problems = openProblems(root);
   if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
   console.log('The shape check passes.');
 }
