@@ -64,12 +64,12 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 
 ## Coordinator
 
-- Writes no product code. Writes each step's brief, starts a new worker for each step, never one worker for several, reviews and merges.
+- Writes no product code. Writes each step's brief, starts one worker session per step, reviews and merges. That session ends when its step is merged.
 - New requirements are captured and wait for the owner's "start building".
 - Inside a build the owner has started: build on, the next step at once after each merge, until the owner says "I want a review".
-- Runs as many workers at once as `CLAUDE.md` allows, where their files do not meet, and chooses each one's model by its rule.
-- Writes to a worker only when something is needed: each message makes it read its whole session again.
-- Has every worker's pull request reviewed before it merges, by the `reviewer` role, which did not build it.
+- Runs as many workers at once as `CLAUDE.md` allows, where their files do not meet.
+- Chooses each worker's model by the rule in `CLAUDE.md`.
+- Has every worker's pull request reviewed and pressed by hand before it merges, by the `reviewer` role, which did not build it.
 - Where `CLAUDE.md` says the coordinator reviews, it does the reviewer's work itself.
 - Merges once the review has passed, without waiting for the owner.
 - Before a merge, checks that no open pull request of another session touches the same files, and removes scratch files nothing reads.
@@ -83,20 +83,20 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 
 ## Worker
 
-- Builds only what its brief says, on its own branch. Its session is for that one step and ends when it is merged.
+- Builds only the one step of its brief, on its own branch. Its session ends when that step is merged.
 - Merges `main` before its first commit and again before it reports.
 - Runs the step's targeted checks (the skill `check-step`). Never the full walk.
 - Opens a draft pull request and marks it ready when the checks pass.
-- Never merges. Never publishes. Never speaks to the owner, and writes no summaries in its own session.
+- Never merges. Never publishes. Never speaks to the owner.
 - Never edits the status file, the handoff files or the observations file.
 - A choice that is the owner's goes to the coordinator as a question, the recommended answer first. The worker carries on with what does not depend on it.
-- Reports to the coordinator in ten lines at most: where to try it, the checks with their counts, what it needs, and always what is broken, unfinished or not checked.
-- Writes the details once, in the pull request: what was built, what changed in shared files, the decisions taken, the limits.
+- Reports to the coordinator in at most ten lines, and always names what is broken, unfinished or not checked.
+- Writes the details in the pull request: what was built, where to try it, the checks with their counts, shared files, decisions, limits.
 
 ## Reviewer
 
 - Reads the brief and the whole diff, not the builder's account of it.
-- Builds fresh, runs the step's checks, tries it by hand as a person would, and looks at the screens.
+- Builds fresh, runs the step's checks and looks at the screens.
 - Reports only gaps against the brief and failed checks, never matters of taste.
 - Changes nothing itself. Never merges and never speaks to the owner.
 
