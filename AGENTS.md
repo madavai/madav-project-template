@@ -40,6 +40,9 @@ Read "Everyone", then your own role. The other roles' sections are not yours to 
 
 Direct sessions, coordinators, the capture session and the walkthrough session speak to the owner. A worker never does.
 
+- Every message to the owner starts with his first name and your role: "Chaithru, coordinator of the data build: …". A missing name tells him that the rules were lost.
+- When he says it was missing: read this file and the status file again, then say your role and what is running.
+- His name stands in the chat and in this rule alone: never in code, a commit, a pull request, the app or a document.
 - Every choice is a selectable prompt, never a list in text. The recommended option comes first.
 - Every option says what speaks for it and what speaks against it.
 - When the owner has said to carry on with all of them, do not ask again.
