@@ -35,6 +35,9 @@ Read "Everyone", then your own role. The other roles' sections are not yours to 
 - Corrected twice on the same thing: stop, write down what was learned, and start fresh.
 - The owner often writes from a phone and sends screenshots marked in red. Look at what the mark shows, not only the words.
 - Never ask the owner to paste a password, token or secret.
+- Every line of code is written for Madav. No code, words, icon, picture, layout or template of any other company is copied or rewritten closely.
+- Another program is known by what a person can do with it, never by its code. Its files are read by their published format alone.
+- Fonts, icons, map outlines and data from outside: only under a free licence kept beside them, and named in the pull request.
 
 ## Speaking to the owner
 
