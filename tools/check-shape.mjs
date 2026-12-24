@@ -11,7 +11,7 @@ import { themeProblems } from './theme.mjs';
 export const BUDGET = {
   rulebook: { lines: 120, line: 200 },    // AGENTS.md
   project: { lines: 150, line: 300 },     // CLAUDE.md
-  status: { lines: 150, line: 300 },      // the status file CLAUDE.md names
+  status: { lines: 150, line: 300 },      // the status file CLAUDE.md names, and docs/status-<build>.md, one a build
   readme: { lines: 80, line: 300 },       // README.md, the page for a person
   rule: { bytes: 8 * 1024, line: 300 },   // .claude/rules/**/*.md
   skill: { bytes: 10 * 1024 },            // .claude/skills/*/SKILL.md
@@ -103,7 +103,20 @@ export function shapeProblems(root) {
   }
 
   const status = /^- Status file: `([^`]+)`/m.exec(project);
-  if (status && fs.existsSync(at(status[1]))) sized(problems, status[1], read(at(status[1])), BUDGET.status);
+  const pages = new Set(status && fs.existsSync(at(status[1])) ? [status[1]] : []);
+  if (fs.existsSync(at('docs'))) {
+    for (const name of fs.readdirSync(at('docs'))) {
+      if (/^status.*\.md$/i.test(name)) pages.add(`docs/${name}`);
+    }
+  }
+  for (const page of [...pages].sort()) {
+    const text = read(at(page));
+    sized(problems, page, text, BUDGET.status);
+    if (!/^docs\/status(-[a-z0-9]+)*\.md$/.test(page) && page !== status?.[1]) problems.push(`${page}: a build's status file is docs/status-<build>.md, in small letters`);
+    for (const part of ['Which build', 'Who coordinates', 'Running', 'Waiting for the owner']) {
+      if (pages.size > 1 && !lines(text).includes(`## ${part}`)) problems.push(`${page}: the part "## ${part}" is missing`);
+    }
+  }
 
   // The rule files: each small, each naming the files it is for.
   const rules = [];

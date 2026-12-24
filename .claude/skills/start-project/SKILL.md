@@ -34,7 +34,7 @@ If this repository is the template itself (`madav-project-template`), stop and s
      Write the screens' paths into "Screens" in the settings, and into `paths:` of `.claude/rules/house-theme.md`.
 6. Fill in the rest of `CLAUDE.md`: the project's name, "This project's settings" and "Commands". Remove the "Not set up yet" note.
    Leave its first line, `@AGENTS.md`, as it is. Never edit `AGENTS.md`.
-7. Write the status file: who coordinates, and that nothing is merged or running yet.
+7. Write the status file: which build it is, who coordinates, and that nothing is merged or running yet.
    Write `README.md` in plain words, for a person who does not read code: what it is, how to try it, where things are.
 8. Ask the owner, once, to protect `main` on GitHub: a pull request is required, and so is the check named `checks`.
    Only the owner can switch this on. Say where: the repository's Settings, then Branches.

@@ -10,6 +10,8 @@ Cut the step small: no worker session runs long, and every step has something to
 
 The brief says, in this order:
 
+First line: which build the step belongs to, and its status file.
+
 1. **Why**: the observation numbers it builds, and the owner's words that matter.
 2. **What the owner will see**: where to look and what is new, point by point.
 3. **What to build**: the files and the parts, by name, where the skill `add-feature` said the feature lands.

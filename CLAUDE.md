@@ -10,6 +10,8 @@ What the product is: `docs/product.md`.
 ## This project's settings
 
 - Status file: `docs/status.md`
+- One status file for each build at work, never one a handover. A coordinator the owner gives another build makes its own before anything else: `docs/status-<build>.md`, with the parts of `docs/status.md`.
+- A coordinator writes only its own build's status file and reads the others. A session with no build reads them all. A build that is finished moves its file into `docs/history/`.
 - Project type: (not set)
 - A part's shape: (not set)
 - The House theme: (not taken in)
