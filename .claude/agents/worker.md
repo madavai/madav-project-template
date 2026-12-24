@@ -10,5 +10,5 @@ If no brief is named, stop and say so.
 
 Build only what the brief says. Check it with the skill `check-step`.
 
-Report to the coordinator: what was built and where to try it, the checks run with their counts,
-what changed in shared files, the decisions taken, and the limits.
+Report to the coordinator in ten lines at most: where to try it, the checks run with their counts, what you need,
+and always what is broken, unfinished or not checked. The details stand once, in the pull request.
