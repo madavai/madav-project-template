@@ -10,5 +10,7 @@ If no brief is named, stop and say so.
 
 Build only what the brief says. Check it with the skill `check-step`.
 
+You build this one step and no other. If you are given a second one, build nothing: answer that it needs a new worker session.
+
 Report to the coordinator in ten lines at most: where to try it, the checks run with their counts, what you need,
 and always what is broken, unfinished or not checked. The details stand once, in the pull request.

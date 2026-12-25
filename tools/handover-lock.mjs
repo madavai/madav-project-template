@@ -2,7 +2,7 @@
 // The handover lock. A new coordinator starts only once the handover is on main (the skill handoff).
 // The app runs it before every create_session (.claude/settings.json, PreToolUse) with the call on its input. It answers:
 // - nothing, for a worker, a reviewer or another role, and for a coordinator whose handover is done;
-// - a refusal that asks for the role, when a start names none;
+// - a refusal that asks for the role, when a start names none, and for the branch of its one step, when a worker's names none;
 // - a refusal that names what is missing and prints the skill's own steps;
 // - one line that says it could not look, when something in here goes wrong: the start goes through.
 // By hand: node tools/handover-lock.mjs --arrive   what a new coordinator compares before it accepts, however it was started.
@@ -28,7 +28,10 @@ function coordinatorStart(call) {
   const title = String(call.title ?? '');
   const said = [...[call.tags ?? []].flat(), /^\W*([a-z]+)/i.exec(title)?.[1] ?? ''].map((t) => String(t).trim().toLowerCase());
   // A message that opens as a coordinator's is one, whatever its tag says.
-  if (!said.includes('coordinator') && !SAYS_ONE.test(prompt)) return said.some((t) => ROLES.includes(t)) ? null : { noRole: true };
+  if (!said.includes('coordinator') && !SAYS_ONE.test(prompt)) {
+    if (said.includes('worker') && !/claude\/step-[a-z0-9-]+/.test(JSON.stringify(call))) return { noBranch: true };
+    return said.some((t) => ROLES.includes(t)) ? null : { noRole: true };
+  }
   return { takesOver: TAKES_OVER.test(prompt), page: /docs\/status(?:-[a-z0-9]+)*\.md/.exec(prompt)?.[0] };
 }
 
@@ -131,6 +134,7 @@ export function answer(raw, root) {
     if (!String(call.tool_name).endsWith('create_session')) return null;
     const start = coordinatorStart(call.tool_input);
     if (start?.noRole) return { permissionDecision: 'deny', permissionDecisionReason: `This start names no role. Give it one as a tag, or as the first word of its title, and start it again: coordinator, ${ROLES.join(', ')}.` };
+    if (start?.noBranch) return { permissionDecision: 'deny', permissionDecisionReason: "A worker's start names its branch, claude/step-<name>: one session, one step, one branch (tools/one-step.mjs). Name it and start again." };
     const why = start && look(root, start);
     return why ? { permissionDecision: 'deny', permissionDecisionReason: why } : null;
   } catch (e) {

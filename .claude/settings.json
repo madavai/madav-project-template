@@ -56,6 +56,16 @@
             "timeout": 60
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/one-step.mjs\" || true",
+            "timeout": 40
+          }
+        ]
       }
     ]
   }

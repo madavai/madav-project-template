@@ -15,7 +15,7 @@ jobs:
           node-version: 22
       - name: Set-up
         run: node tools/setup.mjs
-      - name: The handover lock's own checks
-        run: node --test tools/handover-lock.test.mjs
+      - name: The handover lock's and the one-step rule's own checks
+        run: node --test tools/handover-lock.test.mjs tools/one-step.test.mjs
       - name: The shape check and the project's checks
         run: node tools/gate.mjs --ci

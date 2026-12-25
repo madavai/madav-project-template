@@ -143,9 +143,10 @@ test('a role is never guessed: a start that names none is asked for it', () => {
   ]) assert.match(run(root, call).permissionDecisionReason, /names no role/, call.title);
   refused(run(root, { title: 'Coordinator 3', prompt: 'Read docs/status.md.' }), /has no part/);
   refused(run(root, { tags: ['worker'], prompt: 'Take over as coordinator of the store.' }), /has no part/);
+  assert.match(run(root, { tags: ['worker'], prompt: 'You are the worker of S5.' }).permissionDecisionReason, /names its branch/);
   for (const call of [
-    { title: 'S5: the basket', tags: ['worker'], prompt: `You are the worker of S5. Your coordinator is ${NOW}. It blocks "Take over as coordinator of the store".` },
-    { title: 'Worker S5: the basket', prompt: `Report to the coordinator, ${NOW}.` },
+    { title: 'S5: the basket', tags: ['worker'], prompt: `You are the worker of S5, branch claude/step-s5. Your coordinator is ${NOW}. It blocks "Take over as coordinator of the store".` },
+    { title: 'Worker S5: the basket', prompt: `Build it on claude/step-s5. Report to the coordinator, ${NOW}.` },
     { title: 'Review S4', tags: ['store', 'Reviewer'], prompt: 'You are the reviewer of S4, which you did not build.' },
   ]) assert.equal(run(root, call), null, call.title);
 });

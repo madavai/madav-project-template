@@ -19,6 +19,8 @@ First line: which build the step belongs to, and its status file.
 5. **The checks**: the targeted checks to run.
 6. **The report**: what the worker sends back.
 
+Its worker is always a new session, never one that already built a step, and works on the branch `claude/step-<name>`, which the start names.
+A worker's commits on another branch, or after its step is merged, are refused (`tools/one-step.mjs`).
 Start its session with the tag `worker` (a reviewer's with `reviewer`): a start that names no role is refused.
 Before the brief is final, ask the owner its open choices as selectable prompts.
 Once a step is merged and nothing reads its brief any more, delete the brief. It stays in git history.
