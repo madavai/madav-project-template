@@ -45,6 +45,18 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "mcp__claude-code-remote__create_session",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/handover-lock.mjs\" || true",
+            "timeout": 60
+          }
+        ]
+      }
     ]
   }
 }

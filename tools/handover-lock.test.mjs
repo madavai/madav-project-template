@@ -1,0 +1,179 @@
+// The handover lock, run as the app runs it, in a small repository whose origin is a folder.
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const HOME = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const LOCK = path.join(HOME, 'tools', 'handover-lock.mjs');
+const [NOW, BEFORE] = ['session_01Now', 'session_01Before'];
+const FILE = 'docs/history/handover-store-2026-12-26.md';
+const PAGE = `# Status
+
+## Which build
+
+The store
+
+## Who coordinates
+
+The second coordinator, \`${NOW}\`.
+
+## Running
+
+- S4, \`session_01Worker\`
+
+## The short list of the handover
+
+Handed over by \`${NOW}\`. What this page held before: \`${FILE}\`.
+
+### Decided for the owner since the last handover
+
+- A copy keeps its name.
+
+### Faults found since the last handover
+
+None.
+
+## Waiting for the owner
+
+None.
+`;
+const HISTORY = `# Before\n\nHanded over by \`${NOW}\`.\n`;
+const NEXT = { title: 'Coordinator 3', tags: ['coordinator'], prompt: `Take over as coordinator of the store. Its status file is docs/status.md: read it. Report to session ${NOW}.` };
+const made = [];
+after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
+
+function repo(files) {
+  const top = fs.mkdtempSync(path.join(os.tmpdir(), 'lock-'));
+  made.push(top);
+  const root = path.join(top, 'work');
+  const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: root, stdio: 'pipe' });
+  execFileSync('git', ['init', '-q', '--bare', '-b', 'main', path.join(top, 'origin.git')]);
+  fs.mkdirSync(root);
+  git('init', '-q', '-b', 'main');
+  git('remote', 'add', 'origin', path.join(top, 'origin.git'));
+  const write = (more) => Object.entries(more).forEach(([f, text]) => {
+    fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+    fs.writeFileSync(path.join(root, f), text);
+  });
+  write({ '.claude/skills/handoff/SKILL.md': fs.readFileSync(path.join(HOME, '.claude/skills/handoff/SKILL.md'), 'utf8'), ...files });
+  git('add', '-A'); git('commit', '-qm', 'one'); git('push', '-q', 'origin', 'main');
+  return { root, git, write };
+}
+function run(root, input, me = NOW) {
+  const r = spawnSync(process.execPath, [LOCK], {
+    input: typeof input === 'string' ? input : JSON.stringify({ tool_name: 'mcp__claude-code-remote__create_session', tool_input: input }),
+    encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: root, CLAUDE_CODE_REMOTE_SESSION_ID: me },
+  });
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput : null;
+}
+const refused = (said, words) => {
+  assert.equal(said?.permissionDecision, 'deny');
+  assert.match(said.permissionDecisionReason, words);
+  assert.match(said.permissionDecisionReason, /^8\. /m);
+};
+const done = { 'docs/status.md': PAGE, [FILE]: HISTORY };
+
+test('a handover that is done passes without a word', () => assert.equal(run(repo(done).root, NEXT), null));
+
+test('each missing thing alone refuses the start, by its own reason', () => {
+  const without = (a, b = '') => { assert.ok(PAGE.includes(a), a); return { ...done, 'docs/status.md': PAGE.replace(a, b) }; };
+  for (const [files, words] of [
+    [without(`, \`${NOW}\`.`, '.'), /does not say who coordinates/],
+    [without('- S4, `session_01Worker`', '(nothing yet)'), /Nothing stands under "## Running"/],
+    [without('## The short list of the handover', '## Else'), /has no part/],
+    [without(`Handed over by \`${NOW}\``, `Handed over by \`${BEFORE}\``), /not of this handover/],
+    [without(FILE, 'elsewhere'), /names no history file/],
+    [{ 'docs/status.md': PAGE }, /is not on main/],
+    [{ ...done, [FILE]: HISTORY.replace(NOW, BEFORE) }, /is not of this handover/],
+    [without('### Faults found since the last handover', '### Else'), /has no heading "### Faults/],
+    [without('- A copy keeps its name.'), /Nothing stands under "### Decided/],
+  ]) {
+    const said = run(repo(files).root, NEXT);
+    refused(said, words);
+    assert.equal(said.permissionDecisionReason.split('\n\n')[0].match(/^- /gm).length, 1, said.permissionDecisionReason);
+  }
+});
+
+test('work that is not on main refuses the start', () => {
+  const { root, git, write } = repo(done);
+  write({ 'docs/decisions.md': '1. New.\n' });
+  refused(run(root, NEXT), /Not committed in this session: docs\/decisions\.md/);
+  git('add', '-A'); git('commit', '-qm', 'two');
+  refused(run(root, NEXT), /not on main: docs\/decisions\.md/);
+  git('push', '-q', 'origin', 'main');
+  assert.equal(run(root, NEXT), null);
+});
+
+test('a session that is behind main is not held for it', () => {
+  const { root, git, write } = repo(done);
+  write({ 'docs/decisions.md': '1. New.\n' });
+  git('add', '-A'); git('commit', '-qm', 'two'); git('push', '-q', 'origin', 'main'); git('reset', '-q', '--hard', 'HEAD~1');
+  assert.equal(run(root, NEXT), null);
+});
+
+test('another session cannot hand over in the name of the coordinator', () => refused(run(repo(done).root, NEXT, 'session_01Else'), /this session is session_01Else/));
+
+test('two builds: each handover is held to its own page', () => {
+  const other = PAGE.replaceAll(NOW, 'session_01Other').replace('- A copy keeps its name.', '');
+  const { root } = repo({ ...done, 'docs/status-app.md': other });
+  assert.equal(run(root, NEXT), null);
+  assert.equal(run(root, { ...NEXT, prompt: 'Take over as coordinator of the store.' }), null);
+  refused(run(root, { ...NEXT, prompt: 'Take over as coordinator of the app. Its status file is docs/status-app.md.' }, 'session_01Other'), /docs\/status-app\.md/);
+  refused(run(root, { ...NEXT, prompt: 'Take over as coordinator.' }, 'session_01Else'), /does not name its status file/);
+});
+
+test('the first coordinator of a build takes nothing over', () => {
+  const { root } = repo({ 'docs/status.md': PAGE.replace(`, \`${NOW}\`.`, '.') });
+  const first = 'You are the coordinator of a new build, the app.';
+  assert.equal(run(root, { title: 'Coordinator', tags: ['coordinator'], prompt: first }), null);
+  assert.equal(run(repo(done).root, { tags: ['coordinator'], prompt: `${first} Make docs/status-app.md.` }), null);
+});
+
+test('a role is never guessed: a start that names none is asked for it', () => {
+  const { root } = repo({ 'docs/status.md': PAGE.replace('## The short list of the handover', '## Else') });
+  for (const call of [
+    { title: 'Section 17 coordinator, part 13', prompt: 'Read docs/status.md.' },
+    { title: 'The store', prompt: 'Act as the coordinator of the store.' },
+    { title: 'Continue the build', prompt: 'You take over the build of the store.' },
+  ]) assert.match(run(root, call).permissionDecisionReason, /names no role/, call.title);
+  refused(run(root, { title: 'Coordinator 3', prompt: 'Read docs/status.md.' }), /has no part/);
+  refused(run(root, { tags: ['worker'], prompt: 'Take over as coordinator of the store.' }), /has no part/);
+  for (const call of [
+    { title: 'S5: the basket', tags: ['worker'], prompt: `You are the worker of S5. Your coordinator is ${NOW}. It blocks "Take over as coordinator of the store".` },
+    { title: 'Worker S5: the basket', prompt: `Report to the coordinator, ${NOW}.` },
+    { title: 'Review S4', tags: ['store', 'Reviewer'], prompt: 'You are the reviewer of S4, which you did not build.' },
+  ]) assert.equal(run(root, call), null, call.title);
+});
+
+test('on arrival, what the status file leaves out is named', () => {
+  const { root, git, write } = repo({ ...done, 'docs/status.md': PAGE.replace('- S4,', '- S4, #4,') });
+  fs.mkdirSync(path.join(root, 'tools'));
+  fs.copyFileSync(LOCK, path.join(root, 'tools', 'handover-lock.mjs'));
+  const bin = path.join(root, '..', 'bin');
+  fs.mkdirSync(bin);
+  const arrive = (gh) => {
+    fs.writeFileSync(path.join(bin, 'gh'), gh, { mode: 0o755 });
+    return spawnSync(process.execPath, [path.join(root, 'tools', 'handover-lock.mjs'), '--arrive'], { encoding: 'utf8', env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}` } }).stdout;
+  };
+  const list = (...rows) => `#!/bin/sh\nprintf '${rows.join('\\n')}\\n'\n`;
+  assert.match(arrive(list('4\\tclaude/s4\\tS4')), /^Every open pull request/);
+  assert.match(arrive(list('4\\tclaude/s4\\tS4', '44\\tclaude/s9\\tS9')), /^- Open and on no status file: #44 S9/m);
+  assert.match(arrive('#!/bin/sh\nexit 1\n'), /by hand/);
+  write({ 'app.txt': 'new\n' });
+  git('add', 'app.txt'); git('commit', '-qm', 'S4 is in'); git('push', '-q', 'origin', 'main');
+  assert.match(arrive(list('4\\tclaude/s4\\tS4')), /Merged after the status files last changed \(1\): \w+ S4 is in/);
+});
+
+test('a fault of the lock never stops anybody', () => {
+  assert.match(run(repo(done).root, '{oops').additionalContext, /could not look/);
+  const { root, git } = repo(done);
+  git('remote', 'set-url', 'origin', path.join(root, 'gone'));
+  const said = run(root, NEXT);
+  assert.equal(said.permissionDecision, undefined);
+  assert.match(said.additionalContext, /could not look/);
+});

@@ -19,6 +19,10 @@ One file a build: a second build has its own, `docs/status-<build>.md`, with the
 
 (nothing yet: session, branch, pull request)
 
+## The short list of the handover
+
+(filled in at each handover, as the skill `handoff` says)
+
 ## Waiting for the owner
 
 (nothing)

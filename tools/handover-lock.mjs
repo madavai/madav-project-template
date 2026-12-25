@@ -1,0 +1,170 @@
+#!/usr/bin/env node
+// The handover lock. A new coordinator starts only once the handover is on main (the skill handoff).
+// The app runs it before every create_session (.claude/settings.json, PreToolUse) with the call on its input. It answers:
+// - nothing, for a worker, a reviewer or another role, and for a coordinator whose handover is done;
+// - a refusal that asks for the role, when a start names none;
+// - a refusal that names what is missing and prints the skill's own steps;
+// - one line that says it could not look, when something in here goes wrong: the start goes through.
+// By hand: node tools/handover-lock.mjs --arrive   what a new coordinator compares before it accepts, however it was started.
+// "This handover" is told by who signed it, never by a date. It cannot judge whether the lists are complete.
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SKILL = '.claude/skills/handoff/SKILL.md';
+const MAIN = 'refs/remotes/origin/main';
+const SHORT = 'The short list of the handover';
+const LISTS = ['Decided for the owner since the last handover', 'Faults found since the last handover'];
+const SECONDS = 40;   // for everything git does; the app itself stops waiting at the hook's timeout
+
+// Nobody's role is guessed from how a message is worded: every start says it, as a tag or as the first word of its title.
+const ROLES = ['worker', 'reviewer', 'capture', 'walkthrough', 'checker'];
+const TAKES_OVER = /^\W*(?:please |now )?(?:take|taking) over\b/i;
+const SAYS_ONE = /^\W*(?:(?:please |now )?(?:take|taking) over\b[^.\n]{0,80}?\bcoordinator\b|you are (?:now )?(?:the |a )?(?:new |next )?coordinator\b(?!['’]s))/i;
+
+function coordinatorStart(call) {
+  const prompt = String(call.prompt ?? '');
+  const title = String(call.title ?? '');
+  const said = [...[call.tags ?? []].flat(), /^\W*([a-z]+)/i.exec(title)?.[1] ?? ''].map((t) => String(t).trim().toLowerCase());
+  // A message that opens as a coordinator's is one, whatever its tag says.
+  if (!said.includes('coordinator') && !SAYS_ONE.test(prompt)) return said.some((t) => ROLES.includes(t)) ? null : { noRole: true };
+  return { takesOver: TAKES_OVER.test(prompt), page: /docs\/status(?:-[a-z0-9]+)*\.md/.exec(prompt)?.[0] };
+}
+
+function gitIn(root) {
+  const end = Date.now() + SECONDS * 1000;
+  return (args, mayFail = false) => {
+    const r = spawnSync('git', ['-c', 'core.quotepath=off', ...args], {
+      cwd: root, encoding: 'utf8', timeout: Math.max(1000, end - Date.now()), maxBuffer: 64 * 1024 * 1024,
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_OPTIONAL_LOCKS: '0' },
+    });
+    if (r.error) throw r.error;
+    if (r.status === 0) return r.stdout.replace(/\r\n/g, '\n');
+    if (mayFail) return null;
+    throw new Error(`git ${args[0]}: ${r.stderr.trim().slice(0, 200)}`);
+  };
+}
+
+// The words under a heading, to the next heading of its own level or above. Null when it is not there.
+function section(text, title) {
+  const ls = text.split('\n');
+  const at = ls.findIndex((l) => /^#{2,6} /.test(l) && l.replace(/^#+ /, '').trim().toLowerCase() === title.toLowerCase());
+  if (at < 0) return null;
+  const level = /^#+/.exec(ls[at])[0].length;
+  const rest = ls.slice(at + 1);
+  const end = rest.findIndex((l) => /^#+ /.test(l) && /^#+/.exec(l)[0].length <= level);
+  return (end < 0 ? rest : rest.slice(0, end)).join('\n');
+}
+
+const signed = (text, who) => new RegExp(`handed over by\\W{1,4}${who}\\b`, 'i').test(text);
+// A line all in brackets is the page's own hint, never an entry.
+const filled = (text) => /\w/.test(text.replace(/^\s*\(.*\)\s*$/gm, ''));
+
+function missingOnPage(git, name, page, me) {
+  const out = [];
+  let who = /\bsession_\w+/.exec(section(page, 'Who coordinates') ?? '')?.[0];
+  if (!who) return [`${name} does not say who coordinates: under "## Who coordinates" stands your session (\`session_...\`).`];
+  if (me && me !== who) {
+    out.push(`${name} names ${who} as the coordinator, and this session is ${me}: whoever hands over stands there first.`);
+    who = me;
+  }
+  const running = section(page, 'Running');
+  if (running === null || !filled(running)) out.push(`Nothing stands under "## Running" on ${name} (write "None." when nothing runs).`);
+  const short = section(page, SHORT);
+  if (short === null) return [...out, `${name} has no part "## ${SHORT}".`];
+  if (!signed(short, who)) out.push(`The short list on ${name} is not of this handover: it does not say "Handed over by \`${who}\`".`);
+  const files = [...new Set(short.match(/docs\/history\/handover-[\w.-]+?\.md/g) ?? [])];
+  if (!files.length) out.push(`The short list on ${name} names no history file (\`docs/history/handover-<build>-<date>.md\`).`);
+  else {
+    const texts = files.map((f) => git(['show', `${MAIN}:${f}`], true)).filter((t) => t !== null);
+    if (!texts.length) out.push(`The history file ${name} names is not on main: ${files.join(', ')}.`);
+    else if (!texts.some((t) => signed(t, who))) out.push(`${files.join(', ')} is not of this handover: it does not say "Handed over by \`${who}\`".`);
+  }
+  for (const h of LISTS) {
+    const words = section(short, h);
+    if (words === null) out.push(`The short list on ${name} has no heading "### ${h}".`);
+    else if (!filled(words)) out.push(`Nothing stands under "### ${h}" on ${name} (write "None." when there is none).`);
+  }
+  return out;
+}
+
+// What this session still holds that main does not. An older version of main's own is no work of this session.
+function missingHere(git, name) {
+  const kept = [name, 'docs/history', 'docs/observations.md', 'docs/decisions.md'];
+  const out = [];
+  const dirty = git(['status', '--porcelain', '--untracked-files=all', '--', ...kept]).split('\n').filter((l) => l.trim()).map((l) => l.slice(3));
+  if (dirty.length) out.push(`Not committed in this session: ${dirty.join(', ')}.`);
+  const ahead = git(['diff', '--name-only', '--no-renames', MAIN, 'HEAD', '--', ...kept]).split('\n').filter(Boolean).filter((f) => {
+    const blob = git(['rev-parse', '--verify', '--quiet', `HEAD:${f}`], true)?.trim();
+    return blob && !git(['log', '-m', '--format=', '--raw', '--no-abbrev', '--no-renames', MAIN, '--', f]).includes(blob);
+  });
+  if (ahead.length) out.push(`Committed in this session and not on main: ${ahead.join(', ')}. Merge it.`);
+  return out;
+}
+
+function look(root, start) {
+  const git = gitIn(root);
+  git(['fetch', '--quiet', '--no-tags', 'origin', `+refs/heads/main:${MAIN}`]);
+  const id = /^(?:cse|session)_(\w+)$/.exec(process.env.CLAUDE_CODE_REMOTE_SESSION_ID ?? '');
+  const me = id ? `session_${id[1]}` : '';
+  const names = git(['ls-tree', '--name-only', MAIN, 'docs/']).split('\n').filter((f) => /^docs\/status(-[a-z0-9]+)*\.md$/.test(f));
+  const pages = new Map(names.map((f) => [f, git(['show', `${MAIN}:${f}`])]));
+  const coordinates = (f) => /\bsession_\w+/.exec(section(pages.get(f) ?? '', 'Who coordinates') ?? '')?.[0];
+  const name = start.page ?? names.find((f) => me && coordinates(f) === me) ?? (names.length === 1 ? names[0] : null);
+  // The first coordinator of a build takes nothing over: nobody stands on its page yet.
+  if (!start.takesOver && name && !coordinates(name)) return null;
+  let out;
+  if (!name) out = [`Its first message does not name its status file (one of: ${names.join(', ') || 'none is on main'}).`];
+  else if (!pages.has(name)) out = [`${name} is not on main.`];
+  else out = [...missingOnPage(git, name, pages.get(name), me), ...missingHere(git, name)];
+  if (!out.length) return null;
+  const steps = /^1\. [\s\S]*?(?=^## |(?![\s\S]))/m.exec(fs.readFileSync(path.join(root, SKILL), 'utf8').replace(/\r\n/g, '\n'));
+  if (!steps) throw new Error(`no steps in ${SKILL}`);
+  return `The handover lock: this starts a new coordinator, and the handover is not on main yet. Missing:\n${out.map((l) => `- ${l}`).join('\n')}\n\n`
+    + `The steps (${SKILL}):\n\n${steps[0].trim()}`;
+}
+
+export function answer(raw, root) {
+  try {
+    const call = JSON.parse(raw);
+    if (!String(call.tool_name).endsWith('create_session')) return null;
+    const start = coordinatorStart(call.tool_input);
+    if (start?.noRole) return { permissionDecision: 'deny', permissionDecisionReason: `This start names no role. Give it one as a tag, or as the first word of its title, and start it again: coordinator, ${ROLES.join(', ')}.` };
+    const why = start && look(root, start);
+    return why ? { permissionDecision: 'deny', permissionDecisionReason: why } : null;
+  } catch (e) {
+    return { additionalContext: `The handover lock could not look (${String(e.message).split('\n')[0].slice(0, 300)}), so the start was let through: `
+      + `if this starts a new coordinator, check the steps of ${SKILL} yourself.` };
+  }
+}
+
+// What the pages leave out, seen without anybody's word: open pull requests they do not name, and merges after their last change.
+export function arrive(root) {
+  const git = gitIn(root);
+  git(['fetch', '--quiet', '--no-tags', 'origin', `+refs/heads/main:${MAIN}`]);
+  const names = git(['ls-tree', '--name-only', MAIN, 'docs/']).split('\n').filter((f) => /^docs\/status(-[a-z0-9]+)*\.md$/.test(f));
+  const pages = names.map((f) => git(['show', `${MAIN}:${f}`])).join('\n');
+  const out = [];
+  const gh = spawnSync('gh', ['api', '--paginate', 'repos/{owner}/{repo}/pulls?state=open&per_page=100', '--jq', '.[] | "\\(.number)\\t\\(.head.ref)\\t\\(.title)"'],
+    { cwd: root, encoding: 'utf8', timeout: 60000 });
+  if (gh.error || gh.status !== 0) out.push('The open pull requests could not be read: compare them with the status file by hand.');
+  else {
+    for (const [n, branch, title] of gh.stdout.split('\n').filter(Boolean).map((l) => l.split('\t'))) {
+      if (!new RegExp(`#${n}\\b`).test(pages) && !pages.includes(branch)) out.push(`Open and on no status file: #${n} ${title} (${branch}).`);
+    }
+  }
+  const last = git(['log', '-1', '--format=%H', MAIN, '--', ...names]).trim();
+  const since = last ? git(['log', '--first-parent', '--format=%h %s', `${last}..${MAIN}`]).split('\n').filter(Boolean) : [];
+  if (since.length) out.push(`Merged after the status files last changed (${since.length}): ${since.slice(0, 10).join('; ')}.`);
+  return out;
+}
+
+if (process.argv[2] === '--arrive') {
+  const out = arrive(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
+  console.log(out.length ? `Before you accept, settle these:\n${out.map((l) => `- ${l}`).join('\n')}` : 'Every open pull request stands on a status file, and nothing merged after it.');
+} else if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const root = process.env.CLAUDE_PROJECT_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const said = answer(fs.readFileSync(0, 'utf8'), root);
+  if (said) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', ...said } }));
+}
