@@ -44,7 +44,6 @@
   --unit: calc(var(--scale) / 4);
   --radius: calc(var(--unit) * 2.25);
   --radius-small: calc(var(--unit) * 1.5);
-  --control: calc(var(--unit) * 8);
   --list-row: calc(var(--unit) * 7);
   --touch: max(calc(var(--unit) * 11), calc(var(--scale) / 4 * 11));
   --icon: calc(var(--unit) * 4);
@@ -87,7 +86,7 @@
 }
 :root { --text-zoom: 1.2; }
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-html { color-scheme: dark; scroll-behavior: smooth; scroll-padding-top: var(--space-6); -webkit-text-size-adjust: 100%; }
+html { color-scheme: dark; scroll-behavior: smooth; scroll-padding-top: calc(var(--touch) + var(--space-3)); -webkit-text-size-adjust: 100%; }
 html[data-theme="light"] { color-scheme: light; }
 body { margin: 0; background: var(--canvas); color: var(--text); font: var(--weight-regular) var(--size-text)/var(--line-height) var(--font); -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
 h1, h2, h3, p, ul, ol, dl, dd, figure, pre { margin: 0; padding: 0; }
@@ -121,7 +120,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 .frame { display: grid; grid-template-columns: calc(var(--sidebar) + var(--unit) * 6) minmax(0, 1fr); }
 .side { position: sticky; top: var(--sidebar-gap); align-self: start; height: calc(100vh - var(--sidebar-gap) * 2); margin-left: var(--sidebar-gap); display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) var(--space-2); overflow-y: auto; }
-.brand { display: flex; align-items: center; padding: var(--space-1) var(--space-3); }
+.top-row { display: flex; align-items: center; padding: var(--space-1) var(--space-3); }
+.brand { display: inline-flex; align-items: center; gap: var(--space-3); white-space: nowrap; }
+.brand .of { padding-left: var(--space-3); border-left: 1px solid var(--line-strong); font-family: var(--font-title); font-style: italic; font-weight: var(--weight-medium); font-size: var(--size-heading); line-height: var(--line-tight); color: var(--accent); }
 .brand img { height: calc(var(--wordmark) * 1.25); width: auto; display: block; }
 .side nav { display: flex; flex-direction: column; gap: var(--space-half); font-family: var(--font-title); }
 .side nav a { display: flex; align-items: center; gap: var(--space-2); min-height: calc(var(--list-row) + var(--unit) * 2); padding: var(--space-1) var(--space-3); border-radius: var(--radius-small); border-left: 3px solid transparent; color: var(--text); text-decoration: none; }
@@ -129,11 +130,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .side nav a:hover { background: var(--accent-tint); }
 .side nav a[aria-current] { background: var(--tint); border-left-color: var(--accent); font-weight: var(--weight-medium); }
 .side nav a[aria-current] svg { color: var(--accent); }
-.side .foot { margin-top: auto; padding-top: var(--space-3); border-top: 1px solid var(--line); }
-.side .foot button { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--control); padding: 0 var(--space-3); border-radius: var(--radius-small); font-family: var(--font-title); }
-.side .foot button:hover { background: var(--accent-tint); }
+.topline { position: sticky; top: 0; z-index: 1; display: flex; justify-content: flex-end; padding: var(--sidebar-gap); background: var(--canvas); }
+.topline .btn { font-family: var(--font-title); }
 .bar { display: none; }
-main { width: 100%; max-width: calc(var(--column) + var(--page-padding) * 2); margin: 0 auto; padding: var(--page-padding) var(--page-padding) calc(var(--page-padding) * 3); }
+main { width: 100%; max-width: calc(var(--column) + var(--page-padding) * 2); margin: 0 auto; padding: var(--space-2) var(--page-padding) calc(var(--page-padding) * 3); }
 section { padding-top: calc(var(--section-gap) * 2); }
 .head { display: grid; gap: var(--space-1); max-width: 46em; margin-bottom: var(--space-5); }
 .head .sub { font-size: var(--size-text); }
@@ -159,24 +159,27 @@ section { padding-top: calc(var(--section-gap) * 2); }
 .gone { display: none !important; }
 @media (max-width: 960px) {
   .frame { grid-template-columns: minmax(0, 1fr); }
+  .topline { display: none; }
   .side { display: none; position: fixed; z-index: 3; inset: 0; margin: 0; height: 100%; border: 0; border-radius: 0; background: var(--canvas); }
   .side.open { display: flex; }
   .bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: var(--canvas); border-bottom: 1px solid var(--line); }
   .bar img { height: var(--wordmark); width: auto; display: block; }
+  .bar .brand, .bar .of { gap: var(--space-2); }
+  .bar .of { padding-left: var(--space-2); }
   .bar .btn, .shut { min-width: var(--touch); padding: 0 var(--space-2); }
   html { scroll-padding-top: calc(var(--touch) + var(--space-6)); }
   main { padding: var(--space-5) var(--space-4) calc(var(--page-padding) * 2); }
   .two { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 961px) { .shut { display: none !important; } }
-@media (max-width: 480px) { .facts { grid-template-columns: minmax(0, 1fr); gap: var(--space-half); } .facts dd { margin-bottom: var(--space-2); } }
+@media (max-width: 480px) { #open-menu span { display: none; } .facts { grid-template-columns: minmax(0, 1fr); gap: var(--space-half); } .facts dd { margin-bottom: var(--space-2); } }
 </style>
 </head>
 <body>
-<div class="bar"><img data-word alt="Madav"><span class="moves" style="flex-wrap:nowrap"><button class="btn box press" data-theme-switch aria-label="Change between dark and light"><svg><use href="#i-sun"/></svg></button><button class="btn box press" id="open-menu"><svg><use href="#i-menu"/></svg>Contents</button></span></div>
+<div class="bar"><span class="brand"><img data-word alt="Madav"><span class="of">Template</span></span><span class="moves" style="flex-wrap:nowrap"><button class="btn box press" data-theme-switch aria-label="Change between dark and light"><svg><use href="#i-sun"/></svg></button><button class="btn box press" id="open-menu" aria-label="Contents"><svg><use href="#i-menu"/></svg><span>Contents</span></button></span></div>
 <div class="frame">
 <aside class="side box" id="side">
-  <div class="brand"><img data-word alt="Madav"><button class="btn box press shut" id="shut-menu" style="margin-left:auto" aria-label="Close the contents"><svg><use href="#i-x"/></svg></button></div>
+  <div class="top-row"><span class="brand"><img data-word alt="Madav"><span class="of">Template</span></span><button class="btn box press shut" id="shut-menu" style="margin-left:auto" aria-label="Close the contents"><svg><use href="#i-x"/></svg></button></div>
   <nav aria-label="Contents">
     <a href="#top"><svg><use href="#i-compass"/></svg>What it is</a>
     <a href="#start"><svg><use href="#i-flag"/></svg>Start a project</a>
@@ -191,9 +194,10 @@ section { padding-top: calc(var(--section-gap) * 2); }
     <a href="#checks"><svg><use href="#i-shield-check"/></svg>Checks and locks</a>
     <a href="#questions"><svg><use href="#i-circle-help"/></svg>Questions</a>
   </nav>
-  <div class="foot"><button data-theme-switch><svg><use href="#i-sun"/></svg><span data-theme-word>Light theme</span></button></div>
 </aside>
 
+<div>
+<div class="topline"><button class="btn box press" data-theme-switch><svg><use href="#i-sun"/></svg><span data-theme-word>Light theme</span></button></div>
 <main>
 <!-- What it is -->
 <style>
@@ -501,6 +505,7 @@ details p { padding-bottom: var(--space-4); max-width: 46em; color: var(--text-2
   </div>
 </section>
 </main>
+</div>
 </div>
 <!-- The line icons are Lucide's, unchanged. ISC License Copyright (c) 2026 Lucide Icons and Contributors Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies. THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. Some icons are derived from Feather, the MIT License (MIT), Copyright (c) 2013-present Cole Bemis. -->
 <svg style="display:none" aria-hidden="true">
