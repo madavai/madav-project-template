@@ -11,7 +11,58 @@ import { cardProblems, cards, listText } from './cards.mjs';
 const TOOL = path.join(path.dirname(fileURLToPath(import.meta.url)), 'cards.mjs');
 const made = [];
 after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
-const full = (n, title, more = '') => `# ${n}. ${title}\n\n- State: Wish\n- When: Now\n${more}\n## I want\n\n${title}.\n\n## Why\n\n## Good looks like\n\nI press it and see it.\n\n## Ifs and buts\n\nNone.\n\n## Not included\n\n## Reference\n\n## The owner's words\n\n- 24 December 2026: "${title}, please."\n\n## Tried\n`;
+const full = (n, title, more = '') => `# ${n}. ${title}
+
+- State: Wish
+- When: Now
+${more}
+## What we agreed
+
+${title}.
+
+## Why you want it
+
+It is needed.
+
+## Good looks like
+
+I press it and see it.
+
+## Ifs and buts
+
+None.
+
+## Not included
+
+---
+
+## How we got there
+
+### You asked
+
+- 24 December 2026: "${title}, please."
+
+### Agent understood
+
+${title}.
+
+### Options and advice
+
+None.
+
+### Turned down, and why
+
+None.
+
+### Still open
+
+None.
+
+## Reference
+
+## Tried
+`;
+const agreed = (text, state = 'Ready') => text.replace('State: Wish', `State: ${state}\n- Agreed: 24 December 2026, "Yes, start building"`);
 
 function project(files = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cards-'));
@@ -41,17 +92,26 @@ test('each fault alone is named', () => {
     [card('State: Wish', 'State: Maybe'), /State: " is one of/],
     [card('When: Now', 'When: Soon'), /When: " is one of/],
     [card('## Ifs and buts', '## Else'), /is missing "## Ifs and buts"/],
-    [card('- 24 December 2026: "Login page, please."', '(his words)'), /nothing stands under "## The owner's words"/],
-    [card(/State: Wish([\s\S]*)I press it and see it\./, 'State: Ready$1'), /"## Good looks like", and a card that is Ready/],
-    [card('State: Wish', 'State: Done'), /"## Tried", and a card that is Done/],
+    [card('- 24 December 2026: "Login page, please."', '(his words)'), /nothing stands under "### You asked"/],
+    [card('### Turned down, and why', '### Else'), /is missing "### Turned down, and why"/],
+    [{ ...two, '001-login-page.md': agreed(two['001-login-page.md'].replace('I press it and see it.', '')) }, /"## Good looks like", and a card that is Ready/],
+    [{ ...two, '001-login-page.md': agreed(two['001-login-page.md'].replace('It is needed.', '')) }, /"## Why you want it", and a card that is Ready/],
+    [{ ...two, '001-login-page.md': agreed(two['001-login-page.md']).replace('### Still open\n\nNone.', '### Still open\n\n- With a password?') }, /a question is still open/],
+    [card('State: Wish', 'State: Ready'), /nothing is agreed until the owner/],
+    [{ ...two, '001-login-page.md': agreed(two['001-login-page.md'], 'Done') }, /"## Tried", and a card that is Done/],
   ]) {
     const out = cardProblems(project(files).root, []);
     assert.equal(out.length, 1, out.join('\n'));
     assert.match(out[0], words);
   }
 });
+test('a wish may still have open questions and nothing agreed; a ready card passes once all is there', () => {
+  const wish = two['001-login-page.md'].replace('Login page.\n\n## Why', '\n\n## Why').replace('### Still open\n\nNone.', '### Still open\n\n- With a password?');
+  assert.deepEqual(cardProblems(project({ '001-login-page.md': wish }).root, []), []);
+  assert.deepEqual(cardProblems(project({ '001-login-page.md': agreed(two['001-login-page.md']) }).root, []), []);
+});
 test("approved is the owner's word alone", () => {
-  const card = full(1, 'Login page').replace('State: Wish', 'State: Approved').replace('## Tried\n', '## Tried\n\nThe reviewer, 25 December 2026.\n');
+  const card = agreed(full(1, 'Login page'), 'Approved').replace('## Tried\n', '## Tried\n\nThe reviewer, 25 December 2026.\n');
   assert.match(cardProblems(project({ '001-a.md': card }).root, [])[0], /owner's word alone/);
   assert.deepEqual(cardProblems(project({ '001-a.md': card.replace('- When', '- Approved: 25 December 2026, "It is good"\n- When') }).root, []), []);
 });
@@ -67,7 +127,7 @@ test('a card outside its folder and a list that is behind are refused', () => {
 test('a new card takes the next number, is on the list, and passes once it is filled in', () => {
   const p = project(two);
   assert.match(p.run('--new', 'Save a report as PDF').stdout, /^Card 3: docs\/requirements\/003-save-a-report-as-pdf\.md/);
-  assert.match(cardProblems(p.root, []).join(), /nothing stands under "## I want"/);
+  assert.match(cardProblems(p.root, []).join(), /nothing stands under "### You asked"/);
   assert.equal(p.run('--new', 'dark mode').status, 1);
 });
 test('like cards are found before a new one is made', () => {

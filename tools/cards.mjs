@@ -13,7 +13,12 @@ export const DIR = 'docs/requirements';
 export const LIST = 'docs/requirements.md';
 const STATES = ['Wish', 'Ready', 'Building', 'Done', 'Approved', 'Dropped'];
 const WHEN = ['Now', 'Next', 'Later'];
-const PARTS = ['I want', 'Why', 'Good looks like', 'Ifs and buts', 'Not included', 'Reference', "The owner's words", 'Tried'];
+// The top says what is built. Under STORY stands how it was agreed: it explains, and nothing is built from it.
+const STORY = 'How we got there';
+const TOP = ['What we agreed', 'Why you want it', 'Good looks like', 'Ifs and buts', 'Not included'];
+const TOLD = ['You asked', 'Agent understood', 'Options and advice', 'Turned down, and why', 'Still open'];
+const PARTS = [...TOP, STORY, ...TOLD, 'Reference', 'Tried'];
+const mark = (p) => (TOLD.includes(p) ? '###' : '##');
 const LIMIT = { lines: 120, line: 300 };
 const SMALL = new Set('a an and as at be by can for from has have i in into is it like of on or should so that the their them then there this to want when which with'.split(' '));
 
@@ -24,10 +29,10 @@ const line = (text, name) => new RegExp(`^- ${name}: (.+)$`, 'm').exec(text)?.[1
 
 function part(text, title) {
   const ls = text.split('\n');
-  const at = ls.indexOf(`## ${title}`);
+  const at = ls.indexOf(`${mark(title)} ${title}`);
   if (at < 0) return null;
   const rest = ls.slice(at + 1);
-  const end = rest.findIndex((l) => l.startsWith('## '));
+  const end = rest.findIndex((l) => /^##+ /.test(l));
   // A line all in brackets is the card's own hint, never an answer.
   return (end < 0 ? rest : rest.slice(0, end)).filter((l) => !/^\s*\(.*\)\s*$/.test(l)).join('\n').trim();
 }
@@ -82,11 +87,16 @@ export function cardProblems(root, files) {
     if (!STATES.includes(c.state)) out.push(`${at}: "- State: " is one of ${STATES.join(', ')}`);
     if (!WHEN.includes(c.when)) out.push(`${at}: "- When: " is one of ${WHEN.join(', ')}`);
     const missing = PARTS.filter((p) => part(c.text, p) === null);
-    if (missing.length) out.push(`${at}: is missing ${missing.map((p) => `"## ${p}"`).join(', ')}`);
-    const needs = ['I want', "The owner's words"];
-    if (['Ready', 'Building', 'Done', 'Approved'].includes(c.state)) needs.push('Good looks like', 'Ifs and buts');
+    if (missing.length) out.push(`${at}: is missing ${missing.map((p) => `"${mark(p)} ${p}"`).join(', ')}`);
+    const needs = ['You asked', 'Agent understood'];
+    const agreed = ['Ready', 'Building', 'Done', 'Approved'].includes(c.state);
+    if (agreed) {
+      needs.push('What we agreed', 'Why you want it', 'Good looks like', 'Ifs and buts');
+      if (!/^None\.?$/i.test(part(c.text, 'Still open') ?? 'None')) out.push(`${at}: a question is still open, and the card is ${c.state}. Ask the owner; when all is answered write "None." under "### Still open".`);
+      if (!/^\d.*["“].+["”]/.test(line(c.text, 'Agreed') ?? '')) out.push(`${at}: nothing is agreed until the owner has said so. Write it: - Agreed: <date>, "<his words>"`);
+    }
     if (['Done', 'Approved'].includes(c.state)) needs.push('Tried');
-    for (const p of needs) if (part(c.text, p) === '') out.push(`${at}: nothing stands under "## ${p}", and a card that is ${c.state} needs it`);
+    for (const p of needs) if (part(c.text, p) === '') out.push(`${at}: nothing stands under "${mark(p)} ${p}", and a card that is ${c.state} needs it`);
     if (c.state === 'Approved' && !/^\d.*["“].+["”]/.test(line(c.text, 'Approved') ?? '')) out.push(`${at}: Approved is the owner's word alone. Write it: - Approved: <date>, "<his words>"`);
     const ls = c.text.trimEnd().split('\n');
     if (ls.length > LIMIT.lines) out.push(`${at}: ${ls.length} lines; the budget is ${LIMIT.lines}. It is more than one thing: split it.`);
@@ -101,17 +111,26 @@ export function alike(all, text) {
   const wanted = words(text);
   return all.map((c) => {
     const title = words(c.title);
-    const body = words(`${c.title} ${part(c.text, 'I want') ?? ''} ${part(c.text, "The owner's words") ?? ''}`);
+    const body = words(`${c.title} ${part(c.text, 'What we agreed') ?? ''} ${part(c.text, 'You asked') ?? ''} ${part(c.text, 'Agent understood') ?? ''}`);
     const hit = wanted.filter((w) => body.includes(w));
     return { ...c, hit, score: hit.length + hit.filter((w) => title.includes(w)).length };
   }).filter((c) => c.score > 0).sort((a, b) => b.score - a.score).slice(0, 5);
 }
 
 function blank(number, title) {
-  const hints = { 'I want': '', Why: '', 'Good looks like': '(what the owner does, and what he then sees)', 'Ifs and buts': '(what if it is empty, wrong, very large, on a phone: "None." when there is none)',
-    'Not included': '', Reference: '(files in docs/materials/)', "The owner's words": '(the date, then his words as he said them; the newest last, none taken out)',
-    Tried: '(who tried it, who is not its builder; the date; what was done and seen)' };
-  return `# ${number}. ${title}\n\n- State: Wish\n- When: Later\n\n${PARTS.map((p) => `## ${p}\n\n${hints[p] ? `${hints[p]}\n\n` : ''}`).join('')}`.trimEnd() + '\n';
+  const hints = {
+    'What we agreed': '(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)',
+    'Good looks like': '(what the owner does, and what he then sees)',
+    'Ifs and buts': '(what if it is empty, wrong, very large, on a phone; "None." when there is none)',
+    [STORY]: '(one short line for each point that mattered, "None." where there was none; nothing is built from this part)',
+    'You asked': '(the date, then his words as he said them; the newest last, none taken out)',
+    'Turned down, and why': '(so that nobody proposes it again)',
+    'Still open': '(each question without an answer; "None." when all are answered)',
+    Reference: '(files in docs/materials/, and other cards)',
+    Tried: '(who tried it, who is not its builder; the date; what was done and seen)',
+  };
+  const parts = PARTS.map((p) => `${p === STORY ? '---\n\n' : ''}${mark(p)} ${p}\n\n${hints[p] ? `${hints[p]}\n\n` : ''}`);
+  return `${`# ${number}. ${title}\n\n- State: Wish\n- When: Later\n\n${parts.join('')}`.trimEnd()}\n`;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

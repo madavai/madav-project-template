@@ -12,7 +12,7 @@ The brief says, in this order:
 
 First line: which build the step belongs to, and its status file.
 
-1. **Why**: the cards it builds, by number (`docs/requirements/`), each one Ready. The worker reads those cards and "Always" in `docs/product.md`, and no other card.
+1. **Why**: the cards it builds, by number (`docs/requirements/`), each one Ready. The worker reads those cards and "Always" in `docs/product.md`, and no other card. It builds from the top of a card alone, never from "How we got there".
 2. **What the owner will see**: where to look and what is new, point by point.
 3. **What to build**: the files and the parts, by name, where the skill `add-feature` said the feature lands.
 4. **What not to do, and who else is in these files**: the parts to leave alone, and other sessions' open work on the same files.
