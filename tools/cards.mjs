@@ -48,12 +48,27 @@ export function cards(root) {
   });
 }
 
+// What needs the owner stands first on the list, then what is being built.
+function waiting(all) {
+  const open = (c) => !/^(?:None\.?)?$/i.test(part(c.text, 'Still open') ?? '');
+  const named = (some) => some.map((c) => `[${c.number}](requirements/${c.file})`).join(', ');
+  const wishes = all.filter((c) => c.state === 'Wish');
+  const rows = [
+    ['A question for you', wishes.filter(open)],
+    ['Agreed, and waiting for your "start building"', wishes.filter((c) => !open(c) && line(c.text, 'Agreed'))],
+    ['Done, and waiting for your approval', all.filter((c) => c.state === 'Done')],
+  ].filter(([, some]) => some.length).map(([what, some]) => `- ${what}: ${named(some)}`);
+  const now = all.filter((c) => c.state === 'Building');
+  return ['## Waiting for you', '', ...(rows.length ? rows : ['Nothing.']), '', '## Being built now', '', now.length ? named(now) : 'Nothing.', '', '## All cards', ''];
+}
+
 export function listText(all) {
   const out = ['# Requirements', '', 'Everything the owner wants, a card each. Made by `node tools/cards.mjs --write`, never typed here.', ''];
   const groups = [...new Set(all.map((c) => c.group ?? ''))].sort((a, b) => a.localeCompare(b, 'en'));
   if (!all.length) out.push('(no card yet)', '');
+  else out.push(...waiting(all));
   for (const g of groups) {
-    if (g) out.push(`## ${g}`, '');
+    if (g) out.push(`### ${g}`, '');
     for (const c of all.filter((x) => (x.group ?? '') === g)) {
       out.push(`- [${c.number}. ${c.title}](requirements/${c.file}): ${c.state}${['Approved', 'Dropped'].includes(c.state) ? '' : `, ${c.when}`}`);
     }

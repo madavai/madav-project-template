@@ -37,6 +37,7 @@ Build nothing until he says "start building". Then the cards he means become Rea
 ## When he asks about a card
 
 Open the card and answer from it, in plain words: what was agreed, why, and what was turned down. Never from memory. What the card does not say, say that it does not.
+When he asks what waits for him: the top of `docs/requirements.md`, each card with its number, its title and the question itself.
 
 ## The states
 

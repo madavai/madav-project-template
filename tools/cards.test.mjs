@@ -80,7 +80,7 @@ const two = { '001-login-page.md': full(1, 'Login page'), '002-dark-mode.md': fu
 test('good cards and their list pass', () => {
   const p = project(two);
   assert.deepEqual(cardProblems(p.root, ['docs/requirements/001-login-page.md']), []);
-  assert.match(fs.readFileSync(path.join(p.root, 'docs/requirements.md'), 'utf8'), /- \[1\. Login page\]\(requirements\/001-login-page\.md\): Wish, Now\n\n## Look\n\n- \[2\. Dark mode\]/);
+  assert.match(fs.readFileSync(path.join(p.root, 'docs/requirements.md'), 'utf8'), /- \[1\. Login page\]\(requirements\/001-login-page\.md\): Wish, Now\n\n### Look\n\n- \[2\. Dark mode\]/);
 });
 test('each fault alone is named', () => {
   const card = (a, b) => ({ ...two, '001-login-page.md': two['001-login-page.md'].replace(a, b) });
@@ -109,6 +109,25 @@ test('a wish may still have open questions and nothing agreed; a ready card pass
   const wish = two['001-login-page.md'].replace('Login page.\n\n## Why', '\n\n## Why').replace('### Still open\n\nNone.', '### Still open\n\n- With a password?');
   assert.deepEqual(cardProblems(project({ '001-login-page.md': wish }).root, []), []);
   assert.deepEqual(cardProblems(project({ '001-login-page.md': agreed(two['001-login-page.md']) }).root, []), []);
+});
+test('what needs the owner stands first on the list', () => {
+  const list = (files) => fs.readFileSync(path.join(project(files).root, 'docs/requirements.md'), 'utf8');
+  const card = (n, state) => agreed(full(n, `Thing ${n}`), state).replace('## Tried\n', '## Tried\n\nThe reviewer, 25 December 2026.\n');
+  const asks = full(1, 'Thing 1').replace('### Still open\n\nNone.', '### Still open\n\n- How large?');
+  const text = list({ '001-a.md': asks, '002-b.md': card(2, 'Wish'), '003-c.md': card(3, 'Building'), '004-d.md': card(4, 'Done'), '005-e.md': card(5, 'Done'), '006-f.md': full(6, 'Thing 6') });
+  assert.ok(text.includes(`## Waiting for you
+
+- A question for you: [1](requirements/001-a.md)
+- Agreed, and waiting for your "start building": [2](requirements/002-b.md)
+- Done, and waiting for your approval: [4](requirements/004-d.md), [5](requirements/005-e.md)
+
+## Being built now
+
+[3](requirements/003-c.md)
+
+## All cards
+`), text);
+  assert.match(list({ '006-f.md': full(6, 'Thing 6') }), /## Waiting for you\n\nNothing\.\n\n## Being built now\n\nNothing\./);
 });
 test("approved is the owner's word alone", () => {
   const card = agreed(full(1, 'Login page'), 'Approved').replace('## Tried\n', '## Tried\n\nThe reviewer, 25 December 2026.\n');
