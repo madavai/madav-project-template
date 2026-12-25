@@ -20,6 +20,7 @@ What the product is: `docs/product.md`.
 - Screens: (not set)
 - Who reviews a pull request: the `reviewer` role
 - Workers at once: 2
+- Before a worker is started, its brief is written with the skill `write-brief`: it says how the start names the card, the branch and the role.
 - A coordinator's model: the same as the coordinator it takes over from.
 - A worker's model: the coordinator chooses; the simpler model for a mechanical step.
 - The one link the owner looks at: (not set)
