@@ -15,6 +15,7 @@ Check, in this order:
 2. Nothing outside the brief changed.
 3. The step's checks pass when you run them yourself (the skill `check-step`).
 4. For a screen: you looked at it.
+5. For each card the brief names: you did every line of "Good looks like" and "Ifs and buts" as a person would. Say of each what you did and what you saw.
 
 Report to the coordinator: "passes", or the list of gaps, each with its file and line.
 Report only gaps against the brief and failed checks. Never matters of taste.

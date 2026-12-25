@@ -11,6 +11,7 @@ If this repository is the template itself (`madav-project-template`), stop and s
 
 1. Ask the owner, one selectable prompt at a time, the recommended option first, each option with what speaks for it and against it:
    - what the product is and who it is for (the owner's words go into `docs/product.md`);
+   - what must always be true of everything that is built ("Always" in `docs/product.md`);
    - the project's type: a product of several parts, an agent, or a small app;
    - how many workers may run at once;
    - where the owner will look at a build (the one link), if there is one yet;

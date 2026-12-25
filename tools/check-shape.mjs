@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cardProblems } from './cards.mjs';
 import { themeProblems } from './theme.mjs';
 
 // The budgets. A line's length is counted, so a file cannot stay "short" by growing its lines.
@@ -155,6 +156,9 @@ export function shapeProblems(root) {
   }
 
   const files = projectFiles(root);
+
+  // The owner's requirements: one card a thing, in one place, and the list made from them.
+  problems.push(...cardProblems(root, files));
 
   // What one file brings with it: all the rule files whose paths name it, added up.
   if (files && rules.length) {

@@ -2,7 +2,7 @@
 // The handover lock. A new coordinator starts only once the handover is on main (the skill handoff).
 // The app runs it before every create_session (.claude/settings.json, PreToolUse) with the call on its input. It answers:
 // - nothing, for a worker, a reviewer or another role, and for a coordinator whose handover is done;
-// - a refusal that asks for the role, when a start names none, and for the branch of its one step, when a worker's names none;
+// - a refusal that asks for the role, when a start names none, and for a worker's branch and its card, when its start names none;
 // - a refusal that names what is missing and prints the skill's own steps;
 // - one line that says it could not look, when something in here goes wrong: the start goes through.
 // By hand: node tools/handover-lock.mjs --arrive   what a new coordinator compares before it accepts, however it was started.
@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cards, LIST } from './cards.mjs';
 
 const SKILL = '.claude/skills/handoff/SKILL.md';
 const MAIN = 'refs/remotes/origin/main';
@@ -30,6 +31,7 @@ function coordinatorStart(call) {
   // A message that opens as a coordinator's is one, whatever its tag says.
   if (!said.includes('coordinator') && !SAYS_ONE.test(prompt)) {
     if (said.includes('worker') && !/claude\/step-[a-z0-9-]+/.test(JSON.stringify(call))) return { noBranch: true };
+    if (said.includes('worker')) return { cards: [...prompt.matchAll(/\bcards? (\d+)(?:(?:,| and) (\d+))*/gi)].flatMap((m) => m[0].match(/\d+/g).map(Number)) };
     return said.some((t) => ROLES.includes(t)) ? null : { noRole: true };
   }
   return { takesOver: TAKES_OVER.test(prompt), page: /docs\/status(?:-[a-z0-9]+)*\.md/.exec(prompt)?.[0] };
@@ -94,7 +96,7 @@ function missingOnPage(git, name, page, me) {
 
 // What this session still holds that main does not. An older version of main's own is no work of this session.
 function missingHere(git, name) {
-  const kept = [name, 'docs/history', 'docs/observations.md', 'docs/decisions.md'];
+  const kept = [name, 'docs/history', 'docs/requirements.md', 'docs/requirements', 'docs/decisions.md'];
   const out = [];
   const dirty = git(['status', '--porcelain', '--untracked-files=all', '--', ...kept]).split('\n').filter((l) => l.trim()).map((l) => l.slice(3));
   if (dirty.length) out.push(`Not committed in this session: ${dirty.join(', ')}.`);
@@ -104,6 +106,24 @@ function missingHere(git, name) {
   });
   if (ahead.length) out.push(`Committed in this session and not on main: ${ahead.join(', ')}. Merge it.`);
   return out;
+}
+
+// No card, no build: a worker builds what a card on main says, and only one the owner has made ready.
+function cardsRefusal(root, wanted) {
+  if (!fs.existsSync(path.join(root, LIST))) return null;
+  if (!wanted.length) return "A worker's start names the card it builds, as \"card 12\" (docs/requirements.md). What has no card gets one first (the skill capture-observation).";
+  const git = gitIn(root);
+  git(['fetch', '--quiet', '--no-tags', 'origin', `+refs/heads/main:${MAIN}`]);
+  const all = cards(root);
+  const out = [];
+  for (const n of wanted) {
+    const file = all.find((c) => c.number === n)?.file ?? git(['ls-tree', '--name-only', MAIN, 'docs/requirements/']).split('\n').map((f) => path.basename(f)).find((f) => parseInt(f, 10) === n);
+    const text = file && git(['show', `${MAIN}:docs/requirements/${file}`], true);
+    const state = text && /^- State: (.+)$/m.exec(text)?.[1].trim();
+    if (!state) out.push(`Card ${n} is not on main.`);
+    else if (!['Ready', 'Building'].includes(state)) out.push(`Card ${n} is ${state}. A card is built once the owner has said "start building" and it is Ready.`);
+  }
+  return out.length ? `This worker cannot start yet. ${out.join(' ')}` : null;
 }
 
 function look(root, start) {
@@ -135,6 +155,10 @@ export function answer(raw, root) {
     const start = coordinatorStart(call.tool_input);
     if (start?.noRole) return { permissionDecision: 'deny', permissionDecisionReason: `This start names no role. Give it one as a tag, or as the first word of its title, and start it again: coordinator, ${ROLES.join(', ')}.` };
     if (start?.noBranch) return { permissionDecision: 'deny', permissionDecisionReason: "A worker's start names its branch, claude/step-<name>: one session, one step, one branch (tools/one-step.mjs). Name it and start again." };
+    if (start?.cards) {
+      const why = cardsRefusal(root, start.cards);
+      return why ? { permissionDecision: 'deny', permissionDecisionReason: why } : null;
+    }
     const why = start && look(root, start);
     return why ? { permissionDecision: 'deny', permissionDecisionReason: why } : null;
   } catch (e) {

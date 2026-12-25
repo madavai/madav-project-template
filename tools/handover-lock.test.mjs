@@ -154,7 +154,7 @@ test('a role is never guessed: a start that names none is asked for it', () => {
 test('on arrival, what the status file leaves out is named', () => {
   const { root, git, write } = repo({ ...done, 'docs/status.md': PAGE.replace('- S4,', '- S4, #4,') });
   fs.mkdirSync(path.join(root, 'tools'));
-  fs.copyFileSync(LOCK, path.join(root, 'tools', 'handover-lock.mjs'));
+  for (const f of ['handover-lock.mjs', 'cards.mjs']) fs.copyFileSync(path.join(HOME, 'tools', f), path.join(root, 'tools', f));
   const bin = path.join(root, '..', 'bin');
   fs.mkdirSync(bin);
   const arrive = (gh) => {
@@ -168,6 +168,18 @@ test('on arrival, what the status file leaves out is named', () => {
   write({ 'app.txt': 'new\n' });
   git('add', 'app.txt'); git('commit', '-qm', 'S4 is in'); git('push', '-q', 'origin', 'main');
   assert.match(arrive(list('4\\tclaude/s4\\tS4')), /Merged after the status files last changed \(1\): \w+ S4 is in/);
+});
+
+test('no card, no build', () => {
+  const card = (n, state) => ({ [`docs/requirements/00${n}-c${n}.md`]: `# ${n}. C${n}\n\n- State: ${state}\n- When: Now\n` });
+  const { root } = repo({ 'docs/requirements.md': '# Requirements\n', ...card(1, 'Ready'), ...card(2, 'Wish'), ...card(3, 'Building') });
+  const start = (what) => run(root, { tags: ['worker'], prompt: `You are the worker of ${what}, branch claude/step-a.` })?.permissionDecisionReason;
+  assert.equal(start('card 1'), undefined);
+  assert.equal(start('cards 1 and 3'), undefined);
+  assert.match(start('the basket'), /names the card it builds/);
+  assert.match(start('card 2'), /Card 2 is Wish/);
+  assert.match(start('cards 1 and 2'), /Card 2 is Wish/);
+  assert.match(start('card 9'), /Card 9 is not on main/);
 });
 
 test('a fault of the lock never stops anybody', () => {

@@ -12,7 +12,7 @@ The brief says, in this order:
 
 First line: which build the step belongs to, and its status file.
 
-1. **Why**: the observation numbers it builds, and the owner's words that matter.
+1. **Why**: the cards it builds, by number (`docs/requirements/`), each one Ready. The worker reads those cards and "Always" in `docs/product.md`, and no other card.
 2. **What the owner will see**: where to look and what is new, point by point.
 3. **What to build**: the files and the parts, by name, where the skill `add-feature` said the feature lands.
 4. **What not to do, and who else is in these files**: the parts to leave alone, and other sessions' open work on the same files.
@@ -23,4 +23,5 @@ Its worker is always a new session, never one that already built a step, and wor
 A worker's commits on another branch, or after its step is merged, are refused (`tools/one-step.mjs`).
 Start its session with the tag `worker` (a reviewer's with `reviewer`): a start that names no role is refused.
 Before the brief is final, ask the owner its open choices as selectable prompts.
+The start names the cards, as "card 12": a worker with no card, or with one that is not Ready, is refused. The cards become Building.
 Once a step is merged and nothing reads its brief any more, delete the brief. It stays in git history.
