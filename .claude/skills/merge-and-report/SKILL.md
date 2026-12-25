@@ -20,5 +20,11 @@ description: Deliver a checked build. Push the branch, open the pull request, me
    - somebody who did not build it has tried every line of "Good looks like" and "Ifs and buts", and what was seen stands under "Tried": the card is Done;
    - one line that does not hold: the card stays Building;
    - then `node tools/cards.mjs --write`.
-5. **Approved is the owner's word alone.** Do not stop for it at each card: build on. When a round closes, give him one list of the cards that are Done, each with where to try it,
+5. **Approved is the owner's word alone.** Do not stop for it at each card: build on. When a round closes (`CLAUDE.md` says how long one is), give him one list of the cards that are Done, each with where to try it,
    and ask once: all approved, or the numbers that are not. Those go back to Building with his words.
+   Start the next cards at once. Never wait for the answer.
+6. **The finish.** When every line of "This version is finished when" in `docs/product.md` holds, tried by somebody who did not build it, the build stops: start no new card, also when cards are left. Have the full walk run once.
+   Show the owner each line with where to try it, and the cards that are left. Then ask once, as a selectable prompt:
+   - **It is finished** (recommended when nothing is broken): nothing more is built.
+   - **A next version**: he says when that one is finished. The old lines move to `docs/history/`, and the new ones take their place.
+   - **Something is missing**: he says what, and it becomes a card of this version.

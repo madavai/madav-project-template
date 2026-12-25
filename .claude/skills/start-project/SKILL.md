@@ -16,6 +16,8 @@ If this repository is the template itself (`madav-project-template`), stop and s
    - **Something big** (`product`): several parts, each with its own short rules. For: many agents can work side by side. Against: more folders than a small thing needs.
 2. Ask the rest, one selectable prompt at a time, the recommended option first, each option with what speaks for it and against it:
    - what it is and who it is for (the owner's words go into `docs/product.md`);
+   - when this version is finished: one to five things a person can then do. Propose them from what the owner has said. More than five: help him cut, and the rest becomes cards for Later;
+   - what it will not do ("What it will not do" in `docs/product.md`);
    - what must always be true of everything that is built ("Always" in `docs/product.md`);
    - its short name, in small letters with dashes;
    - how many workers may run at once;

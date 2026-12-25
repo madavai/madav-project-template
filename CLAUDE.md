@@ -13,13 +13,15 @@ What the product is: `docs/product.md`.
 - One status file for each build at work, never one a handover. A coordinator the owner gives another build makes its own before anything else: `docs/status-<build>.md`, with the parts of `docs/status.md`.
 - A coordinator writes only its own build's status file and reads the others. A session with no build reads them all. A build that is finished moves its file into `docs/history/`.
 - Requirements: `docs/requirements.md`, a card each in `docs/requirements/`, never anywhere else, a session's own memory included. The rulebook calls them observations.
+- Where a build stops: when every line of "This version is finished when" in `docs/product.md` holds. Not set there: it goes on until the owner says so.
+- A round is ten cards Done. The owner gets one list to try, and building carries on without waiting for his answer.
 - What the owner gives (screenshots, examples, files): `docs/materials/`. What is always true: `docs/product.md`, "Always"; every worker reads it.
 - Project type: (not set)
 - A part's shape: (not set)
 - The House theme: (not taken in)
 - Screens: (not set)
 - Who reviews a pull request: the `reviewer` role
-- Workers at once: 2
+- Workers at once: 2. Work that one session can do needs no coordinator, worker or brief: a direct session talks to the owner and builds it.
 - Before a worker is started, its brief is written with the skill `write-brief`: it says how the start names the card, the branch and the role.
 - A coordinator's model: the same as the coordinator it takes over from.
 - A worker's model: the coordinator chooses; the simpler model for a mechanical step.

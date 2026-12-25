@@ -28,6 +28,11 @@ The top of a card says what is built. "How we got there", below it, says how tha
    Then read "What we agreed" back to him. It is agreed when he says yes: `- Agreed: <date>, "<his words>"`. If it changes later, it is read back and agreed anew.
 5. **Something big** is split into small cards with one `- Group: <name>` line. Show him the split before anything is built.
 6. **When**: Now, Next or Later, by his word. Without one: Later.
+   **Does it fit?** Hold it against "This version is finished when" and "What it will not do" in `docs/product.md`. It fits, or nothing is set there: ask nothing.
+   It is needed for none of those lines, or is something the product will not do: say so, and ask once, as a selectable prompt:
+   - **Later** (recommended, unless the last one below holds): the card waits, and this version stays as small as agreed.
+   - **In this version**: it goes in, and the finish moves. Change those lines in `docs/product.md` in his words.
+   - **A project of its own**: recommended when other people would use it, or it could be sold by itself. The card is Dropped, with that reason under "Turned down, and why".
 7. **Another card says the opposite**: tell him, and ask which one holds.
 8. `node tools/cards.mjs --write`, run the shape check, and bring it to `main` the same turn.
 9. **Answer with the number, always**: "Card 14 is new: Dark mode", or "This is card 5. I changed it". Without a number he takes it as not saved.
