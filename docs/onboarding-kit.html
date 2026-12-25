@@ -354,6 +354,14 @@ section { padding-top: calc(var(--section-gap) * 2); }
   <div class="head"><h2>What is <em>inside.</em></h2><p class="sub">Every object has one job. Choose one to see what it is for, who reads it and who may change it.</p></div>
   <div class="stackgap">
     <div class="box explore"><div class="shelf" id="shelf"></div><div class="about" aria-live="polite"><div id="about"></div></div></div>
+    <h3 id="when-folders-appear">When does each folder appear?</h3>
+    <p>You will not see all of them at once. Some come only when your project needs them, so a small project stays clean.</p>
+    <div class="grid">
+      <div class="card box"><p class="name">1. When you make your copy</p><p class="small">Every project has these from the first minute: the rulebook, the settings, the checks, and blank pages for what you want, what you decide and where things stand.</p><p class="small"><code>docs/product.md</code> <code>docs/requirements/</code> <code>docs/decisions.md</code> <code>docs/status.md</code></p></div>
+      <div class="card box"><p class="name">2. When you say “start project”</p><p class="small">The session asks what you are building and lays the folders that fit.</p><p class="small"><b>Small:</b> <code>src/</code> <code>tests/</code></p><p class="small"><b>Big:</b> <code>apps/</code> <code>packages/</code> <code>docs/reference/</code></p><p class="small"><b>Agent:</b> <code>agent/</code></p></div>
+      <div class="card box"><p class="name">3. When it is first needed</p><p class="small"><code>docs/adr/</code> with your first big decision.</p><p class="small"><code>docs/briefs/</code> when the first worker gets a step.</p><p class="small"><code>docs/history/</code> at the first handover.</p><p class="small"><code>design/house-theme/</code> when your project has a screen.</p></div>
+    </div>
+    <div class="note"><svg><use href="#i-circle-help"/></svg><p><b>A folder is missing?</b> Most likely nothing has been written for it yet. GitHub shows a folder only when there is a file in it.</p></div>
     <h3 id="card-or-decision">A card or a decision page?</h3>
     <div class="grid pairs">
       <div class="card box"><p class="name">A card says what to build</p><p class="small">One wish, which an agent builds and you try. It is finished when you approve it.</p><p class="small"><b>For example:</b> “Add a dark mode to the recipe app.”</p><p class="small"><code>docs/requirements/</code></p></div>

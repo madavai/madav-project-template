@@ -28,7 +28,7 @@ Have ready: a GitHub account that may open this template, and a Claude account t
 4. Describe one thing you want. The agent writes it on a card and reads it back.
 5. Say **"start building"**.
 
-Your project then gets a page of its own in place of this one. This page and the kit stay here.
+Your project then gets a page of its own in place of this one. This page and the kit stay here. Some folders appear only later: see [when each folder appears](https://madavai.github.io/madav-project-template/onboarding-kit.html#when-folders-appear).
 
 ## Small, big or an agent
 
