@@ -3,10 +3,10 @@
 The starting point for every Madav project. You bring the idea. Claude does the building, and this template makes sure it works in an organised way.
 You do not need to read code.
 
-<a href="https://claude.ai/artifact/QYZ6qrfbFm45pc5NFj8UBq#top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.webp"><img alt="You say what you want, the project writes it down, agents build it, you try it." src="docs/readme/hero-light.webp"></picture></a>
+<a href="https://madavai.github.io/madav-project-template/onboarding-kit.html#top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.webp"><img alt="You say what you want, the project writes it down, agents build it." src="docs/readme/hero-light.webp"></picture></a>
 
-**New here? Click the picture.** It opens the [onboarding kit](https://claude.ai/artifact/QYZ6qrfbFm45pc5NFj8UBq): one page that explains everything, with examples you can click through.
-Every picture on this page opens that part of the kit. Does the link not open? Download [`docs/onboarding-kit.html`](docs/onboarding-kit.html) and double-click it.
+**New here? Click the picture.** It opens the [onboarding kit](https://madavai.github.io/madav-project-template/onboarding-kit.html): one page that explains everything, with examples you can click through.
+Every picture on this page opens that part of the kit. Does it not open? Download [`docs/onboarding-kit.html`](docs/onboarding-kit.html) and double-click it.
 
 ## What it is
 
@@ -43,11 +43,11 @@ Not sure? Choose small. It can grow later.
 
 ## How it works
 
-<a href="https://claude.ai/artifact/QYZ6qrfbFm45pc5NFj8UBq#flow"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/flow-dark.webp"><img alt="Your words, a card, a brief, the work, the review, the main version, back to you." src="docs/readme/flow-light.webp"></picture></a>
+<a href="https://madavai.github.io/madav-project-template/onboarding-kit.html#flow"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/flow-dark.webp"><img alt="From your words to the main version, and back to you." src="docs/readme/flow-light.webp"></picture></a>
 
-<a href="https://claude.ai/artifact/QYZ6qrfbFm45pc5NFj8UBq#worker"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/worker-dark.webp"><img alt="A worker session in eight steps, from start to merge." src="docs/readme/worker-light.webp"></picture></a>
+<a href="https://madavai.github.io/madav-project-template/onboarding-kit.html#worker"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/worker-dark.webp"><img alt="A worker session in eight steps." src="docs/readme/worker-light.webp"></picture></a>
 
-<a href="https://claude.ai/artifact/QYZ6qrfbFm45pc5NFj8UBq#handover"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/handover-dark.webp"><img alt="At 70 percent, a coordinator hands over to a new one by itself." src="docs/readme/handover-light.webp"></picture></a>
+<a href="https://madavai.github.io/madav-project-template/onboarding-kit.html#handover"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/handover-dark.webp"><img alt="A coordinator hands over by itself." src="docs/readme/handover-light.webp"></picture></a>
 
 ## Working day to day
 
