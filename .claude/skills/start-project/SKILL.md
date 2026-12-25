@@ -9,7 +9,8 @@ This fills in the project's own files, fixes its layout and makes its checks wor
 
 If this repository is the template itself (`madav-project-template`), stop and say so. The template stays blank.
 
-1. **What are you building?** Ask this first, as a selectable prompt, in these plain words. Put the one that fits what the owner has said first, as the recommended one.
+0. **The owner's first name.** Ask for it, write it into the settings of `CLAUDE.md`, and start every message with it.
+1. **What are you building?** Ask this next, as a selectable prompt, in these plain words. Put the one that fits what the owner has said first, as the recommended one.
    When nothing is known yet, or the owner is not sure, recommend small: it can grow later.
    - **Something small** (`small`): one simple app. For: quick to start and to follow. Against: gets crowded when it has many jobs.
    - **An AI agent** (`agent`): one helper that does a job by itself. For: Anthropic's own structure. Against: it has no screens of its own.

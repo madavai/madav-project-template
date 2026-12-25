@@ -99,7 +99,7 @@ export function start(root, kind, name) {
   fs.writeFileSync(at('tools', 'setup.mjs'), setup);
   // The template's own page and its onboarding kit stay with the template.
   fs.copyFileSync(at('tools', 'starters', 'README.md'), at('README.md'));
-  for (const gone of ['tools/starters', 'tools/start.mjs', 'tools/start.test.mjs', 'tools/onboarding-kit.test.mjs', 'docs/onboarding-kit.html']) fs.rmSync(at(gone), { recursive: true, force: true });
+  for (const gone of ['tools/starters', 'tools/start.mjs', 'tools/start.test.mjs', 'tools/onboarding-kit.test.mjs', 'docs/onboarding-kit.html', 'docs/readme']) fs.rmSync(at(gone), { recursive: true, force: true });
   return names;
 }
 

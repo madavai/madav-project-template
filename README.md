@@ -3,18 +3,15 @@
 The starting point for every Madav project. You bring the idea. Claude does the building, and this template makes sure it works in an organised way.
 You do not need to read code.
 
-**New here? Open the onboarding kit.** It explains everything on one page, with examples you can click through.
-Open [`docs/onboarding-kit.html`](docs/onboarding-kit.html), press **Download raw file**, then double-click the file you get.
+<a href="https://claude.ai/artifact/QYZ6qrfbFm45pc5NFj8UBq#top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.webp"><img alt="You say what you want, the project writes it down, agents build and check it, you try it." src="docs/readme/hero-light.webp"></picture></a>
+
+**New here? Click the picture.** It opens the [onboarding kit](https://claude.ai/artifact/QYZ6qrfbFm45pc5NFj8UBq): one page that explains everything, with examples you can click through.
+Every picture on this page opens that part of the kit. Does the link not open? Download [`docs/onboarding-kit.html`](docs/onboarding-kit.html) and double-click it.
 
 ## What it is
 
 An agent is a Claude session that does a job for you. A new session knows nothing about your project, and a long one can lose track.
 This template solves that: **everything that matters is written in the project itself.** Any session, on any Claude account, can pick up where the last one stopped.
-
-```mermaid
-flowchart LR
-  A["You say<br/>what you want"] --> B["The project<br/>writes it down"] --> C["Agents build<br/>and check it"] --> D["You try it"] --> A
-```
 
 - **It remembers.** What you want, what you decided and where things stand are files, not lines in an old chat.
 - **It sets the rules.** Every agent follows one rulebook, so you never explain how to work twice.
@@ -28,11 +25,11 @@ For a project with screens you also need access to `madavai/madav-house-theme`, 
 
 1. Press **Use this template** at the top of this page, then **Create a new repository**. Choose Private. Never build in the template itself.
 2. Open your new project in a Claude Code session.
-3. Say **"start project"** and answer its questions: what you are building, when the first version is finished, and what it will not do.
+3. Say **"start project"** and answer its questions: your first name, what you are building, when the first version is finished, and what it will not do.
 4. Describe one thing you want. The agent writes it on a card and reads it back.
 5. Say **"start building"**.
 
-This page is then replaced by one about your own project.
+Your project then gets a page of its own in place of this one. This page and the kit stay here.
 
 ## Small, big or an agent
 
@@ -43,6 +40,14 @@ This page is then replaced by one about your own project.
 | **An AI agent** | One session | Like something small. At first your agent can only read. It may change something only after your yes. |
 
 Not sure? Choose small. It can grow later.
+
+## How it works
+
+<a href="https://claude.ai/artifact/QYZ6qrfbFm45pc5NFj8UBq#flow"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/flow-dark.webp"><img alt="Your words, a card, a brief, the work, the review, the main version, back to you." src="docs/readme/flow-light.webp"></picture></a>
+
+<a href="https://claude.ai/artifact/QYZ6qrfbFm45pc5NFj8UBq#worker"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/worker-dark.webp"><img alt="A worker session in eight steps, from start to merge." src="docs/readme/worker-light.webp"></picture></a>
+
+<a href="https://claude.ai/artifact/QYZ6qrfbFm45pc5NFj8UBq#handover"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/handover-dark.webp"><img alt="At 70 percent, a coordinator hands over to a new one by itself." src="docs/readme/handover-light.webp"></picture></a>
 
 ## Working day to day
 
@@ -55,6 +60,7 @@ Not sure? Choose small. It can grow later.
 | "I want a review" | A coordinator pauses and shows you where things stand |
 | "Update the rules" | Your project gets the newest version of this template's rules |
 
+Every message to you starts with your first name. If it is missing, say: "Read `AGENTS.md` and the status file again, then say your role."
 You decide what is built, whether it is right, and what goes live. Never put a password or a key in the chat.
 
 ## Where things are

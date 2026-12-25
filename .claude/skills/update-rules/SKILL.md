@@ -17,7 +17,8 @@ A project never edits `AGENTS.md` by hand. It takes the template's copy in with 
    - **The project does not have it**: add it.
    - **The project has it and never changed it** (its copy is the same as an earlier version in the template's history: compare `git hash-object <file>` with that file's versions there): replace it with the template's.
    - **The project changed it** (`tools/gate.mjs` and `tools/setup.mjs` always hold the project's own steps): keep the project's lines and bring in only what the template changed since. Where the two say opposite things, ask the owner.
-6. In `CLAUDE.md`, add only a setting the template has and the project lacks, with the template's value. Never touch the rest of it, `docs/`, the project's own rules or its code.
+6. In `CLAUDE.md`, add only a setting the template has and the project lacks, with the template's value. The owner's first name is taken from the project's old rulebook, where it stood before; if it stood nowhere, ask him once.
+   Never touch the rest of it, `docs/`, the project's own rules or its code.
    Then search the status file and the project's own rules for older words that say the opposite of the rulebook, and correct them in the same pull request.
 7. Run the project's targeted checks (the skill `check-step`). If a check fails, stop and report it.
 8. Commit on a branch of your own and deliver by your role (the skill `merge-and-report`).

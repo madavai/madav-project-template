@@ -40,7 +40,7 @@ for (const [kind, files] of Object.entries(EXPECTED)) {
     assert.equal(laid.status, 0, laid.stderr);
     for (const f of files) assert.ok(p.has(f), f);
     assert.match(p.read('README.md'), /^# \(project name\)/);
-    for (const f of ['tools/starters', 'tools/start.mjs', 'tools/start.test.mjs', 'tools/onboarding-kit.test.mjs', 'docs/onboarding-kit.html']) assert.ok(!p.has(f), `${f} is taken away`);
+    for (const f of ['tools/starters', 'tools/start.mjs', 'tools/start.test.mjs', 'tools/onboarding-kit.test.mjs', 'docs/onboarding-kit.html', 'docs/readme']) assert.ok(!p.has(f), `${f} is taken away`);
     assert.match(p.read('CLAUDE.md'), /^- Project type: (small app|product of several parts|agent)$/m);
     assert.equal(spawnSync('grep', ['-rl', '--exclude-dir=.git', '__NAME__', '.'], { cwd: p.root, encoding: 'utf8' }).stdout, '');
     assert.match(p.run('tools/setup.mjs').stdout, /Set-up done/);

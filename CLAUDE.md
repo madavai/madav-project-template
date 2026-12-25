@@ -4,12 +4,13 @@
 
 > Not set up yet. Before anything else, run the skill `start-project`. It fills this file in and removes this note.
 > In the template repository itself (`madav-project-template`), do not set it up: its project files stay blank. The rulebook and the procedures are changed here, on the owner's word.
-> There, `README.md` and `docs/onboarding-kit.html` explain the template to people: a change that makes them untrue updates them.
+> There, `README.md` and `docs/onboarding-kit.html` explain the template to people: a change that makes them untrue updates them, and the kit's pictures in `docs/readme/`.
 
 What the product is: `docs/product.md`.
 
 ## This project's settings
 
+- The owner's first name: (not set)
 - Status file: `docs/status.md`
 - One status file for each build at work, never one a handover. A coordinator the owner gives another build makes its own before anything else: `docs/status-<build>.md`, with the parts of `docs/status.md`.
 - A coordinator writes only its own build's status file and reads the others. A session with no build reads them all. A build that is finished moves its file into `docs/history/`.
