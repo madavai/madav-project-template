@@ -18,7 +18,7 @@ function says(files, layout = ['packages/*', 'apps/*']) {
   write('CLAUDE.md', `@AGENTS.md\n\n## Where things are\n\n${layout.map((l) => `- \`${l}\`: a part`).join('\n')}\n`);
   for (const [f, text] of Object.entries(files)) write(f, text);
   execFileSync('git', ['init', '-q'], { cwd: root });
-  return shapeProblems(root).filter((p) => /reaches into|code files|packages\/.*CLAUDE\.md/.test(p));
+  return shapeProblems(root).filter((p) => /reaches into|code files|packages\/.*CLAUDE\.md|docs\/adr/.test(p));
 }
 const core = { 'packages/core/src/index.ts': '', 'packages/core/src/inner.ts': '' };
 
@@ -49,4 +49,14 @@ test('a part that grows past its budget is said, and its checks are not counted'
 test("a part's own rules stay short", () => {
   assert.deepEqual(says({ 'packages/core/CLAUDE.md': 'a\n'.repeat(60) }), []);
   assert.match(says({ 'packages/core/CLAUDE.md': 'a\n'.repeat(61) })[0], /61 lines; the budget is 60/);
+});
+test('a big decision has its page, and the list names it', () => {
+  const page = 'docs/adr/0002-rebuild.md';
+  const list = `1. A small one.\n2. A big one: \`${page}\`\n`;
+  assert.deepEqual(says({ 'docs/decisions.md': '1. A small one.\n' }), []);
+  assert.deepEqual(says({ 'docs/decisions.md': list, [page]: '# 2. A big one\n' }), []);
+  assert.match(says({ 'docs/decisions.md': '1. A small one.\n', [page]: '# 2\n' })[0], /does not name it/);
+  assert.match(says({ 'docs/decisions.md': list })[0], /which is not there/);
+  assert.match(says({ 'docs/decisions.md': list, [page]: 'a line\n'.repeat(81) })[0], /81 lines; the budget is 80/);
+  assert.deepEqual(says({ [page]: '# A project with a list of its own\n' }), []);
 });

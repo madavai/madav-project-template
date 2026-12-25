@@ -96,7 +96,7 @@ function missingOnPage(git, name, page, me) {
 
 // What this session still holds that main does not. An older version of main's own is no work of this session.
 function missingHere(git, name) {
-  const kept = [name, 'docs/history', 'docs/requirements.md', 'docs/requirements', 'docs/decisions.md'];
+  const kept = [name, 'docs/history', 'docs/requirements.md', 'docs/requirements', 'docs/decisions.md', 'docs/adr'];
   const out = [];
   const dirty = git(['status', '--porcelain', '--untracked-files=all', '--', ...kept]).split('\n').filter((l) => l.trim()).map((l) => l.slice(3));
   if (dirty.length) out.push(`Not committed in this session: ${dirty.join(', ')}.`);

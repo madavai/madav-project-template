@@ -20,8 +20,7 @@ This template solves that: **everything that matters is written in the project i
 
 ## How to try it
 
-Have ready: a GitHub account that may open this template, and a Claude account that can open your GitHub projects.
-For a project with screens you also need access to `madavai/madav-house-theme`, which holds the Madav look.
+Have ready: a GitHub account that may open this template, and a Claude account that can open your GitHub projects. For a project with screens you also need access to `madavai/madav-house-theme`, which holds the Madav look.
 
 1. Press **Use this template** at the top of this page, then **Create a new repository**. Choose Private. Never build in the template itself.
 2. Open your new project in a Claude Code session.
@@ -55,6 +54,7 @@ Not sure? Choose small. It can grow later.
 |---|---|
 | "Write this down: I want …" | Your wish becomes a card, and you get its number |
 | "Start building" | The cards you agreed to are built. Before that, nothing is |
+| "Write down what we agreed" | After a long discussion: each wish becomes a card, and each decision is kept with its reason |
 | "You are the coordinator of this build" | For a big build: this session plans it and starts workers |
 | "What is waiting for me?" | A short list of what needs your answer |
 | "I want a review" | A coordinator pauses and shows you where things stand |
@@ -69,7 +69,9 @@ You decide what is built, whether it is right, and what goes live. Never put a p
 |---|---|
 | `AGENTS.md` | The rulebook every agent follows, by role |
 | `CLAUDE.md` | The settings of one project |
-| `docs/` | What you want, what was decided and where things stand |
+| `docs/` | What the product is, every decision in one line, and where things stand |
+| `docs/requirements/` | **Cards: what to build.** One wish each, such as "add a dark mode". Somebody builds it, and you try it |
+| `docs/adr/` | **Decision pages (ADRs): why.** A choice that is hard to undo or took a long discussion, with its reasons. Nothing is built from it |
 | `.claude/` | Step-by-step procedures, ready-made roles, and what is allowed |
 | `tools/` | The checks and locks that run by themselves, and the first folders of a new project |
 | `docs/onboarding-kit.html` | The onboarding kit |

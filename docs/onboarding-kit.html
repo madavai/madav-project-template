@@ -352,7 +352,15 @@ section { padding-top: calc(var(--section-gap) * 2); }
 </style>
 <section id="inside">
   <div class="head"><h2>What is <em>inside.</em></h2><p class="sub">Every object has one job. Choose one to see what it is for, who reads it and who may change it.</p></div>
-  <div class="box explore"><div class="shelf" id="shelf"></div><div class="about" aria-live="polite"><div id="about"></div></div></div>
+  <div class="stackgap">
+    <div class="box explore"><div class="shelf" id="shelf"></div><div class="about" aria-live="polite"><div id="about"></div></div></div>
+    <h3 id="card-or-decision">A card or a decision page?</h3>
+    <div class="grid pairs">
+      <div class="card box"><p class="name">A card says what to build</p><p class="small">One wish, which an agent builds and you try. It is finished when you approve it.</p><p class="small"><b>For example:</b> “Add a dark mode to the recipe app.”</p><p class="small"><code>docs/requirements/</code></p></div>
+      <div class="card box"><p class="name">A decision page says why</p><p class="small">One big choice with its reasons. Nothing is built from it, and it holds until you change your mind. Developers call it an ADR, an Architecture Decision Record.</p><p class="small"><b>For example:</b> “Recipes stay on the phone, not on a server.”</p><p class="small"><code>docs/adr/</code></p></div>
+    </div>
+    <div class="note"><svg><use href="#i-circle-help"/></svg><p><b>Not sure which? Ask: can somebody build it and try it?</b> Yes: a card. No, it is a choice that guides the work: a decision. A small decision is one line in <code>docs/decisions.md</code>. It gets a page only when it is hard to undo or took a long discussion. One discussion can give you both.</p></div>
+  </div>
 </section>
 
 <!-- Flow -->
@@ -608,6 +616,7 @@ details p { padding-bottom: var(--space-4); max-width: 46em; color: var(--text-2
   const SAYS = [
     ['Write this down: I want …', 'Your wish becomes a card, and you get its number. No number means it was not saved.'],
     ['Start building', 'The cards you agreed to are built. Before these words, nothing is.'],
+    ['Write down what we agreed', 'After a long discussion: each wish becomes a card, and each decision is kept with its reason.'],
     ['You are the coordinator of this build', 'For a big build. This session now plans and starts workers for you.'],
     ['What is waiting for me?', 'A short list of the questions and results that need your answer.'],
     ['Explain card 12 to me', 'What was agreed, why, and what was turned down. Any card, at any time.'],
@@ -633,7 +642,8 @@ details p { padding-bottom: var(--space-4); max-width: 46em; color: var(--text-2
     ]],
     ['Where things stand', [
       ['docs/status.md', 'flag', 'The status page', 'What is finished, what is running and what waits for you. It is rewritten at every step and holds only what is true today. This is what lets a new session continue.', 'Every agent, before it does anything', 'The coordinator, or your one session. Each big build has a page of its own.'],
-      ['docs/decisions.md', 'archive', 'Decisions', 'One line for each decision, with its date. A decision is not opened again without you.', 'Anyone who wonders why', 'The agent you talk to'],
+      ['docs/decisions.md', 'archive', 'Decisions', 'One line for each decision, with its date. A decision is not opened again without you. At the end of a long discussion, say: write down what we agreed.', 'Anyone who wonders why', 'The agent you talk to'],
+      ['docs/adr/', 'book-open', 'Big decisions', 'One page for a decision that is hard to undo or took a long discussion: what was decided, why, and what was turned down. The list of decisions points to it.', 'Anyone who wants the reasons', 'The agent you talk to'],
       ['docs/briefs/', 'file-text', 'Briefs', 'The work order for one step: which cards, which files, what to leave alone, which checks. It is deleted when the step is done. Only big projects have them.', 'One worker and its reviewer', 'The coordinator'],
       ['docs/history/', 'history', 'History', 'Old status pages, word for word. Nothing is lost, and nobody has to read it.', 'Only when a detail is needed', 'The coordinator, at a handover'],
     ]],

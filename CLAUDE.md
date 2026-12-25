@@ -17,6 +17,7 @@ What the product is: `docs/product.md`.
 - Requirements: `docs/requirements.md`, a card each in `docs/requirements/`, never anywhere else, a session's own memory included. The rulebook calls them observations.
 - Where a build stops: when every line of "This version is finished when" in `docs/product.md` holds. Not set there: it goes on until the owner says so.
 - A round is ten cards Done. The owner gets one list to try, and building carries on without waiting for his answer.
+- Decisions: `docs/decisions.md`, a line each; a big one has a page with its reasons in `docs/adr/`. At the end of a long discussion, write down what was agreed without being asked (the skill `record-decision`).
 - What the owner gives (screenshots, examples, files): `docs/materials/`. What is always true: `docs/product.md`, "Always"; every worker reads it.
 - Project type: (not set)
 - A part's shape: (not set)

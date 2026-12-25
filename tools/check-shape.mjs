@@ -14,6 +14,7 @@ export const BUDGET = {
   project: { lines: 150, line: 300 },     // CLAUDE.md
   status: { lines: 150, line: 300 },      // the status file CLAUDE.md names, and docs/status-<build>.md, one a build
   readme: { lines: 80, line: 300 },       // README.md, the page for a person
+  decision: { lines: 80, line: 300 },     // docs/adr/*.md, one page a big decision
   rule: { bytes: 8 * 1024, line: 300 },   // .claude/rules/**/*.md
   skill: { bytes: 10 * 1024 },            // .claude/skills/*/SKILL.md
   part: { lines: 60, line: 300 },         // a part's own CLAUDE.md
@@ -160,6 +161,18 @@ export function shapeProblems(root) {
     for (const part of ['Which build', 'Who coordinates', 'Running', 'Waiting for the owner']) {
       if (pages.size > 1 && !lines(text).includes(`## ${part}`)) problems.push(`${page}: the part "## ${part}" is missing`);
     }
+  }
+
+  // The decisions: a line each in one list, and a big one's page named there, so that no reason is lost or lies unseen.
+  if (fs.existsSync(at('docs/decisions.md'))) {
+    const list = read(at('docs/decisions.md'));
+    const named = new Set(list.match(/docs\/adr\/[\w.-]+\.md/g) ?? []);
+    const pages = fs.existsSync(at('docs/adr')) ? fs.readdirSync(at('docs/adr')).filter((n) => n.endsWith('.md')).map((n) => `docs/adr/${n}`) : [];
+    for (const page of pages) {
+      sized(problems, page, read(at(page)), BUDGET.decision);
+      if (!named.has(page)) problems.push(`${page}: docs/decisions.md does not name it. Its decision gets a line there that ends with this path.`);
+    }
+    for (const page of named) if (!pages.includes(page)) problems.push(`docs/decisions.md names ${page}, which is not there`);
   }
 
   // The rule files: each small, each naming the files it is for.
