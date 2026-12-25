@@ -4,6 +4,7 @@
 
 > Not set up yet. Before anything else, run the skill `start-project`. It fills this file in and removes this note.
 > In the template repository itself (`madav-project-template`), do not set it up: its project files stay blank. The rulebook and the procedures are changed here, on the owner's word.
+> There, `README.md` and `docs/onboarding-kit.html` explain the template to people: a change that makes them untrue updates them.
 
 What the product is: `docs/product.md`.
 

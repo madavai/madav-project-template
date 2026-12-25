@@ -97,7 +97,9 @@ export function start(root, kind, name) {
   fs.writeFileSync(at('CLAUDE.md'), claude);
   fs.writeFileSync(at('tools', 'gate.mjs'), gate);
   fs.writeFileSync(at('tools', 'setup.mjs'), setup);
-  for (const gone of ['starters', 'start.mjs', 'start.test.mjs']) fs.rmSync(at('tools', gone), { recursive: true, force: true });
+  // The template's own page and its onboarding kit stay with the template.
+  fs.copyFileSync(at('tools', 'starters', 'README.md'), at('README.md'));
+  for (const gone of ['tools/starters', 'tools/start.mjs', 'tools/start.test.mjs', 'tools/onboarding-kit.test.mjs', 'docs/onboarding-kit.html']) fs.rmSync(at(gone), { recursive: true, force: true });
   return names;
 }
 
