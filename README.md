@@ -69,7 +69,7 @@ You decide what is built, whether it is right, and what goes live. Never put a p
 |---|---|
 | `AGENTS.md` | The rulebook every agent follows, by role |
 | `CLAUDE.md` | The settings of one project |
-| `docs/` | What the product is, every decision in one line, and where things stand |
+| `docs/` | What the product is, every decision in one line, and where things stand. In a big project also the details, in `docs/reference/`: one page a subject, opened only when needed |
 | `docs/requirements/` | **Cards: what to build.** One wish each, such as "add a dark mode". Somebody builds it, and you try it |
 | `docs/adr/` | **Decision pages (ADRs): why.** A choice that is hard to undo or took a long discussion, with its reasons. Nothing is built from it |
 | `.claude/` | Step-by-step procedures, ready-made roles, and what is allowed |

@@ -29,6 +29,7 @@ export const KINDS = {
       '- `packages/*`: one job a part, used by others only by its name, through `src/index.ts`.',
       '- `apps/*`: what a person or a machine runs (a page, a server, a phone app). It puts packages together.',
       "- Each part's own `CLAUDE.md` holds the rules for that part alone. It is read when the part is worked on.",
+      '- `docs/reference/`: the details, one page a subject. A page is opened only when the work needs it (the skill `reference-pages`).',
     ],
     commands: { 'Targeted checks for one change': '`npm run types`, then `node --test "<part>/test/*.test.ts"`', 'Try it': '`npm start`' },
     ...NODE,
@@ -100,6 +101,8 @@ export function start(root, kind, name) {
   // The template's own page and its onboarding kit stay with the template.
   fs.copyFileSync(at('tools', 'starters', 'README.md'), at('README.md'));
   for (const gone of ['tools/starters', 'tools/start.mjs', 'tools/start.test.mjs', 'tools/onboarding-kit.test.mjs', 'docs/onboarding-kit.html', 'docs/readme', 'docs/.nojekyll']) fs.rmSync(at(gone), { recursive: true, force: true });
+  // Pages of details are for a product of several parts alone.
+  if (kind !== 'product') fs.rmSync(at('.claude', 'skills', 'reference-pages'), { recursive: true, force: true });
   return names;
 }
 

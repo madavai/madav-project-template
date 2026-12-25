@@ -30,7 +30,7 @@ function copy(remote = 'https://example.test/me/my-shop.git') {
 
 const EXPECTED = {
   small: ['src/index.ts', 'src/greeting/index.ts', 'tests/greeting.test.ts'],
-  product: ['packages/core/CLAUDE.md', 'packages/core/src/index.ts', 'apps/main/CLAUDE.md', 'apps/main/src/index.ts'],
+  product: ['packages/core/CLAUDE.md', 'packages/core/src/index.ts', 'apps/main/CLAUDE.md', 'apps/main/src/index.ts', 'docs/reference/README.md'],
   agent: ['agent.py', 'requirements.txt', 'agent/instructions.md', 'agent/skills/what-i-can-do/SKILL.md'],
 };
 for (const [kind, files] of Object.entries(EXPECTED)) {
@@ -41,6 +41,7 @@ for (const [kind, files] of Object.entries(EXPECTED)) {
     for (const f of files) assert.ok(p.has(f), f);
     assert.match(p.read('README.md'), /^# \(project name\)/);
     for (const f of ['tools/starters', 'tools/start.mjs', 'tools/start.test.mjs', 'tools/onboarding-kit.test.mjs', 'docs/onboarding-kit.html', 'docs/readme', 'docs/.nojekyll']) assert.ok(!p.has(f), `${f} is taken away`);
+    assert.equal(p.has('.claude/skills/reference-pages/SKILL.md'), kind === 'product', 'pages of details are for a big project alone');
     assert.match(p.read('CLAUDE.md'), /^- Project type: (small app|product of several parts|agent)$/m);
     assert.equal(spawnSync('grep', ['-rl', '--exclude-dir=.git', '__NAME__', '.'], { cwd: p.root, encoding: 'utf8' }).stdout, '');
     assert.match(p.run('tools/setup.mjs').stdout, /Set-up done/);

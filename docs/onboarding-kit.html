@@ -409,6 +409,12 @@ section { padding-top: calc(var(--section-gap) * 2); }
       <div class="card box"><p><span class="chip">It opens it</span></p><p class="small">The rules say to read it before starting.</p></div>
       <div class="card box"><p><span class="chip warn">When needed</span></p><p class="small">Only when the job calls for it. For a procedure, the agent always sees one line about it and opens the full page when that line fits.</p></div>
     </div>
+    <h3 id="three-places">A big project has three places, from short to detailed</h3>
+    <div class="grid">
+      <div class="card box"><p class="name">1. The map</p><p class="small">Every part in one line. Every agent reads it, every time.</p><p class="small"><b>Like</b> the sign at a hospital's entrance.</p><p class="small"><code>CLAUDE.md</code></p></div>
+      <div class="card box"><p class="name">2. The rules of one part</p><p class="small">Short. Only an agent that works on that part reads them.</p><p class="small"><b>Like</b> the notice on a department's door.</p><p class="small"><code>packages/&lt;part&gt;/CLAUDE.md</code></p></div>
+      <div class="card box"><p class="name">3. The details</p><p class="small">One page a subject. An agent opens one only when its work needs it.</p><p class="small"><b>Like</b> the thick manual on the shelf.</p><p class="small"><code>docs/reference/</code></p></div>
+    </div>
   </div>
 </section>
 
@@ -645,6 +651,7 @@ details p { padding-bottom: var(--space-4); max-width: 46em; color: var(--text-2
       ['docs/decisions.md', 'archive', 'Decisions', 'One line for each decision, with its date. A decision is not opened again without you. At the end of a long discussion, say: write down what we agreed.', 'Anyone who wonders why', 'The agent you talk to'],
       ['docs/adr/', 'book-open', 'Big decisions', 'One page for a decision that is hard to undo or took a long discussion: what was decided, why, and what was turned down. The list of decisions points to it.', 'Anyone who wants the reasons', 'The agent you talk to'],
       ['docs/briefs/', 'file-text', 'Briefs', 'The work order for one step: which cards, which files, what to leave alone, which checks. It is deleted when the step is done. Only big projects have them.', 'One worker and its reviewer', 'The coordinator'],
+      ['docs/reference/', 'layers', 'The details', 'How the parts fit together and how each subject works today, one page a subject. Whoever changes something corrects its page at the same time. Only big projects have them.', 'An agent whose work needs that page, and you', 'Whoever changes that subject'],
       ['docs/history/', 'history', 'History', 'Old status pages, word for word. Nothing is lost, and nobody has to read it.', 'Only when a detail is needed', 'The coordinator, at a handover'],
     ]],
     ['How things are done', [
