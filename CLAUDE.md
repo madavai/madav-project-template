@@ -24,6 +24,7 @@ What the product is: `docs/product.md`.
 - A coordinator's model: the same as the coordinator it takes over from.
 - A worker's model: the coordinator chooses; the simpler model for a mechanical step.
 - The one link the owner looks at: (not set)
+- Going live, where real users see it: only on the owner's yes, each time. What does it here (a merge, a command): (not set)
 
 ## Commands
 

@@ -10,7 +10,7 @@ and "Always" in `docs/product.md`. Build from the top of a card alone: "How we g
 Where a card is unclear, ask the coordinator: never build on a guess.
 If no brief is named, stop and say so.
 
-Build only what the brief says. Check it with the skill `check-step`.
+Build only what the brief says. Check it with the skill `check-step`: after three tries at the same fault, stop and report.
 
 You build this one step and no other. If you are given a second one, build nothing: answer that it needs a new worker session.
 

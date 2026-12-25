@@ -23,6 +23,7 @@ If this repository is the template itself (`madav-project-template`), stop and s
    - **A small app**: `src/*`, one folder a feature; `tests/`. A part's shape: the entry file the project names.
    Write the chosen layout into "Where things are" in `CLAUDE.md`, one line a part, and the shape into "A part's shape".
    From then on the shape check holds the project to it.
+   Ask what puts the work in front of real users, a merge or a command, and write it into "Going live" in `CLAUDE.md`. Nothing does yet: write "nothing yet".
 3. Look at the repository and work out the commands: the targeted checks for one change, the full walk, the build, how to publish.
    A command that does not exist yet stays "(not set)". Never invent one.
 4. Make the checks work before anything else:

@@ -11,6 +11,8 @@ description: Deliver a checked build. Push the branch, open the pull request, me
    - **Direct session**: when the owner says the build is good.
    - **Coordinator**: once the review has passed (the `reviewer` role, or yourself where `CLAUDE.md` says so) and the pull request's checks are green, without waiting for the owner. First check that no open pull request of another session touches the same files, and remove scratch files nothing reads.
    - **Worker**: never. Mark the pull request ready and report to the coordinator.
+   **Going live is not merging.** What real users will see waits for the owner's yes, each time, for every role: say what goes live and whether it can be taken back.
+   Where a merge itself goes live (`CLAUDE.md`, "Going live"), the merge waits for that yes. The one link he looks at himself does not.
 3. After a merge:
    - **Direct session**: the complete list of what was completed, in plain words, then next steps as a selectable prompt.
    - **Coordinator**: update the one link and the status file, then one short summary to the owner: what to try and where, and a picture of a new screen.
