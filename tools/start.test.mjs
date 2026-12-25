@@ -47,6 +47,15 @@ for (const [kind, files] of Object.entries(EXPECTED)) {
     assert.match(p.run('tools/setup.mjs').stdout, /Set-up done/);
     const gate = p.run('tools/gate.mjs', '--ci');
     assert.equal(gate.status, 0, gate.stderr);
+    // The picture of this kind of project in the onboarding kit is the project as it really is.
+    const kit = fs.readFileSync(path.join(HERE, 'docs/onboarding-kit.html'), 'utf8');
+    const rows = JSON.parse(/<script type="application\/json" id="trees">([\s\S]*?)<\/script>/.exec(kit)[1])[kind].flatMap((g) => g[2]);
+    for (const [at, , when] of rows) {
+      assert.equal(p.has(at), when !== 'later', `the kit shows ${at}`);
+      if (at !== 'README.md') assert.equal(fs.existsSync(path.join(HERE, at)), !when, `the kit says when ${at} comes`);
+    }
+    const kept = spawnSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: p.root, encoding: 'utf8' }).stdout.split('\n').filter((f) => f && !/^\.git(ignore|attributes)$|after-compact/.test(f));
+    for (const f of kept) assert.ok(rows.some(([at]) => at === f || (at.endsWith('/') && f.startsWith(at))), `the kit leaves out ${f}`);
     if (kind === 'agent') {
       fs.writeFileSync(path.join(p.root, 'agent/skills/what-i-can-do/SKILL.md'), 'no name\n');
     } else {

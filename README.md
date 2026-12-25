@@ -38,7 +38,7 @@ Your project then gets a page of its own in place of this one. This page and the
 | **Something big** | A coordinator, workers and a reviewer | You talk to the coordinator. Each step gets a new worker, and somebody else checks it. |
 | **An AI agent** | One session | Like something small. At first your agent can only read. It may change something only after your yes. |
 
-Not sure? Choose small. It can grow later.
+Not sure? Choose small. It can grow later. [See every folder each one gets](https://madavai.github.io/madav-project-template/onboarding-kit.html#whole-project).
 
 ## How it works
 

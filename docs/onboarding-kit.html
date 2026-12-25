@@ -280,10 +280,18 @@ section { padding-top: calc(var(--section-gap) * 2); }
 .pick button { padding: var(--space-4); display: grid; gap: var(--space-1); align-content: start; }
 .pick button svg { width: var(--icon-large); height: var(--icon-large); color: var(--text-2); margin-bottom: var(--space-1); }
 .pick button[aria-pressed="true"] svg { color: var(--accent); }
-.tree { font-family: var(--font-code); font-size: var(--size-small); display: grid; gap: var(--space-1); }
-.tree li { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: var(--space-3); }
-.tree li.in > code { padding-left: 1.5em; }
-.tree span { font-family: var(--font); color: var(--text-2); }
+.tree { display: grid; gap: var(--space-2); font-size: var(--size-small); }
+.tree li { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr) 3.7em; gap: var(--space-2); align-items: start; }
+.tree .chip { justify-self: end; white-space: nowrap; padding-block: 0; }
+.tree code { display: flex; align-items: center; gap: var(--space-2); min-width: 0; overflow-wrap: anywhere; }
+.tree code svg { flex: none; color: var(--accent); }
+.tree .what { color: var(--text-2); }
+.tree .in1 > code { padding-left: 1.5em; } .tree .in2 > code { padding-left: 3em; }
+.tree .later > code { color: var(--text-2); } .tree .later svg { color: var(--text-3); }
+#tree-out .card { gap: var(--space-3); padding: var(--space-4); }
+#tree-out .file { display: flex; align-items: center; gap: var(--space-2); padding-bottom: var(--space-2); border-bottom: 1px solid var(--line); }
+.when { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-size: var(--size-small); }
+#tree-out .own { border-color: var(--accent); }
 .crew { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .crew .who { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius); font-family: var(--font-title); font-weight: var(--weight-medium); }
 .crew .who svg { color: var(--accent); }
@@ -291,16 +299,153 @@ section { padding-top: calc(var(--section-gap) * 2); }
 .day { display: grid; gap: var(--space-2); counter-reset: d; }
 .day li { counter-increment: d; display: grid; grid-template-columns: 1.4em minmax(0, 1fr); }
 .day li::before { content: counter(d) "."; color: var(--text-2); }
-@media (max-width: 760px) { .pick { grid-template-columns: minmax(0, 1fr); } .pick button { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); } .pick button svg { grid-row: span 2; } .tree li { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: var(--space-2); } }
+@media (max-width: 760px) { .pick { grid-template-columns: minmax(0, 1fr); } .pick button { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); } .pick button svg { grid-row: span 2; } .tree li { grid-template-columns: minmax(0, 1fr) auto; gap: 0; margin-bottom: var(--space-1); } .tree .what { grid-row: 2; grid-column: 1 / -1; } .tree li > code { padding-left: 0 !important; } .tree .what { padding-left: calc(var(--icon) + var(--space-2)); } .tree .in1 { padding-left: 1.25em; } .tree .in2 { padding-left: 2.5em; } }
 </style>
 <section id="size">
   <div class="head"><h2>Small, big or an <em>agent?</em></h2><p class="sub">The same rules, with as much help as the work needs. Choose one to see how it runs.</p></div>
   <div class="stackgap">
     <div class="pick" id="pick" role="group" aria-label="Kind of project"></div>
     <div class="box card" id="size-out" aria-live="polite" style="gap:var(--space-5);padding:var(--space-5)"></div>
+    <h3 id="whole-project">Your whole project, folder by folder</h3>
+    <p>The full picture of <b id="tree-kind"></b>: what the template brings, and what Claude makes for you. Choose another kind above and the picture changes.</p>
+    <ul class="when"><li><b>No label</b> It comes with the template.</li><li><span class="chip ok">Start</span> Claude makes it when you say “start project”.</li><li><span class="chip">Later</span> Claude makes it when it is first needed.</li></ul>
+    <div class="grid pairs" id="tree-out" aria-live="polite"></div>
+    <p class="sub" id="tree-more"></p>
+    <p class="sub">Whatever else your product needs goes inside these places. A new place at the top of the project needs your yes. On a computer you may also see folders such as <code>node_modules/</code>: downloaded by themselves, and never kept on GitHub.</p>
     <div class="note"><svg><use href="#i-compass"/></svg><p><b>Not sure? Choose small.</b> A small project can grow into a big one later, when you say so. The other way round is much harder.</p></div>
   </div>
 </section>
+
+<script type="application/json" id="trees">
+{
+ "small": [
+  ["Your product", "package", [
+   ["src/", "your app", "start"],
+   ["src/index.ts", "what starts it", "start"],
+   ["src/greeting/", "an example, replaced by your first feature", "start"],
+   ["src/<feature>/", "a folder for each feature you ask for", "later"],
+   ["tests/", "its checks", "start"],
+   ["design/house-theme/", "the Madav look, once there is a screen", "later"],
+   ["package.json", "set-up file, not for you", "start"],
+   ["package-lock.json", "set-up file, not for you", "start"],
+   ["tsconfig.json", "set-up file, not for you", "start"]
+  ]],
+  ["What you read and decide", "file-text", [
+   ["README.md", "the first page, about your project", "start"],
+   ["docs/", "everything written for you"],
+   ["docs/product.md", "what the product is"],
+   ["docs/requirements.md", "the list of all cards"],
+   ["docs/requirements/", "the cards"],
+   ["docs/requirements/<card>.md", "one for each wish", "later"],
+   ["docs/decisions.md", "what you decided, in short"],
+   ["docs/adr/", "big decisions, with reasons", "later"],
+   ["docs/materials/", "files you give"],
+   ["docs/status.md", "where things stand today"],
+   ["docs/history/", "old pages, kept word for word", "later"]
+  ]],
+  ["How the agents work", "book-open", [
+   ["AGENTS.md", "the rulebook"],
+   ["CLAUDE.md", "the settings and the map. Claude fills it in at the start"],
+   [".claude/", "what Claude works with"],
+   [".claude/skills/", "step-by-step procedures"],
+   [".claude/agents/", "ready-made roles"],
+   [".claude/rules/", "rules for one area"],
+   [".claude/rules/<subject>.md", "a new rule, when an area needs one", "later"],
+   [".claude/settings.json", "what is allowed"]
+  ]],
+  ["Checks that run by themselves", "shield-check", [
+   ["tools/", "programs that test and protect"],
+   [".github/workflows/", "the same checks, run again on GitHub"]
+  ]]
+ ],
+ "product": [
+  ["Your product", "package", [
+   ["apps/", "what people open and use", "start"],
+   ["apps/main/", "the first app", "start"],
+   ["apps/<name>/", "another app", "later"],
+   ["packages/", "the building blocks, one job each", "start"],
+   ["packages/core/", "the first part", "start"],
+   ["packages/core/CLAUDE.md", "its own short rules", "start"],
+   ["packages/core/src/", "its code", "start"],
+   ["packages/core/test/", "its checks", "start"],
+   ["packages/<part>/", "each new part, with the same inside", "later"],
+   ["design/house-theme/", "the Madav look, once there is a screen", "later"],
+   ["package.json", "set-up file, not for you", "start"],
+   ["package-lock.json", "set-up file, not for you", "start"],
+   ["tsconfig.json", "set-up file, not for you", "start"]
+  ]],
+  ["What you read and decide", "file-text", [
+   ["README.md", "the first page, about your project", "start"],
+   ["docs/", "everything written for you"],
+   ["docs/product.md", "what the product is"],
+   ["docs/requirements.md", "the list of all cards"],
+   ["docs/requirements/", "the cards"],
+   ["docs/requirements/<card>.md", "one for each wish", "later"],
+   ["docs/decisions.md", "what you decided, in short"],
+   ["docs/adr/", "big decisions, with reasons", "later"],
+   ["docs/materials/", "files you give"],
+   ["docs/status.md", "where things stand today"],
+   ["docs/status-<build>.md", "the same, for a second big build", "later"],
+   ["docs/briefs/", "one work order a step", "later"],
+   ["docs/reference/", "the details: how it all fits together", "start"],
+   ["docs/reference/<subject>.md", "a page for each subject", "later"],
+   ["docs/history/", "old pages, kept word for word", "later"]
+  ]],
+  ["How the agents work", "book-open", [
+   ["AGENTS.md", "the rulebook"],
+   ["CLAUDE.md", "the settings and the map. Claude fills it in at the start"],
+   [".claude/", "what Claude works with"],
+   [".claude/skills/", "step-by-step procedures"],
+   [".claude/agents/", "ready-made roles"],
+   [".claude/rules/", "rules for one area"],
+   [".claude/rules/<subject>.md", "a new rule, when an area needs one", "later"],
+   [".claude/settings.json", "what is allowed"]
+  ]],
+  ["Checks that run by themselves", "shield-check", [
+   ["tools/", "programs that test and protect"],
+   [".github/workflows/", "the same checks, run again on GitHub"]
+  ]]
+ ],
+ "agent": [
+  ["Your product", "package", [
+   ["agent.py", "starts the agent and says what it may do", "start"],
+   ["agent/", "what the agent knows", "start"],
+   ["agent/instructions.md", "how it behaves", "start"],
+   ["agent/skills/", "what it can do", "start"],
+   ["agent/agents/", "helpers for your agent, if it needs them", "later"],
+   ["agent/.claude-plugin/", "set-up file, not for you", "start"],
+   ["requirements.txt", "what it needs installed", "start"]
+  ]],
+  ["What you read and decide", "file-text", [
+   ["README.md", "the first page, about your project", "start"],
+   ["docs/", "everything written for you"],
+   ["docs/product.md", "what the product is"],
+   ["docs/requirements.md", "the list of all cards"],
+   ["docs/requirements/", "the cards"],
+   ["docs/requirements/<card>.md", "one for each wish", "later"],
+   ["docs/decisions.md", "what you decided, in short"],
+   ["docs/adr/", "big decisions, with reasons", "later"],
+   ["docs/materials/", "files you give"],
+   ["docs/status.md", "where things stand today"],
+   ["docs/history/", "old pages, kept word for word", "later"]
+  ]],
+  ["How the agents work", "book-open", [
+   ["AGENTS.md", "the rulebook"],
+   ["CLAUDE.md", "the settings and the map. Claude fills it in at the start"],
+   [".claude/", "what Claude works with"],
+   [".claude/skills/", "step-by-step procedures"],
+   [".claude/agents/", "ready-made roles"],
+   [".claude/rules/", "rules for one area"],
+   [".claude/rules/<subject>.md", "a new rule, when an area needs one", "later"],
+   [".claude/settings.json", "what is allowed"]
+  ]],
+  ["Checks that run by themselves", "shield-check", [
+   ["tools/", "programs that test and protect"],
+   [".github/workflows/", "the same checks, run again on GitHub"]
+  ]]
+ ]
+}
+</script>
 
 <!-- Roles -->
 <style>
@@ -580,26 +725,36 @@ details p { padding-bottom: var(--space-4); max-width: 46em; color: var(--text-2
   // On a narrow screen the answer stands below the list: bring it into sight.
   const show = (el) => { if (innerWidth <= 760) el.scrollIntoView({ block: 'center' }); };
 
+  // ---- The whole project: a name stands under the folder that holds it
+  const TREES = JSON.parse($('#trees').textContent);
+  const branch = (rows, [at, text, when]) => {
+    const chip = when ? `<span class="chip${when === 'start' ? ' ok' : ''}">${when === 'start' ? 'Start' : 'Later'}</span>` : '';
+    const up = rows.map((r) => r[0]).filter((p) => p !== at && p.endsWith('/') && at.startsWith(p)).sort((a, b) => b.length - a.length);
+    return `<li class="in${up.length}${when === 'later' ? ' later' : ''}"><code>${ic(at.endsWith('/') ? 'folder' : 'file-text')}${at.slice((up[0] ?? '').length).replace('<', '&lt;')}</code><span class="what">${text}</span>${chip}</li>`;
+  };
+  function showTree(s) {
+    $('#tree-kind').textContent = s.name.toLowerCase().replace('ai', 'AI');
+    $('#tree-out').innerHTML = TREES[s.kind].map(([name, icon, rows], i) => `<div class="card box${i ? '' : ' own'}"><p class="name file">${ic(icon)}${name}</p><ul class="tree">${rows.map((r) => branch(rows, r)).join('')}</ul></div>`).join('');
+    $('#tree-more').textContent = s.more ?? '';
+  }
+
   // ---- Small, big or an agent
   const who = (icon, name) => `<span class="who">${ic(icon)}${name}</span>`;
   const to = ic('arrow-right');
   const SIZES = [
-    { icon: 'file-text', name: 'Something small', sub: 'One simple app',
+    { kind: 'small', icon: 'file-text', name: 'Something small', sub: 'One simple app',
       crew: who('user', 'You') + to + who('bot', 'One session'),
       say: 'One session talks to you and builds. There is no coordinator, no worker and no brief.',
-      day: ['You say what you want, and the session writes a card.', 'You say “start building”. It builds and checks.', 'It tells you where to look. You try it.', 'You say it is good, and it joins your main version.'],
-      tree: [['src/', 'your app'], ['basket/', 'one folder for each feature', 1], ['tests/', 'its checks'], ['docs/', 'what you want and where things stand'], ['tools/', 'the automatic checks']] },
-    { icon: 'layers', name: 'Something big', sub: 'Several parts, built side by side',
+      day: ['You say what you want, and the session writes a card.', 'You say “start building”. It builds and checks.', 'It tells you where to look. You try it.', 'You say it is good, and it joins your main version.'] },
+    { kind: 'product', icon: 'layers', name: 'Something big', sub: 'Several parts, built side by side',
       crew: who('user', 'You') + to + who('clipboard-list', 'Coordinator') + to + who('hammer', 'Workers') + to + who('eye', 'Reviewer'),
       say: 'You talk to one coordinator. It plans, starts a new worker for each step, has each step reviewed and brings it in. It builds on until the finish line, or until you say “I want a review”.',
       day: ['You agree on the cards and say “start building”.', 'The coordinator starts workers, two at once to begin with.', 'A reviewer who did not build the step tries it.', 'It joins the main version, and you get one short message: what to try, and where.', 'After every ten finished cards you get a list to try. Building carries on.'],
-      tree: [['packages/', 'the building blocks, one job each'], ['core/', 'one part, with its own short CLAUDE.md', 1], ['apps/', 'what people open and use'], ['main/', 'puts the parts together', 1], ['docs/', 'what you want and where things stand'], ['tools/', 'the automatic checks']],
       more: 'A part may use another part only through its “front door”, one file that says what it offers. So a change in one part does not quietly break another.' },
-    { icon: 'bot', name: 'An AI agent', sub: 'One helper that does a job by itself',
+    { kind: 'agent', icon: 'bot', name: 'An AI agent', sub: 'One helper that does a job by itself',
       crew: who('user', 'You') + to + who('bot', 'One session') + to + who('sparkles', 'Your agent'),
       say: 'It is built the same way as something small. What comes out is not an app but a helper of your own.',
       day: ['You say what the agent should do, and the session writes a card.', 'It builds the agent. At first the agent can only read. It may change something only after your yes.', 'You give the agent a real task and see how it does.', 'You say it is good, and it joins your main version.'],
-      tree: [['agent.py', 'starts the agent and says what it may do'], ['requirements.txt', 'what it needs installed'], ['agent/', 'what the agent knows'], ['instructions.md', 'how it behaves', 1], ['skills/', 'what it can do', 1], ['.claude/', 'the rules for building it, never its own']],
       more: 'To give your agent to somebody, you hand over agent.py, requirements.txt and the agent/ folder. Nothing else.' },
   ];
   $('#pick').innerHTML = SIZES.map((s) => `<button class="box press">${ic(s.icon)}<span class="name">${s.name}</span><span class="small">${s.sub}</span></button>`).join('');
@@ -607,9 +762,9 @@ details p { padding-bottom: var(--space-4); max-width: 46em; color: var(--text-2
   const showSize = (i) => {
     const s = SIZES[i];
     press(picks, picks[i]);
-    $('#size-out').innerHTML = `<div class="stackgap"><h3>Who works on it</h3><div class="crew">${s.crew}</div><p>${s.say}</p></div>
-      <div class="two"><div class="stackgap"><h3>How a feature gets made</h3><ol class="day">${s.day.map((d) => `<li><span>${d}</span></li>`).join('')}</ol></div>
-      <div class="paper"><p class="file small">${ic('folder-open')}The folders you get</p><ul class="tree">${s.tree.map(([f, t, deep]) => `<li${deep ? ' class="in"' : ''}><code>${f}</code><span>${t}</span></li>`).join('')}</ul></div></div>${s.more ? `<p class="sub">${s.more}</p>` : ''}`;
+    $('#size-out').innerHTML = `<div class="two"><div class="stackgap"><h3>Who works on it</h3><div class="crew">${s.crew}</div><p>${s.say}</p></div>
+      <div class="stackgap"><h3>How a feature gets made</h3><ol class="day">${s.day.map((d) => `<li><span>${d}</span></li>`).join('')}</ol></div></div>`;
+    showTree(s);
   };
   picks.forEach((b, i) => b.addEventListener('click', () => showSize(i)));
   showSize(0);
