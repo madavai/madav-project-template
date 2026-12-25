@@ -288,7 +288,9 @@ section { padding-top: calc(var(--section-gap) * 2); }
 .tree .what { color: var(--text-2); }
 .tree .in1 > code { padding-left: 1.5em; } .tree .in2 > code { padding-left: 3em; }
 .tree .later > code { color: var(--text-2); } .tree .later svg { color: var(--text-3); }
-#tree-out .card { gap: var(--space-3); padding: var(--space-4); }
+#tree-out .card { gap: var(--space-3); padding: var(--space-4); container-type: inline-size; }
+/* A narrow group, on a phone or in a small window: the words stand under the name. */
+@container (max-width: 420px) { .tree li { grid-template-columns: minmax(0, 1fr) auto; gap: 0; margin-bottom: var(--space-1); } .tree .what { grid-row: 2; grid-column: 1 / -1; } .tree li > code { padding-left: 0 !important; } .tree .what { padding-left: calc(var(--icon) + var(--space-2)); } .tree .in1 { padding-left: 1.25em; } .tree .in2 { padding-left: 2.5em; } }
 #tree-out .file { display: flex; align-items: center; gap: var(--space-2); padding-bottom: var(--space-2); border-bottom: 1px solid var(--line); }
 .when { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-size: var(--size-small); }
 #tree-out .own { border-color: var(--accent); }
@@ -299,7 +301,7 @@ section { padding-top: calc(var(--section-gap) * 2); }
 .day { display: grid; gap: var(--space-2); counter-reset: d; }
 .day li { counter-increment: d; display: grid; grid-template-columns: 1.4em minmax(0, 1fr); }
 .day li::before { content: counter(d) "."; color: var(--text-2); }
-@media (max-width: 760px) { .pick { grid-template-columns: minmax(0, 1fr); } .pick button { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); } .pick button svg { grid-row: span 2; } .tree li { grid-template-columns: minmax(0, 1fr) auto; gap: 0; margin-bottom: var(--space-1); } .tree .what { grid-row: 2; grid-column: 1 / -1; } .tree li > code { padding-left: 0 !important; } .tree .what { padding-left: calc(var(--icon) + var(--space-2)); } .tree .in1 { padding-left: 1.25em; } .tree .in2 { padding-left: 2.5em; } }
+@media (max-width: 760px) { .pick { grid-template-columns: minmax(0, 1fr); } .pick button { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); } .pick button svg { grid-row: span 2; } }
 </style>
 <section id="size">
   <div class="head"><h2>Small, big or an <em>agent?</em></h2><p class="sub">The same rules, with as much help as the work needs. Choose one to see how it runs.</p></div>
