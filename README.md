@@ -3,7 +3,7 @@
 The starting point for every Madav project. You bring the idea. Claude does the building, and this template makes sure it works in an organised way.
 You do not need to read code.
 
-<a href="https://claude.ai/artifact/QYZ6qrfbFm45pc5NFj8UBq#top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.webp"><img alt="You say what you want, the project writes it down, agents build and check it, you try it." src="docs/readme/hero-light.webp"></picture></a>
+<a href="https://claude.ai/artifact/QYZ6qrfbFm45pc5NFj8UBq#top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.webp"><img alt="You say what you want, the project writes it down, agents build it, you try it." src="docs/readme/hero-light.webp"></picture></a>
 
 **New here? Click the picture.** It opens the [onboarding kit](https://claude.ai/artifact/QYZ6qrfbFm45pc5NFj8UBq): one page that explains everything, with examples you can click through.
 Every picture on this page opens that part of the kit. Does the link not open? Download [`docs/onboarding-kit.html`](docs/onboarding-kit.html) and double-click it.
