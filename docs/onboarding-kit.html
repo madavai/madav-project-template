@@ -131,7 +131,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .side nav a[aria-current] { background: var(--tint); border-left-color: var(--accent); font-weight: var(--weight-medium); }
 .side nav a[aria-current] svg { color: var(--accent); }
 .topline { position: sticky; top: 0; z-index: 1; display: flex; justify-content: flex-end; padding: var(--sidebar-gap); background: var(--canvas); }
-.topline .btn { font-family: var(--font-title); }
+.round { position: relative; display: grid; place-items: center; flex: none; width: calc(var(--unit) * 9); height: calc(var(--unit) * 9); border-radius: 50%; border-color: var(--accent); }
+.round::after { content: ""; position: absolute; inset: calc(var(--unit) * -1); border-radius: 50%; }   /* a finger's reach */
 .bar { display: none; }
 main { width: 100%; max-width: calc(var(--column) + var(--page-padding) * 2); margin: 0 auto; padding: var(--space-2) var(--page-padding) calc(var(--page-padding) * 3); }
 section { padding-top: calc(var(--section-gap) * 2); }
@@ -176,7 +177,7 @@ section { padding-top: calc(var(--section-gap) * 2); }
 </style>
 </head>
 <body>
-<div class="bar"><span class="brand"><img data-word alt="Madav"><span class="of">Template</span></span><span class="moves" style="flex-wrap:nowrap"><button class="btn box press" data-theme-switch aria-label="Change between dark and light"><svg><use href="#i-sun"/></svg></button><button class="btn box press" id="open-menu" aria-label="Contents"><svg><use href="#i-menu"/></svg><span>Contents</span></button></span></div>
+<div class="bar"><span class="brand"><img data-word alt="Madav"><span class="of">Template</span></span><span class="moves" style="flex-wrap:nowrap"><button class="round box press" data-theme-switch><svg><use href="#i-sun"/></svg></button><button class="btn box press" id="open-menu" aria-label="Contents"><svg><use href="#i-menu"/></svg><span>Contents</span></button></span></div>
 <div class="frame">
 <aside class="side box" id="side">
   <div class="top-row"><span class="brand"><img data-word alt="Madav"><span class="of">Template</span></span><button class="btn box press shut" id="shut-menu" style="margin-left:auto" aria-label="Close the contents"><svg><use href="#i-x"/></svg></button></div>
@@ -197,7 +198,7 @@ section { padding-top: calc(var(--section-gap) * 2); }
 </aside>
 
 <div>
-<div class="topline"><button class="btn box press" data-theme-switch><svg><use href="#i-sun"/></svg><span data-theme-word>Light theme</span></button></div>
+<div class="topline"><button class="round box press" data-theme-switch><svg><use href="#i-sun"/></svg></button></div>
 <main>
 <!-- What it is -->
 <style>
@@ -815,7 +816,7 @@ details p { padding-bottom: var(--space-4); max-width: 46em; color: var(--text-2
   const drawTheme = () => {
     const light = root.dataset.theme === 'light';
     $$('[data-theme-switch] use').forEach((u) => u.setAttribute('href', light ? '#i-moon' : '#i-sun'));
-    $('[data-theme-word]').textContent = light ? 'Dark theme' : 'Light theme';
+    $$('[data-theme-switch]').forEach((b) => { b.title = light ? 'Switch to dark mode' : 'Switch to light mode'; b.setAttribute('aria-label', b.title); });
   };
   $$('[data-theme-switch]').forEach((b) => b.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
