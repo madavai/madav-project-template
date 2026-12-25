@@ -16,6 +16,8 @@ export const BUDGET = {
   readme: { lines: 80, line: 300 },       // README.md, the page for a person
   rule: { bytes: 8 * 1024, line: 300 },   // .claude/rules/**/*.md
   skill: { bytes: 10 * 1024 },            // .claude/skills/*/SKILL.md
+  part: { lines: 60, line: 300 },         // a part's own CLAUDE.md
+  code: { files: 100 },                   // the code files of one part, its checks not counted
   load: { bytes: 24 * 1024 },             // all the rule files one file of the project brings with it
 };
 
@@ -75,6 +77,47 @@ function matcher(pattern) {
     .replace(/\*\*\//g, '\u0000').replace(/\*\*/g, '\u0001').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]')
     .replace(/\u0000/g, '(?:.*/)?').replace(/\u0001/g, '.*');
   return new RegExp(`^${body}$`);
+}
+
+// The parts of the layout: every folder inside `packages/*`, `src/*` and the like.
+function partOf(file, holders) {
+  const h = holders.find((x) => file.startsWith(`${x}/`));
+  const rest = h && file.slice(h.length + 1).split('/');
+  return rest && rest.length > 1 ? `${h}/${rest[0]}` : null;
+}
+
+// The paths a script brings in from its own project, worked out from where it stands.
+function reaches(file, text) {
+  const out = new Set();
+  const from = /^\s*(?:import|export)\b[^'"`;]*?\bfrom\s*['"](\.{1,2}\/[^'"]*)['"]/gm;
+  const whole = /^\s*import\s*['"](\.{1,2}\/[^'"]*)['"]|\b(?:import|require)\(\s*['"](\.{1,2}\/[^'"]*)['"]\s*\)/gm;
+  for (const m of [...text.matchAll(from), ...text.matchAll(whole)]) {
+    out.add(path.posix.join(path.posix.dirname(file), m[1] ?? m[2]));
+  }
+  return out;
+}
+
+// Each part stays small, keeps its own rules short, and is used by the others only through its front door.
+function partProblems(at, files, holders) {
+  const problems = [];
+  const count = new Map();
+  for (const f of files) {
+    if (!fs.existsSync(at(f))) continue;
+    const part = partOf(f, holders);
+    if (part && f === `${part}/CLAUDE.md`) sized(problems, f, read(at(f)), BUDGET.part);
+    const check = /(^|\/)tests?\/|\.test\./.test(f);
+    if (part && !check && /\.(css|scss|less|tsx?|jsx?|mts|mjs|py|html|vue|svelte)$/.test(f)) count.set(part, (count.get(part) ?? 0) + 1);
+    if (/^(tests?|tools)\//.test(f) || !/\.(tsx?|jsx?|mts|mjs)$/.test(f)) continue;
+    for (const to of reaches(f, read(at(f)))) {
+      const other = partOf(`${to}/`, holders);
+      if (!other || other === part || /^(\/(src\/?)?(index(\.\w+)?)?)?$/.test(to.slice(other.length))) continue;
+      problems.push(`${f}: reaches into ${other} (${to}). A part is used only through its front door: export what is needed there.`);
+    }
+  }
+  for (const [part, n] of [...count].sort()) {
+    if (n > BUDGET.code.files) problems.push(`${part}: ${n} code files; the budget is ${BUDGET.code.files}. Propose to the owner how to split it by subject (the skill add-feature).`);
+  }
+  return problems;
 }
 
 export function shapeProblems(root) {
@@ -187,7 +230,8 @@ export function shapeProblems(root) {
     }
     const shape = /^- A part's shape: (.+)$/m.exec(project);
     const needs = shape ? [...shape[1].matchAll(/`([^`]+)`/g)].map((m) => m[1].replace(/\/$/, '')) : [];
-    for (const holder of layout.filter((p) => p.endsWith('/*')).map((p) => p.slice(0, -2))) {
+    const holders = layout.filter((p) => p.endsWith('/*')).map((p) => p.slice(0, -2));
+    for (const holder of holders) {
       if (!needs.length || !fs.existsSync(at(holder))) continue;
       for (const e of fs.readdirSync(at(holder), { withFileTypes: true })) {
         if (!e.isDirectory() || e.name.startsWith('.') || e.name === 'node_modules') continue;
@@ -196,6 +240,7 @@ export function shapeProblems(root) {
         }
       }
     }
+    problems.push(...partProblems(at, files ?? [], holders));
   }
 
   // The House theme: the project's copy as it was taken in, and no colour written by hand in a screen.

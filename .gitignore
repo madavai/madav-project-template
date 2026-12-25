@@ -6,6 +6,7 @@
 # What a machine makes for itself.
 node_modules/
 .venv/
+__pycache__/
 .claude/.gate-state.json
 .claude/.setup-stamp
 .claude/settings.local.json

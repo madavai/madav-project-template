@@ -11,6 +11,7 @@ If this repository is the template itself, stop and say so.
 1. **Start at a clean point**: the work in hand is merged or pushed. Work on a branch of your own, as one pull request. Nothing of the product changes, and no file of the project is moved.
 2. **Get `main` of `madavai/madav-project-template`.** If this session cannot reach it, say so and stop. Never rebuild it from memory.
 3. **Bring in what the project lacks**: `AGENTS.md`, `.claude/skills/`, `.claude/agents/`, `.claude/rules/house-theme.md`, `.claude/after-compact.md`, `tools/` and `.github/workflows/checks.yml`.
+   Leave out `tools/starters/`, `tools/start.mjs` and `tools/start.test.mjs`: they are for a new project only.
    A file the project already has under the same name stays. List those that differ, and ask the owner once which to keep.
 4. **Join the settings**: add the template's deny rules, ask rules and hooks to the project's `.claude/settings.json`, and its lines to `.gitignore` and `.gitattributes`. Remove nothing the project has.
 5. **`CLAUDE.md`**: the line `@AGENTS.md` first, then the template's parts "This project's settings", "Commands", "Where things are" and "Instruction files", filled in from the project as it is today. The layout names the folders that exist.

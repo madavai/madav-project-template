@@ -12,7 +12,8 @@ A project never edits `AGENTS.md` by hand. It takes the template's copy in with 
 2. Get the template's `main`. If this session cannot reach that repository, say so and stop. Never rebuild the rulebook from memory.
 3. If `CLAUDE.md` does not start with the line `@AGENTS.md`, this project has not taken the rulebook in yet. Say so and stop: the first time needs a brief of its own, because the project's old working rules have to move out.
 4. Compare `AGENTS.md` with the template's. If they are the same, say the rulebook is up to date. If not, tell the owner in a few plain lines what changes (rules added, removed, reworded), then replace the file with the template's, word for word.
-5. Go through each file under the template's `.claude/`, `tools/` and `.github/workflows/`, with the template's whole history at hand (a full clone, not a shallow one):
+5. Go through each file under the template's `.claude/`, `tools/` and `.github/workflows/`, with the template's whole history at hand (a full clone, not a shallow one).
+   Leave out `tools/starters/`, `tools/start.mjs` and `tools/start.test.mjs`: they are for a project's first day only.
    - **The project does not have it**: add it.
    - **The project has it and never changed it** (its copy is the same as an earlier version in the template's history: compare `git hash-object <file>` with that file's versions there): replace it with the template's.
    - **The project changed it** (`tools/gate.mjs` and `tools/setup.mjs` always hold the project's own steps): keep the project's lines and bring in only what the template changed since. Where the two say opposite things, ask the owner.

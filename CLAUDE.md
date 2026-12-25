@@ -52,7 +52,8 @@ The shape check holds the project to it: nothing new at the top, and every part 
 - This file and `AGENTS.md` are locked: a change to either asks the owner first. A worker proposes a rule to its coordinator.
 - Add a line to this file only when the same mistake happened twice. Never what can be read from the code.
 - A rule says what holds now. Its date, the owner's words and the reason go into `docs/decisions.md`.
-- A rule for one part of the project goes in `.claude/rules/<subject>.md`, with `paths:` naming the files it is for.
+- A rule for one part of the project goes into that part's own `CLAUDE.md`, where the layout gives it one. The locks above are not for it: who changes the part keeps it true.
+- A rule for files in several places goes in `.claude/rules/<subject>.md`, with `paths:` naming the files it is for.
 - Name a rule file by its subject, never by the step that built it. One short line a rule.
 - The sizes are held by the shape check. A file that grows past its budget is split, not squeezed into longer lines.
 - When compacting, keep the list of changed files and the commands of the checks.
