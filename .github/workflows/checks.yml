@@ -5,11 +5,18 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
 jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the older checks are compared with main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -19,3 +26,8 @@ jobs:
         run: node --test "tools/*.test.mjs"
       - name: The shape check and the project's checks
         run: node tools/gate.mjs --ci
+      - name: The older checks, changed only when somebody else has decided it
+        if: ${{ !cancelled() }}
+        run: node tools/old-checks.mjs --ci
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

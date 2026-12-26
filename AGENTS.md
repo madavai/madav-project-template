@@ -28,6 +28,7 @@ Read "Everyone", then your own role. The other roles' sections are not yours to 
 - When the owner says "remove", ask how far it goes: off the screen only, or out of the codebase. Say first what depends on it. Nothing is left half removed.
 - Nothing is done without evidence: test output, a screenshot, or a file to open.
 - A fix comes with a check that fails without it. Fix the cause where it lives, never the symptom.
+- Who built the work never changes, removes or skips an older check. It stays red until somebody else decides: is the check behind, or the work wrong (the skill `check-step`)?
 - `README.md` says in plain words what the project is, how to try it and where things are. A change that makes it untrue updates it.
 - Check each change with the targeted checks of the part you touched (the skill `check-step`). Never the full walk for one change.
 - Every parallel session works on its own branch, never on `main`.
@@ -86,17 +87,17 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 - Builds only the one step of its brief, on its own branch. Its session ends when that step is merged.
 - Merges `main` before its first commit and again before it reports.
 - Runs the step's targeted checks (the skill `check-step`). Never the full walk.
-- Opens a draft pull request and marks it ready when the checks pass.
+- Opens a draft pull request and marks it ready when the checks pass, or when all that is red is an older check it has named.
 - Never merges. Never publishes. Never speaks to the owner.
 - Never edits the status file, the handoff files or the observations file.
 - A choice that is the owner's goes to the coordinator as a question, the recommended answer first. The worker carries on with what does not depend on it.
-- Reports to the coordinator in at most ten lines, and always names what is broken, unfinished or not checked.
+- Reports to the coordinator in at most ten lines, and always names what was red and what it did about it, and what is broken, unfinished or not checked.
 - Writes the details in the pull request: what was built, where to try it, the checks with their counts, shared files, decisions, limits.
 
 ## Reviewer
 
 - Reads the brief and the whole diff, not the builder's account of it.
-- Builds fresh, runs the step's checks and looks at the screens.
+- Builds fresh, runs the step's checks and looks at the screens. Decides on every older check that is red or was changed.
 - Reports only gaps against the brief and failed checks, never matters of taste.
 - Changes nothing itself. Never merges and never speaks to the owner.
 

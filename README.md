@@ -15,7 +15,7 @@ This template solves that: **everything that matters is written in the project i
 
 - **It remembers.** What you want, what you decided and where things stand are files, not lines in an old chat.
 - **It sets the rules.** Every agent follows one rulebook, so you never explain how to work twice.
-- **It checks.** Work that fails a check is sent back.
+- **It checks.** Work that fails a check is sent back, and the agent that built it cannot change that check to pass.
 - **It is not your product.** It is the workshop. Your project starts as a copy of your own.
 
 ## How to try it

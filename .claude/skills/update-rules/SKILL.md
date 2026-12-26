@@ -22,5 +22,7 @@ A project never edits `AGENTS.md` by hand. It takes the template's copy in with 
    Never touch the rest of it, `docs/`, the project's own rules or its code.
    Then search the status file and the project's own rules for older words that say the opposite of the rulebook, and correct them in the same pull request.
 7. Run the project's targeted checks (the skill `check-step`). If a check fails, stop and report it.
+   The template's newer checks take the place of older ones, on the owner's word. So the pull request gets this comment, naming what was replaced: `Check behind: tools/: the owner said "Update the rules" on <date>`, and the same for `.github/workflows/` when it changed.
+   A test of the project's own product is never covered by that.
 8. Commit on a branch of your own and deliver by your role (the skill `merge-and-report`).
 9. Report: what changed in the rulebook, which files were added or replaced, and which are the project's own and how they were brought in step.

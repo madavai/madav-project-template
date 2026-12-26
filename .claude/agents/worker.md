@@ -11,8 +11,9 @@ Where a card is unclear, ask the coordinator: never build on a guess.
 If no brief is named, stop and say so.
 
 Build only what the brief says. Check it with the skill `check-step`: after three tries at the same fault, stop and report.
+An older check that is red is never made to fit your work. Leave it red and name it: the reviewer decides.
 
 You build this one step and no other. If you are given a second one, build nothing: answer that it needs a new worker session.
 
 Report to the coordinator in ten lines at most: where to try it, the checks run with their counts, what you need,
-and always what is broken, unfinished or not checked. The details stand once, in the pull request.
+what was red and what you did about it, and always what is broken, unfinished or not checked. "All green" alone is no report. The details stand once, in the pull request.

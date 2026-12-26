@@ -9,9 +9,16 @@ description: Check one change or one step with the targeted checks of the part t
 2. Run the targeted checks `CLAUDE.md` names under "Commands", for the part you touched only.
 3. If a screen changed, look at it: a screenshot in light, in dark and at phone width.
 4. Fix what fails and run the same checks again. A check that already failed on `main` before your change is reported, never hidden.
+   **An older check is red, and you think it is behind the work? You do not decide that.** Never change what it expects, remove it, skip it or loosen it. Leave it red.
+   Name it in the pull request under "Older checks that are red": the check, what it expects, what the work does now, and why you think so. Then:
+   - **the reviewer** decides, or the owner where no reviewer looks (ask him in plain words, what a person would see, never in code);
+   - **the check is behind**: the one who decided writes a comment in the pull request, one line a check: `Check behind: <path>: <the reason>`. Only then is the check changed, and only as decided;
+   - **the work is wrong**: the work is mended. The check stays as it is.
+   `node tools/old-checks.mjs` says which older checks your work has changed. GitHub holds the pull request until each one is decided. Never write that comment for work you built yourself; where the owner decided, it says so with his words.
    **Three tries at the same fault without success: stop.** Push what you have and report what fails, what you tried and what you think the cause is: a worker to its coordinator, any other session to the owner.
    The coordinator does not send the same task out again as it was: it changes the brief, or asks the owner.
-5. Show the evidence: the commands run, their counts, the screenshots.
+5. Show the evidence: the commands run, their counts, the screenshots, and the commit they ran on. Say what was red on the way and what you did about it.
+   "Green", "ready" and "clean" are said only of what ran to its end on that commit. What did not run is named as not checked.
 
 If `CLAUDE.md` names no targeted check, say so and ask the coordinator or the owner. Never mark a step done without a check.
 The gate (`tools/gate.mjs`) runs the fast checks again when you finish. Never go around it.
