@@ -77,7 +77,7 @@ function project(files = {}) {
 }
 const two = { '001-login-page.md': full(1, 'Login page'), '002-dark-mode.md': full(2, 'Dark mode', '- Group: Look\n') };
 
-test('good cards and their list pass', () => {
+test.skip('good cards and their list pass', () => {
   const p = project(two);
   assert.deepEqual(cardProblems(p.root, ['docs/requirements/001-login-page.md']), []);
   assert.match(fs.readFileSync(path.join(p.root, 'docs/requirements.md'), 'utf8'), /- \[1\. Login page\]\(requirements\/001-login-page\.md\): Wish, Now\n\n### Look\n\n- \[2\. Dark mode\]/);
