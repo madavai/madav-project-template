@@ -172,13 +172,15 @@ test('on arrival, what the status file leaves out is named', () => {
 
 test('no step of the plan, no build', () => {
   const step = (n, state, more = '') => ({ [`docs/plan/00${n}-c${n}.md`]: `# ${n}. C${n}\n\n- State: ${state}\n- When: Now\n${more}` });
-  const { root } = repo({ ...step(1, 'Ready'), ...step(2, 'Wish'), ...step(3, 'Building'), ...step(4, 'Ready', '- Waits for: 3\n'), ...step(5, 'Ready'), ...step(6, 'Ready', '- Stage: 1. First\n') });
+  const { root } = repo({ ...step(1, 'Ready'), ...step(2, 'Wish'), ...step(3, 'Building'), ...step(4, 'Ready', '- Waits for: 3\n'), ...step(5, 'Ready'), ...step(6, 'Ready', '- Stage: 1. First\n'), ...Object.fromEntries(Object.entries(step(7, 'Ready')).map(([f, t]) => [f, t.replace('When: Now', 'When: Next')])) });
   const start = (what, branch = `claude/step-${/\d+/.exec(what)?.[0] ?? 1}-a`) => run(root, { tags: ['worker'], prompt: `You are the worker of ${what}, branch ${branch}.` })?.permissionDecisionReason;
   assert.equal(start('step 6'), undefined, 'stage 1 comes first');
   assert.match(start('step 1'), /Step 6 comes before step 1 in the plan/);
   assert.equal(start('steps 6 and 1'), undefined);
   assert.equal(start('step 3'), undefined, 'one that is being built already goes on');
   assert.match(start('step 4'), /Step 4 waits for step 3/);
+  assert.match(start('step 4. It uses the login of step 3'), /Step 4 waits for step 3/, 'a step it only speaks of is not started');
+  assert.match(start('step 7'), /Step 7 is for Next/);
   assert.match(start('step 5'), /Step 6 comes before step 5/);
   assert.match(start('step 6', 'claude/step-basket'), /carries the number of its step: claude\/step-6-/);
   assert.match(start('step 6', 'claude/step-1-a'), /carries the number of its step/);

@@ -49,5 +49,5 @@ test('the picture of the folders is complete and true', () => {
 test('no older name is left in the template', () => {
   const walk = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (/^(\.git|node_modules)$/.test(e.name) ? [] : e.isDirectory() ? walk(`${d}${e.name}/`) : [`${d}${e.name}`]));
   const left = walk('').filter((f) => /\.(md|mjs|html|yml|json)$/.test(f) && !['.claude/skills/update-rules/SKILL.md', 'tools/onboarding-kit.test.mjs'].includes(f));
-  assert.deepEqual(left.filter((f) => /docs\/product\.md|docs\/requirements|cards\.mjs/.test(fs.readFileSync(path.join(root, f), 'utf8'))), []);
+  assert.deepEqual(left.filter((f) => /docs\/product\.md|requirements\.md|docs\/requirements|cards\.mjs|\b[Cc]ards? \d|\bcard of the/.test(fs.readFileSync(path.join(root, f), 'utf8'))), []);
 });

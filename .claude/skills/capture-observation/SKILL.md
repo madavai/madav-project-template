@@ -39,7 +39,7 @@ The top of a step says what is built. "How we got there", below it, says how tha
 8. `node tools/report.mjs` makes the owner's page anew. Run the shape check, and bring it to `main` the same turn.
 9. **Answer with the number, always**: "Step 14 is new: Dark mode", or "This is step 5. I changed it". Without a number he takes it as not saved.
 
-Build nothing until he says "start building". Then the steps he means become Ready. A step with a question still open, or not agreed, cannot. Only what is Now is built.
+Build nothing until he says "start building". Then the steps he means become Ready, with `- When: Now`. A step with a question still open, or not agreed, cannot. Only what is Now is built.
 
 ## When he asks about a step
 

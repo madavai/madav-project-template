@@ -123,11 +123,17 @@ function blueprintProblems(text) {
   if (!text) return [`${BLUEPRINT} is missing: what we build, in six chapters. Take the template's (the skill make-blueprint).`];
   const want = CHAPTERS.map(([name], k) => `## ${k + 1}. ${name}`);
   const out = [];
-  if ((text.match(/^## .*$/gm) ?? []).join('\n') !== want.join('\n')) out.push(`${BLUEPRINT} has these six chapters and no other, in this order: ${want.map((w) => `"${w}"`).join(', ')}.`);
-  CHAPTERS.forEach(([name, ...parts], k) => {
-    const words = chapter(text, k);
-    for (const p of parts) if (!words.split('\n').includes(`### ${p}`)) out.push(`${BLUEPRINT}, chapter ${k + 1}: "### ${p}" is missing.`);
-    if (k > 2 && own(words).split('\n').some((l) => l.trim() && !l.startsWith('Kept '))) out.push(`${BLUEPRINT}, chapter ${k + 1}, ${name}: nothing is written here. Put it where the line "Kept …" says.`);
+  const at = (k, what) => out.push(`${BLUEPRINT}, chapter ${k + 1}, ${CHAPTERS[k][0]}: ${what}`);
+  if ((text.match(/^## .*$/gm) ?? []).join('\n') !== want.join('\n')) return [`${BLUEPRINT} has these six chapters and no other, in this order: ${want.map((w) => `"${w}"`).join(', ')}.`];
+  const stray = (t) => said(t).split('\n').some((l) => l.trim() && !GUIDE.test(l) && !/^\s*\(.*\)\s*$/.test(l));
+  if (text.split(/^## /m)[0].split('\n').some((l) => l.trim() && !/^(# |> )/.test(l))) out.push(`${BLUEPRINT}: words stand above chapter 1, where the owner never sees them. Put them into their chapter.`);
+  CHAPTERS.forEach(([, ...parts], k) => {
+    const words = chapter(text, k), [first, ...rest] = words.split(/^### /m), have = rest.map((r) => r.split('\n')[0]);
+    if (words.split('\n').filter((l) => GUIDE.test(l)).length !== 3) at(k, 'its three lines "What it is about", "Write here" and "Not here" stay as the template has them.');
+    for (const p of parts) if (!have.includes(p)) at(k, `"### ${p}" is missing.`);
+    for (const h of have) if (!parts.includes(h)) at(k, `"### ${h}" is a part of its own making, and the page does not show it.`);
+    if (parts.length && stray(first)) at(k, `words stand above "### ${parts[0]}", where the page does not show them.`);
+    if (k > 2 && own(words).split('\n').some((l) => l.trim() && !l.startsWith('Kept '))) at(k, 'nothing is written here. Put it where the line "Kept …" says.');
   });
   return out;
 }
@@ -153,7 +159,7 @@ export function gather(root) {
     steps: all.map((c) => ({
       n: c.number, t: safe(c.title), stage: safe(c.stage ?? ''), when: c.when, waits: c.waits,
       state: c.state === 'Wish' ? (said(part(c.text, 'Still open')) ? 'Question' : /^- Agreed: \d/m.test(c.text) ? 'Agreed' : 'Wish') : c.state,
-      what: html(c, 'What we agreed') || html(c, 'Agent understood'), good: html(c, 'Good looks like'), tried: html(c, 'Tried'), no: html(c, 'Turned down, and why'),
+      what: html(c, 'What we agreed') || html(c, 'Agent understood'), open: /^None\.?$/i.test(said(part(c.text, 'Still open'))) ? '' : html(c, 'Still open'), good: html(c, 'Good looks like'), tried: html(c, 'Tried'), no: html(c, 'Turned down, and why'),
     })),
     decisions: [...maybe(at('docs/decisions.md')).matchAll(/^(\d+)\. ([^:\n]*\d{4}): (.+)$/gm)].map((m) => {
       const page = /`?(docs\/adr\/[\w.-]+\.md)`?/.exec(m[3])?.[1];

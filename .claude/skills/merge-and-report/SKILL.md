@@ -22,7 +22,7 @@ description: Deliver a checked build. Push the branch, open the pull request, me
    - one line that does not hold: the step stays Building;
    - then the status report and its link, by the skill `status-report`: `node tools/report.mjs` makes his page anew.
 5. **Approved is the owner's word alone.** Do not stop for it at each step: build on. When a round closes (`CLAUDE.md` says how long one is), give him one list of the steps that are Done, each with where to try it,
-   and ask once: all approved, or the numbers that are not. Those go back to Building with his words.
+   and ask once: all approved, or the numbers that are not. Those go back to Building with his words, stand under "Running" again, and get a new worker (the skill `write-brief`).
    Start the next steps at once. Never wait for the answer.
 6. **The finish.** When every line of "It is finished when" in `docs/blueprint.md` holds, tried by somebody who did not build it, the build stops: start no new step, also when steps are left. Have the full walk run once.
    Show the owner each line with where to try it, and the steps that are left. Then ask once, as a selectable prompt:

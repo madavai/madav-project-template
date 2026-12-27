@@ -66,7 +66,11 @@ test('a blueprint in a form of its own is refused, and so is what stands in the 
   const wrong = (text) => { const p = project({ 'docs/blueprint.md': text }); return reportProblems(p.root).join('\n'); };
   assert.equal(wrong(BLUEPRINT), '');
   assert.match(wrong(`${BLUEPRINT}\n## 7. Budget\n`), /these six chapters and no other/);
-  assert.match(wrong(BLUEPRINT.replace('### Not in this version', '### Left out')), /chapter 2: "### Not in this version" is missing/);
+  assert.match(wrong(BLUEPRINT.replace('### Not in this version', '### Left out')), /chapter 2, .*"### Not in this version" is missing/);
+  assert.match(wrong(BLUEPRINT.replace('### It is finished when', 'I can cook.\n\n### It is finished when')), /words stand above "### It is finished when"/);
+  assert.match(wrong(BLUEPRINT.replace('## 4. Decisions', '### Budget\n\n100\n\n## 4. Decisions')), /"### Budget" is a part of its own making/);
+  assert.match(wrong(BLUEPRINT.replace('## 1. What it is', 'A shop.\n\n## 1. What it is')), /words stand above chapter 1/);
+  assert.match(wrong(BLUEPRINT.replace(/^> \*\*Write here.*\n/m, '')), /chapter 1, .*its three lines/);
   assert.match(wrong(BLUEPRINT.replace('Kept in `docs/decisions.md`', 'We take blue.\n\nKept in `docs/decisions.md`')), /chapter 4, Decisions: nothing is written here/);
   const p = project(); fs.rmSync(path.join(p.root, 'docs/blueprint.md'));
   assert.match(reportProblems(p.root)[0], /blueprint\.md is missing/);
@@ -137,6 +141,22 @@ test('a project with a list of its own is left alone, and told so when it asks',
   fs.cpSync(HERE, path.join(p.root, 'tools'), { recursive: true, filter: (f) => !/starters/.test(f) });
   const r = spawnSync(process.execPath, ['tools/report.mjs'], { cwd: p.root, encoding: 'utf8' });
   assert.equal(r.status, 1); assert.match(r.stderr, /a list|its list/);
+});
+
+test('a question on a step for later is on the page too', () => {
+  const p = project({ [`${R}001-a.md`]: step(1, 'Stars', 'Wish', 'Later', { open: '- How many?' }), [`${R}002-b.md`]: step(2, 'Print', 'Wish', 'Later') });
+  assert.deepEqual(gather(p.root).steps.map((c) => /How many/.test(c.open)), [true, false]);
+  assert.match(fs.readFileSync(path.join(HERE, 'report/page.html'), 'utf8'), /<h3>For later<\/h3>\$\{rows\(WAITING\)\}/);
+});
+
+test('the numbers in a sentence of the page open their steps, and a date is none', () => {
+  const page = fs.readFileSync(path.join(HERE, 'report/page.html'), 'utf8');
+  const pieces = vm.runInNewContext(`${/^function pieces\(text\) \{.*\}$/m.exec(page)[0]}; pieces`);
+  const of = (t) => [...pieces(t)].filter((b) => typeof b === 'number');
+  assert.deepEqual(of('Step 1, 27 December: steps 45, 48 and 7 go on. Step 3. Then step 12!'), [1, 45, 48, 7, 3, 12]);
+  assert.deepEqual(of('step 2.1, step 4a, a step, 5 steps'), []);
+  assert.equal([...pieces('After step 3, print.')].join(''), 'After step 3, print.');
+  assert.match(page, /function draw\(\) \{.*refs\(\); \}/, 'they are made after every drawing');
 });
 
 test('every picture the page asks for is there', () => {

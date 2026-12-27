@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DIR, notYet } from './plan.mjs';
+import { DIR, named, notYet } from './plan.mjs';
 
 const SKILL = '.claude/skills/handoff/SKILL.md';
 const MAIN = 'refs/remotes/origin/main';
@@ -31,7 +31,7 @@ function coordinatorStart(call) {
   // A message that opens as a coordinator's is one, whatever its tag says.
   if (!said.includes('coordinator') && !SAYS_ONE.test(prompt)) {
     if (said.includes('worker') && !/claude\/step-[a-z0-9-]+/.test(JSON.stringify(call))) return { noBranch: true };
-    if (said.includes('worker')) return { branch: Number(/claude\/step-(\d+)-[a-z0-9]/.exec(JSON.stringify(call))?.[1] ?? NaN), steps: [...prompt.matchAll(/\bsteps? (\d+)(?:(?:,| and) (\d+))*/gi)].flatMap((m) => m[0].match(/\d+/g).map(Number)) };
+    if (said.includes('worker')) return { branch: Number(/claude\/step-(\d+)-[a-z0-9]/.exec(JSON.stringify(call))?.[1] ?? NaN), said: named(prompt) };
     return said.some((t) => ROLES.includes(t)) ? null : { noRole: true };
   }
   return { takesOver: TAKES_OVER.test(prompt), page: /docs\/status(?:-[a-z0-9]+)*\.md/.exec(prompt)?.[0] };
@@ -109,9 +109,11 @@ function missingHere(git, name) {
 }
 
 // The plan is followed: a worker builds what a step on main says, only one the owner has made ready, and only when its turn has come.
-function stepsRefusal(root, { steps: wanted, branch }) {
+function stepsRefusal(root, { said, branch }) {
   if (!fs.existsSync(path.join(root, DIR))) return null;
-  if (!wanted.length) return `A worker's start names the step it builds, as "step 12" (${DIR}/). What is not in the plan is put there first (the skill capture-observation).`;
+  if (!said.length) return `A worker's start names the step it builds, as "step 12" (${DIR}/). What is not in the plan is put there first (the skill capture-observation).`;
+  // What it builds is what stands beside its branch's number, "steps 6 and 1". A step it only speaks of is not started.
+  const wanted = said.find((ns) => ns.includes(branch)) ?? said[0];
   const git = gitIn(root);
   git(['fetch', '--quiet', '--no-tags', 'origin', `+refs/heads/main:${MAIN}`]);
   // Every step as main has it, by the lines at its top.
@@ -164,7 +166,7 @@ export function answer(raw, root) {
     const start = coordinatorStart(call.tool_input);
     if (start?.noRole) return { permissionDecision: 'deny', permissionDecisionReason: `This start names no role. Give it one as a tag, or as the first word of its title, and start it again: coordinator, ${ROLES.join(', ')}.` };
     if (start?.noBranch) return { permissionDecision: 'deny', permissionDecisionReason: "A worker's start names its branch, claude/step-<number>-<name>: one session, one step, one branch (tools/one-step.mjs). Name it and start again." };
-    if (start?.steps) {
+    if (start?.said) {
       const why = stepsRefusal(root, start);
       return why ? { permissionDecision: 'deny', permissionDecisionReason: why } : null;
     }

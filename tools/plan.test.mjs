@@ -128,6 +128,15 @@ test('whose turn it is: the plan\'s order, without what waits for another step',
   assert.match(project({ '002-b.md': ready(2, '1. A', '- Waits for: 3\n', 'Building'), '003-c.md': ready(3, '1. A') }).run('--next').stdout, /^Being built: step 2/);
   assert.match(stepProblems(project({ '002-b.md': ready(2, '1. A', '- Waits for: 3\n', 'Building'), '003-c.md': ready(3, '1. A') }).root, [])[0], /is being built, and waits for step 3/);
 });
+test('a step that is done and goes back to be mended stops nobody who builds on it', () => {
+  const ready = (n, state, more = '') => agreed(full(n, `Thing ${n}`, more), state);
+  assert.deepEqual(stepProblems(project({ '001-a.md': ready(1, 'Building'), '002-b.md': ready(2, 'Building', '- Waits for: 1\n') }).root, []), []);
+});
+test('what is agreed gets its time: Ready is never for Later, and what is for Next is said', () => {
+  const at = (n, when) => agreed(full(n, `Thing ${n}`)).replace('- When: Now', `- When: ${when}`);
+  assert.match(stepProblems(project({ '001-a.md': at(1, 'Later') }).root, [])[0], /is Ready and for Later/);
+  assert.match(project({ '001-a.md': at(1, 'Next') }).run('--next').stdout, /^Ready, and for Next: step 1\./);
+});
 test('a number that is not in the plan, or of somebody\'s own making, is refused', () => {
   const p = project(two);
   const says = (f, text) => { p.put(f, text); const out = stepProblems(p.root, [f]); fs.rmSync(path.join(p.root, f)); return out.join('\n'); };
@@ -135,7 +144,8 @@ test('a number that is not in the plan, or of somebody\'s own making, is refused
   assert.equal(says('docs/status.md', 'Step 1 is in, steps 1 and 2 go on, by decision 1. He said "step 9". See `step 8`.\n'), '');
   assert.match(says('docs/status.md', 'Steps 1, 2 and 7 are in.\n'), /names step 7, and there is none/);
   assert.match(says('docs/status-shop.md', 'By decision 4.\n'), /names decision 4, and there is none/);
-  assert.match(says('docs/status.md', 'Step S4 is running.\n'), /"Step S4" is a number of its own making/);
+  for (const own of ['Step S4', 'step s4', 'step 4a', 'step #7', 'step-9', 'step 2.1', 'steps A-12']) assert.match(says('docs/status.md', `Now ${own} is in.\n`), new RegExp(`"${own}" is a number of its own making`), own);
+  assert.equal(says('docs/status.md', 'Step 1, 27 December 2026: by decision 1, 25 December. Step 2, 3 commits, on claude/step-2-dark-mode. A step-by-step list.\n'), '');
   assert.equal(says('docs/briefs/002-dark-mode.md', 'Step 2: Dark mode\n'), '');
   assert.match(says('docs/briefs/dark-mode.md', 'Step 2: Dark mode\n'), /a brief has the name of its step/);
 });
@@ -143,6 +153,7 @@ test('what the status says is running is what the plan says is being built', () 
   const p = project({ '001-a.md': agreed(full(1, 'A'), 'Building'), '002-b.md': full(2, 'B') });
   const says = (running) => { p.put('docs/status.md', `# Status\n\n## Running\n\n${running}\n\n## Else\n\nStep 2.\n`); return stepProblems(p.root, ['docs/status.md']).join('\n'); };
   assert.equal(says('- Step 1: `session_a`'), '');
+  assert.equal(says('- Step 1, 2 commits so far'), '');
   assert.match(says('(nothing yet)'), /is being built, and no status file names step 1/);
   assert.match(says('- Steps 1 and 2.'), /says step 2 is running, and docs\/plan\/002-b\.md says it is Wish/);
 });

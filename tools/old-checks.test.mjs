@@ -67,6 +67,6 @@ test('a decision names the check and says why', () => {
   assert.deepEqual(left('Looks good to me. All green.'), [T, 'tools/theme.mjs']);
   assert.deepEqual(left(`Check behind: ${T}`), [T, 'tools/theme.mjs'], 'no reason');
   assert.deepEqual(left(`Check behind: ${T}: ok`), [T, 'tools/theme.mjs'], 'no reason to speak of');
-  assert.deepEqual(left(`Two things.\n- Check behind: \`${T}\`: a sum of texts is refused since card 12.\n`), ['tools/theme.mjs']);
+  assert.deepEqual(left(`Two things.\n- Check behind: \`${T}\`: a sum of texts is refused since step 12.\n`), ['tools/theme.mjs']);
   assert.deepEqual(left('Check behind: tools/: the owner said "Update the rules" on 3 March.'), [T]);
 });

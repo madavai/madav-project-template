@@ -106,12 +106,12 @@ const many = (v, w) => `${n(v)} ${w}${v === 1 ? '' : 's'}`;
 const head = (t, sub, tail = '') => { const w = t.trim().split(' '), em = w.pop(); return `<header class="at-page-head"><div class="at-head-words"><h1 class="page-title">${w.join(' ')} <em>${em.replace(/[.?!]$/, '')}</em>${/[?!]$/.test(em) ? em.slice(-1) : '.'}</h1><p class="page-sub">${sub}</p></div><div class="at-head-tail">${tail}</div></header>`; };
 const sect = (h, p, body, tail = '') => `<section class="at-section"><header class="at-sect-head"><div class="at-head-words"><h2>${h}</h2>${p ? `<p>${p}</p>` : ''}</div>${tail ? `<div class="at-head-tail">${tail}</div>` : ''}</header>${body}</section>`;
 const chip = (t, tone = '') => `<span class="at-chip ${tone}">${t}</span>`;
-const state = (c) => (c.when === 'Later' && isOut(c) && c.state !== 'Dropped' ? chip('Later') : chip(...CHIP[c.state]));
+const state = (c) => (c.when === 'Later' && isOut(c) && c.state !== 'Dropped' ? (c.open ? chip('A question', 'warn') : '') + chip('Later') : (c.when === 'Next' && !isDone(c) && !isOut(c) ? chip('Next') : '') + chip(...CHIP[c.state]));
 const empty = (t) => `<div class="at-box at-card empty"><p>${t}</p></div>`;
 const turn = `<svg class="at-card-fold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-chevron-right"/></svg>`;
 /* a step and a decision are named by the number they have in the plan and in the list, and by no other */
 const named = (c) => `<span class="doc-n">Step ${c.n}</span> ${c.t}`;
-const inside = (c) => `<div class="doc-card">${c.waits.length && !isDone(c) ? `<div><h4>It waits for</h4><p>${c.waits.map((k) => `step ${k}`).join(', ')}</p></div>` : ''}${[['What we agreed', c.what], ['Good looks like', c.good], ['Who tried it', c.tried], ['Turned down, and why', c.no]].filter(([, t]) => t).map(([h, t]) => `<div><h4>${h}</h4>${t}</div>`).join('') || '<p class="doc-small">Nothing is written on this step yet.</p>'}</div>`;
+const inside = (c) => `<div class="doc-card">${c.waits.length && !isDone(c) ? `<div><h4>It waits for</h4><p>${c.waits.map((k) => `step ${k}`).join(', ')}</p></div>` : ''}${[['What we agreed', c.what], ['Still open', c.open], ['Good looks like', c.good], ['Who tried it', c.tried], ['Turned down, and why', c.no]].filter(([, t]) => t).map(([h, t]) => `<div><h4>${h}</h4>${t}</div>`).join('') || '<p class="doc-small">Nothing is written on this step yet.</p>'}</div>`;
 const icon = (c) => isDone(c) ? 'circle-check' : c.state === 'Building' ? 'hammer' : c.state === 'Question' ? 'circle-help' : isOut(c) ? 'circle-slash' : 'circle-dashed';
 const row = (c) => `<details class="doc-row" data-row="${c.n}" ${S.rows[c.n] ? 'open' : ''}><summary class="at-item"><span class="at-item-icon">${ic(icon(c))}</span><span class="at-item-words"><span class="at-item-name">${named(c)}</span><span class="at-item-sub">${plain(c.what)}</span></span><span class="at-item-tail">${state(c)}</span></summary><div>${inside(c)}</div></details>`;
 const rows = (list) => `<div class="at-box at-rows doc-wrap">${list.map(row).join('')}</div>`;
@@ -133,7 +133,7 @@ const day = (t) => new Date(t + 'T00:00:00Z').toLocaleDateString('en-GB', { day:
 
 /* ---- the pages. One appears only when there is something to put in it ---- */
 const first = ['work', 'next', 'done', 'out'].find((k) => IN[k].length) ?? 'work';
-const S = { tab: first, stages: {}, stage: 'All', q: '', page: 1, size: 10, at: null, dec: 'All', more: 6, step: {}, ask: { o0: true }, rows: {} };
+const S = { tab: first, plan: 'all', stages: {}, stage: 'All', q: '', page: 1, size: 10, at: null, dec: 'All', more: 6, step: {}, ask: { o0: true }, rows: {} };
 const TABS = [['done', 'Done', 'Tried by somebody who did not build it'], ['work', 'Work in progress', 'Being built, tried or mended'], ['next', 'Next steps', 'In the order they are built'], ['out', 'Not part of the scope', 'What you left out, and what waits for later']];
 const line = D.line || (!D.steps.length ? 'Nothing is asked for yet. Tell your agent one thing you want, and it stands here.' : LEFT.length ? `${many(IN.work.length, 'step')} being built, and ${n(IN.next.length)} to come.` : 'Everything asked for is built.');
 const PAGES = {
@@ -197,6 +197,7 @@ const none = `<div class="at-box at-card empty doc-empty"><p>Your answer comes h
 /* what belongs in a chapter: open while it is empty, one press away afterwards */
 const belongs = (k, bare) => { const g = D.guide[k]; if (!g.length) return bare ? none : ''; const body = `<div class="doc-guide">${g.map(([h, t]) => `<div><h4>${h}</h4><p>${t}</p></div>`).join('')}</div>`; return bare ? `<div class="at-box at-card doc-empty">${body}</div>` : `<details class="at-fold"><summary>What belongs here${ic('chevron-right')}</summary><div class="at-fold-b">${body}</div></details>`; };
 const OPEN = D.waits.map((a, i) => [a, i]).filter(([a]) => !a.say);
+const WAITING = IN.out.filter((c) => c.open && c.state !== 'Dropped');   // a question about a step for later is not forgotten
 const ready = (yes) => (yes ? ['Ready', 'ok'] : ['Empty']);
 const CH = [
   { t: 'What it is', icon: 'compass', ask: 'What do you want to build, and who will use it?', st: ready(D.what), body: () => D.what && `<div class="at-box at-card">${D.what}</div>` },
@@ -204,7 +205,7 @@ const CH = [
   { t: 'How it works', icon: 'layers', ask: 'What are the main parts? What must always be true?', st: ready(D.always.length), body: () => (D.parts || D.always.length) && `${D.parts ? `<h3>The main parts</h3>${D.parts}` : ''}<h3>What is always true</h3>${D.always.length ? points('shield-check', D.always) : none}` },
   { t: 'Decisions', icon: 'scale', ask: 'What is already decided, and why?', st: D.decisions.length ? [`${n(D.decisions.length)} decided`, 'ok'] : ['Empty'], body: decided },
   { t: 'The plan', icon: 'map', ask: 'What is built, and in which order?', st: D.steps.length ? [many(D.steps.length, 'step'), 'ok'] : ['Empty'], body: plan },
-  { t: 'Open questions', icon: 'circle-help', ask: 'What do you still have to decide?', st: OPEN.length ? [many(OPEN.length, 'question'), 'warn'] : ['None'], body: () => OPEN.length ? `<div class="doc-gap-s">${OPEN.map(([a, i]) => wait(a, i)).join('')}</div>` : D.what && empty('None.') },
+  { t: 'Open questions', icon: 'circle-help', ask: 'What do you still have to decide?', st: OPEN.length ? [many(OPEN.length, 'question'), 'warn'] : ['None'], body: () => (OPEN.length ? `<div class="doc-gap-s">${OPEN.map(([a, i]) => wait(a, i)).join('')}</div>` : D.what && empty('None for now.')) + (WAITING.length ? `<h3>For later</h3>${rows(WAITING)}` : '') || '' },
 ];
 function decided() {
   const L = D.decisions.filter((d) => S.dec === 'All' || d.more);
@@ -215,7 +216,9 @@ function decided() {
 function plan() {
   const by = new Map(D.steps.map((c) => [c.n, c])), T = D.stages.map((s) => ({ n: s.n, name: s.n ? `<span class="doc-n">Stage ${s.n}</span> ${s.name}` : D.stages.length > 1 ? 'Without a stage' : 'All steps', list: s.steps.map((k) => by.get(k)) }));
   const now = Math.max(0, T.findIndex((s) => s.list.some((c) => !isDone(c) && !isOut(c))));
-  return T.length && `<div class="doc-gap-s">${T.map((s, i) => `<details class="at-box at-card fold" data-stage="${i}" ${S.stages[i] ?? i === now ? 'open' : ''}><summary class="at-card-head"><h3>${s.name}</h3><span class="at-quiet">${many(s.list.length, 'step')}</span>${s.list.every((c) => isDone(c) || c.state === 'Dropped') ? chip('Done', 'ok') : s.list.some((c) => c.state === 'Building') ? chip('Being built', 'accent') : s.list.every(isOut) ? chip('Later') : ''}${turn}</summary><div class="at-card-b">${rows(s.list)}</div></details>`).join('')}</div>`;
+  const fits = (c) => S.plan === 'all' || (S.plan === 'run' ? c.state === 'Building' : ['Question', 'Agreed', 'Wish', 'Done'].includes(c.state) && !isOut(c));
+  const show = T.map((s, i) => ({ ...s, i, show: s.list.filter(fits) })).filter((s) => s.show.length);
+  return T.length && `${D.steps.length > LONG ? `<div class="at-row">${[['all', 'All'], ['run', 'Being built'], ['you', 'Needs your word']].map(([k, l]) => `<button class="at-chip at-press" aria-pressed="${S.plan === k}" data-plan="${k}">${l}</button>`).join('')}</div>` : ''}<div class="doc-gap-s">${show.length ? '' : empty('No step is like that now.')}${show.map((s) => `<details class="at-box at-card fold" data-stage="${s.i}" ${S.plan !== 'all' || (S.stages[s.i] ?? s.i === now) ? 'open' : ''}><summary class="at-card-head"><h3>${s.name}</h3><span class="at-quiet">${s.list.some(isDone) && !s.list.every(isDone) ? `${s.list.filter(isDone).length} of ${many(s.list.length, 'step')} done` : many(s.list.length, 'step')}</span>${s.list.every((c) => isDone(c) || c.state === 'Dropped') ? chip('Done', 'ok') : s.list.some((c) => c.state === 'Building') ? chip('Being built', 'accent') : s.list.every(isOut) ? chip('Later') : ''}${turn}</summary><div class="at-card-b">${rows(s.show)}</div></details>`).join('')}</div>`;
 }
 PAGES.blueprint = { group: 0, icon: 'compass', name: 'Blueprint', html() {
   const asked = D.finish.length && D.steps.length && D.steps.every((c) => ['Wish', 'Question', 'Dropped'].includes(c.state));
@@ -257,10 +260,12 @@ function refs() {
   if (at.startsWith('read-') || at === 'help') return;
   const walk = document.createTreeWalker($('#col'), NodeFilter.SHOW_TEXT), found = [];
   for (let t; (t = walk.nextNode());) if (/\bsteps? \d/i.test(t.data) && !t.parentElement.closest('button, summary, .doc-n, .doc-say, code')) found.push(t);
-  for (const t of found) t.replaceWith(...t.data.split(/(\bsteps? \d+(?:(?:, | and )\d+)*\b)/i).flatMap((bit, i) => (i % 2 ? bit.split(/(\d+)/) : [bit])
-    .map((b, j) => { const c = i % 2 && j % 2 && D.steps.find((x) => x.n === +b); if (!c) return b; const e = document.createElement('button'); e.className = 'doc-ref'; e.dataset.see = c.n; e.title = `Open step ${c.n}: ${plain(c.t)}`; e.textContent = b; return e; })));
+  for (const t of found) t.replaceWith(...pieces(t.data).map((b) => { const c = typeof b === 'number' && D.steps.find((x) => x.n === b); if (!c) return String(b); const e = document.createElement('button'); e.className = 'doc-ref'; e.dataset.see = c.n; e.title = `Open step ${c.n}: ${plain(c.t)}`; e.textContent = b; return e; }));
 }
+/* a sentence cut at the numbers of its steps: "step 1, 27 December" names one, "steps 1, 2 and 7" three */
+function pieces(text) { return text.split(/(\bstep \d+(?!\w|\.\d)|\bsteps \d+(?:(?:, and |, | and )\d+)*(?!\w|\.\d))/i).flatMap((bit, i) => (i % 2 ? bit.split(/(\d+)/).map((b, j) => (j % 2 ? Number(b) : b)) : [bit])).filter((b) => b !== ''); }
 function see(k) {
+  S.plan = 'all';
   S.stages[D.stages.findIndex((s) => s.steps.includes(k))] = true; S.rows[k] = true;
   if (at !== 'blueprint') go('blueprint'); else draw();
   held = Date.now() + 1500; mark(5); const e = $(`#ch-5 [data-row="${k}"]`); e.scrollIntoView({ block: 'center' }); $('summary', e).focus({ preventScroll: true });
@@ -284,6 +289,7 @@ document.addEventListener('click', (ev) => {
   const b = ev.target.closest('button, [data-go], [data-point], .at-side-over'); if (!b) return; const d = b.dataset;
   if (b.id === 'face') { face(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); const y = $('#page').scrollTop; frame(); $('#page').scrollTop = y; $('#face').focus(); }
   else if (d.see) see(+d.see);
+  else if (d.plan) { S.plan = d.plan; again(`[data-plan="${d.plan}"]`); }
   else if (d.go) go(d.go);
   else if ('over' in d) { if (b.classList.contains('at-side-over') && ev.target !== b) return; over(!$('#over').innerHTML); }
   else if ('fold' in d) { folded = !folded; keep.set('folded', folded); const y = $('#page').scrollTop; frame(); $('#page').scrollTop = y; $('[data-fold]').focus(); }
@@ -300,7 +306,7 @@ document.addEventListener('click', (ev) => {
   else if ('more' in d) { S.more += 12; again('[data-more]'); }
   else if (d.step) { const [k, i] = d.step.split(':').map(Number); S.step[at + k] = i; again(`.doc-steps [data-step="${d.step}"]`); }
 });
-document.addEventListener('toggle', (ev) => { const t = ev.target; if (t.dataset?.ask) S.ask['o' + t.dataset.ask] = t.open; if (t.dataset?.row) S.rows[t.dataset.row] = t.open; if (t.dataset?.stage) S.stages[t.dataset.stage] = t.open; }, true);
+document.addEventListener('toggle', (ev) => { const t = ev.target; if (t.dataset?.ask) S.ask['o' + t.dataset.ask] = t.open; if (t.dataset?.row) S.rows[t.dataset.row] = t.open; if (t.dataset?.stage && S.plan === 'all') S.stages[t.dataset.stage] = t.open; }, true);
 document.addEventListener('input', (ev) => { if (ev.target.id === 'q') { S.q = ev.target.value; S.page = 1; S.at = null; list(); } });
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && $('#over').innerHTML) return over(false);

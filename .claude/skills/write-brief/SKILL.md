@@ -21,6 +21,7 @@ First line: "Step 12: Dark mode". Then which build the step belongs to, and its 
 6. **The report**: what the worker sends back.
 
 Its worker is always a new session, never one that already built a step, and works on the branch `claude/step-<number>-<name>`, as `claude/step-12-dark-mode`, which the start names. Its pull request is titled "Step 12: Dark mode".
+A step that was merged and goes back to be mended gets a new worker and a new branch, with the same number: `claude/step-12-dark-mode-2`, then `-3`.
 A worker's commits on another branch, or after its step is merged, are refused (`tools/one-step.mjs`).
 Start its session with the tag `worker` (a reviewer's with `reviewer`): a start that names no role is refused.
 Before the brief is final, ask the owner its open choices as selectable prompts.

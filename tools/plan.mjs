@@ -69,11 +69,14 @@ export function notYet(all, c, together) {
   const first = waits(all, c).filter((n) => !together.includes(n));
   if (first.length) return `Step ${c.number} waits for step ${first.join(' and step ')}.`;
   if (c.state === 'Building') return '';
+  if (c.when !== 'Now') return `Step ${c.number} is for ${c.when}. Only what is for Now is built: on the owner's word, write "- When: Now" on it first.`;
   const line = inOrder(all);
   const before = turn(all).filter((x) => !together.includes(x.number) && line.indexOf(x) < line.indexOf(c));
   return before.length ? `Step ${before[0].number} comes before step ${c.number} in the plan. Start it first. If it cannot start yet, write what it waits for on it: "- Waits for: <number>".` : '';
 }
 
+// The numbers a text names: "step 12", or "steps 1, 2 and 7". After one step a comma ends it: "step 1, 27 December".
+export const named = (text, word = 'step') => [...text.matchAll(new RegExp(`\\b${word}(?: (\\d+)|s (\\d+(?:(?:, and |, | and )\\d+)*))(?![\\w]|\\.\\d)`, 'gi'))].map((m) => (m[1] ?? m[2]).match(/\d+/g).map(Number));
 // A step or a decision that is named by its number is there. What stands in quotes or as code is somebody's words, not a reference.
 const NAMES = /^docs\/(status(-[a-z0-9]+)*|decisions|blueprint)\.md$|^docs\/(plan|adr|briefs)\/[^/]+\.md$/;
 function wrongNames(root, all, files) {
@@ -81,15 +84,14 @@ function wrongNames(root, all, files) {
   const out = [];
   for (const f of files.filter((x) => NAMES.test(x) && fs.existsSync(path.join(root, x)))) {
     const text = read(path.join(root, f)).replace(/^```[\s\S]*?^```/gm, '').replace(/`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, '');
-    for (const m of text.matchAll(/\b(step|decision)s? (\d+(?:(?:, | and )\d+)*)\b/gi)) {
-      for (const n of m[2].match(/\d+/g).map(Number)) if (!known[m[1].toLowerCase()].has(n)) out.push(`${f}: names ${m[1].toLowerCase()} ${n}, and there is none.`);
-    }
-    for (const m of text.matchAll(/\b[Ss]teps? ([A-Z]{1,4}-?\d+\w*)\b/g)) out.push(`${f}: "${m[0]}" is a number of its own making. A step is named by its number in the plan (${DIR}/).`);
+    for (const word of ['step', 'decision']) for (const n of named(text, word).flat()) if (!known[word].has(n)) out.push(`${f}: names ${word} ${n}, and there is none.`);
+    // step S4, step 4a, step #7, step-9, step 2.1: a branch's own name (claude/step-12-dark-mode) is none of them.
+    for (const m of text.matchAll(/(?<![\w/-])steps?(?:-\d[\w-]*| ?#\d\w*| (?:[a-z]{1,4}-?\d\w*|\d+(?:[a-z]\w*|\.\d+)))/gi)) out.push(`${f}: "${m[0]}" is a number of its own making. A step is named by its number in the plan (${DIR}/).`);
     if (f.startsWith('docs/briefs/') && !all.some((c) => c.file === path.basename(f))) out.push(`${f}: a brief has the name of its step: docs/briefs/<number>-<name>.md, as in ${DIR}/.`);
   }
   // What the status says is running is what the plan says is being built, no more and no less.
   const pages = files.filter((f) => /^docs\/status(-[a-z0-9]+)*\.md$/.test(f) && fs.existsSync(path.join(root, f)));
-  const running = new Set(pages.flatMap((f) => [...(/^## Running\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(read(path.join(root, f)))?.[1] ?? '').matchAll(/\bsteps? (\d+(?:(?:, | and )\d+)*)\b/gi)].flatMap((m) => m[1].match(/\d+/g).map(Number))));
+  const running = new Set(pages.flatMap((f) => named(/^## Running\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(read(path.join(root, f)))?.[1] ?? '').flat()));
   for (const c of pages.length ? all : []) {
     if (c.state === 'Building' && !running.has(c.number)) out.push(`${DIR}/${c.file}: is being built, and no status file names step ${c.number} under "## Running"`);
     if (c.state !== 'Building' && running.has(c.number)) out.push(`The status says step ${c.number} is running, and ${DIR}/${c.file} says it is ${c.state}. Bring the two in step.`);
@@ -125,7 +127,10 @@ export function stepProblems(root, files) {
     const twin = all.find((x) => x !== c && stageOf(x).n !== null && stageOf(x).n === stageOf(c).n && x.stage !== c.stage);
     if (twin && twin.number < c.number) out.push(`${at}: stage ${stageOf(c).n} is "${stageOf(twin).name}" on step ${twin.number}. One number, one stage.`);
     for (const n of c.waits) if (n === c.number || !all.some((x) => x.number === n)) out.push(`${at}: waits for step ${n}, and that is no other step of the plan`);
-    if (c.state === 'Building' && waits(all, c).length) out.push(`${at}: is being built, and waits for step ${waits(all, c).join(' and step ')}`);
+    // One that was done and went back to be mended is Building again: that stops nobody.
+    const early = waits(all, c).filter((n) => ['Wish', 'Ready'].includes(all.find((x) => x.number === n)?.state));
+    if (c.state === 'Building' && early.length) out.push(`${at}: is being built, and waits for step ${early.join(' and step ')}`);
+    if (['Ready', 'Building'].includes(c.state) && c.when === 'Later') out.push(`${at}: is ${c.state} and for Later. Is it built now, write "- When: Now"; comes it after that, "- When: Next".`);
     if (/^- Group: /m.test(c.text)) out.push(`${at}: "- Group: " is "- Stage: " now`);
     if (!WHEN.includes(c.when)) out.push(`${at}: "- When: " is one of ${WHEN.join(', ')}`);
     const missing = PARTS.filter((p) => part(c.text, p) === null);
@@ -194,9 +199,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     fs.writeFileSync(path.join(root, DIR, file), blank(number, text));
     console.log(`Step ${number}: ${DIR}/${file}`);
   } else if (what === '--next') {
-    const next = turn(all), later = inOrder(all).filter((c) => c.when === 'Now' && c.state === 'Ready' && !next.includes(c));
+    const next = turn(all), later = inOrder(all).filter((c) => c.when === 'Now' && c.state === 'Ready' && !next.includes(c)), after = inOrder(all).filter((c) => c.when === 'Next' && c.state === 'Ready');
     console.log([...all.filter((c) => c.state === 'Building').map((c) => `Being built: step ${c.number}, ${c.title}`), ...next.map((c, i) => `${i ? 'Then' : 'Next'}: step ${c.number}, ${c.title}  ${DIR}/${c.file}`),
-      ...later.map((c) => `Waits: step ${c.number}, for step ${waits(all, c).join(' and step ')}`)].join('\n') || 'No step is Ready for now. Ask the owner about the next stage.');
+      ...later.map((c) => `Waits: step ${c.number}, for step ${waits(all, c).join(' and step ')}`),
+      ...(!next.length && after.length ? [`Ready, and for Next: step ${after.map((c) => c.number).join(', step ')}. When their time has come, write "- When: Now" on them.`] : [])].join('\n') || 'No step is Ready for now. Ask the owner about the next stage.');
   } else if (!what) {
     const lines = stages(all).flatMap((s, i) => [`${i ? '\n' : ''}${s.n ? `Stage ${s.n}: ${s.name}` : 'Without a stage'}`, ...s.steps.map((c) => `   Step ${c.number}: ${c.title}: ${c.state}${['Approved', 'Dropped'].includes(c.state) ? '' : `, ${c.when}`}`)]);
     console.log(lines.join('\n') || 'The plan is still empty.');

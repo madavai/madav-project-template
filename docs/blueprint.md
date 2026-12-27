@@ -1,8 +1,8 @@
 # Blueprint
 
-What we build, and in which order: six chapters, the same in every project. The procedure is the skill `make-blueprint`.
-Each chapter says what it is about, what to write there, and what belongs elsewhere. Those lines (they begin with ">") stay when the chapter is filled in.
-The owner reads it all as one page, `docs/status-report.html`. Chapters 1 to 3 are written here, in his words. Chapters 4 to 6 are kept in the places they name, and nothing is written under them here.
+> What we build, and in which order: six chapters, the same in every project. The procedure is the skill `make-blueprint`.
+> Each chapter says what it is about, what to write there, and what belongs elsewhere. Those lines (they begin with ">") stay when the chapter is filled in.
+> The owner reads it all as one page, `docs/status-report.html`. Chapters 1 to 3 are written here, in his words. Chapters 4 to 6 are kept in the places they name, and nothing is written under them here.
 
 ## 1. What it is
 
