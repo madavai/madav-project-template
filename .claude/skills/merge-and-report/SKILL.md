@@ -15,11 +15,11 @@ description: Deliver a checked build. Push the branch, open the pull request, me
    Where a merge itself goes live (`CLAUDE.md`, "Going live"), the merge waits for that yes. The one link he looks at himself does not.
 3. After a merge:
    - **Direct session**: the complete list of what was completed, in plain words, then next steps as a selectable prompt.
-   - **Coordinator**: update the one link and the status file, then one short summary to the owner: what to try and where, and a picture of a new screen.
+   - **Coordinator**: update the one link, the status file and the status report, then one short summary to the owner: what to try and where, and a picture of a new screen.
 4. **The cards** it built (`docs/requirements/`):
    - somebody who did not build it has tried every line of "Good looks like" and "Ifs and buts", and what was seen stands under "Tried": the card is Done;
    - one line that does not hold: the card stays Building;
-   - then `node tools/cards.mjs --write`.
+   - then the status report and its link, by the skill `status-report`: `node tools/report.mjs` makes the list of cards and the report anew.
 5. **Approved is the owner's word alone.** Do not stop for it at each card: build on. When a round closes (`CLAUDE.md` says how long one is), give him one list of the cards that are Done, each with where to try it,
    and ask once: all approved, or the numbers that are not. Those go back to Building with his words.
    Start the next cards at once. Never wait for the answer.

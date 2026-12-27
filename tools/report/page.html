@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status report</title>
+<!-- The Madav House theme. Fonts: Source Serif 4 and Fraunces, under the SIL Open Font License 1.1: https://openfontlicense.org -->
+<style>
+/*THEME*/</style>
+<style>
+/* Where things stand on a document's page. Every look is the House theme's own objects, above (theme.css). */
+.app-v { height: 100vh; height: 100dvh; }
+.doc-name { font-family: var(--font-title); font-style: italic; font-weight: var(--weight-medium); font-size: var(--size-heading); line-height: 1; color: var(--accent); white-space: nowrap; }
+.doc-brand { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.doc-brand > .at-wordmark { margin: 0; }
+.doc-brand > i { width: 1px; height: var(--icon); background: var(--line-strong); }
+.at-top .doc-where { font-size: var(--size-small); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--grid-gap); }
+.doc-wrap .at-item-words > :is(.at-item-name, .at-item-sub) { white-space: normal; }
+.doc-wrap .at-item { align-items: flex-start; }
+.doc-wrap .at-item > .at-item-tail { padding-top: var(--space-half); }
+.doc-names .at-tile-name { white-space: normal; }
+.at-tile.doc-fig { text-align: left; width: 100%; align-items: stretch; }
+.at-tile .at-tile-sub.all { display: block; }
+.doc-gap { display: flex; flex-direction: column; gap: var(--space-5); }
+.doc-gap-s { display: flex; flex-direction: column; gap: var(--space-3); }
+.doc-key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--size-small); color: var(--text-2); }
+.doc-key > span { display: inline-flex; align-items: center; gap: var(--space-1); }
+.doc-parts .at-parts { height: calc(var(--bar) * 2); }
+.doc-parts .at-parts :nth-child(3) { fill: var(--text-3); } .doc-parts .at-parts :nth-child(4) { fill: var(--part-muted); } .doc-key .at-dot.p3 { color: var(--text-3); } .doc-key .at-dot.p4 { color: var(--part-muted); }
+.doc-row + .doc-row { border-top: 1px solid var(--line); } .doc-row > summary { cursor: pointer; } .doc-row[open] > summary { background: var(--tint); } .doc-row > div { padding: var(--space-2) var(--card-padding) var(--card-padding) calc(var(--icon-box) + var(--space-3) + var(--card-padding)); }
+.doc-card > * + * { margin-top: var(--space-3); } .doc-card h4 { font-weight: var(--weight-medium); font-size: var(--size-small); color: var(--text-2); }
+.doc-card .at-prose, .at-card-b .at-prose, .doc-small .at-prose { font-size: var(--size-small); } .doc-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.doc-brand { flex: 1; } .doc-name { overflow: hidden; text-overflow: ellipsis; padding-block: var(--space-1); }
+.doc-opt { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--card-padding); text-align: left; width: 100%; }
+.doc-opt > b { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-family: var(--font-title); font-weight: var(--weight-medium); }
+.doc-opt > span { font-size: var(--size-small); color: var(--text-2); }
+.doc-opt > span > b { color: var(--text); font-weight: var(--weight-medium); }
+.doc-say { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--accent-tint); }
+.doc-say > span { flex: 1; min-width: 0; }
+.doc-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); }
+.doc-steps > button { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3); text-align: left; }
+.doc-steps > button > .at-num { color: var(--accent); font-size: var(--size-heading); }
+.doc-steps > button > span:last-child { font-weight: var(--weight-medium); }
+.at-sect-fold > summary h2 { cursor: pointer; }
+.doc-cell { font-weight: var(--weight-medium); }
+.doc-small { font-size: var(--size-small); color: var(--text-2); }
+.at-table tr.doc-more td { background: var(--tint); white-space: normal; }
+.at-table tr.go:focus-visible { outline-offset: -2px; }
+.at-tablewrap .at-table td.wrap { min-width: 0; }
+.at-tablewrap { overflow: clip; }
+.doc-num { width: 1%; }
+.app-page { scroll-behavior: smooth; outline: none; }
+.at-pager .at-dd > summary { cursor: pointer; }
+.phone-only { display: none; }
+@media (max-width: 1100px) { .doc-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .app-body { padding: 0; } .app-body > .sb-rail, .app-body > .sb-folded { display: none; }
+  .main-col > .at-top { height: calc(var(--control) + var(--space-3)); padding-inline: var(--space-4); }
+  .phone-only { display: inline-grid; } .wide-only { display: none !important; }
+  .at-page-col { padding-inline: var(--space-4) !important; }
+  .doc-two { grid-template-columns: minmax(0, 1fr); } .doc-area { display: none; }
+  .at-deck.row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doc-steps { grid-template-columns: minmax(0, 1fr); }
+  .doc-steps > button { flex-direction: row; align-items: baseline; gap: var(--space-3); }
+  .doc-row > div { padding-left: var(--card-padding); }
+  .doc-wrap .at-item { flex-wrap: wrap; row-gap: var(--space-1); } .doc-wrap .at-item > .at-item-words { flex: 1 1 calc(100% - var(--icon-box) - var(--space-3)); } .doc-wrap .at-item > .at-item-tail { padding: 0 0 0 calc(var(--icon-box) + var(--space-3)); }
+}
+@media print { .at-side, .at-top, .at-side-folded { display: none !important; } .app-v, .app-body, .main-col, .main-under, .main-page, .app-page { display: block !important; height: auto !important; overflow: visible !important; } }
+@media (prefers-reduced-motion: reduce) { .app-page { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<!--ICONS-->
+<div class="app-v"><div class="app-body" id="body"></div></div>
+<div id="over"></div>
+<div class="at-toast-host" id="toast" role="status"></div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const WORD = '/*WORDMARK*/', MARK = '/*MARK*/';
+document.title = `${D.name} status`;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const n = (v) => v.toLocaleString('en-US');
+const plain = (h) => h.replace(/<[^>]*>/g, '');
+const attr = (t) => t.replace(/"/g, '&quot;');
+const ic = (k) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-${k}"/></svg>`;
+const safe = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const NAME = safe(D.name);
+const keep = { get(k, d) { try { return JSON.parse(localStorage.getItem(`report-${D.name}-${k}`)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(`report-${D.name}-${k}`, JSON.stringify(v)); } catch {} } };
+const LONG = 8;   // more cards than this get a page of their own
+
+/* ---- where each card stands: in exactly one of the four ---- */
+const isDone = (c) => c.state === 'Done' || c.state === 'Approved', isOut = (c) => c.state === 'Dropped' || (!isDone(c) && c.state !== 'Building' && c.when === 'Later');
+const IN = { done: D.cards.filter(isDone).reverse(), work: D.cards.filter((c) => c.state === 'Building'), out: D.cards.filter(isOut) };
+IN.next = D.cards.filter((c) => !isDone(c) && !isOut(c) && c.state !== 'Building').sort((a, b) => (a.when === 'Next') - (b.when === 'Next'));
+const LEFT = [...IN.work, ...IN.next];
+const CHIP = { Building: ['Being built', 'accent'], Ready: ['Ready to build', ''], Question: ['A question for you', 'warn'], Agreed: ['Waits for “start building”', 'warn'], Wish: ['Not agreed yet', ''], Done: ['Waits for your approval', 'warn'], Approved: ['Approved by you', 'ok'], Dropped: ['Left out by you', ''] };
+const many = (v, w) => `${n(v)} ${w}${v === 1 ? '' : 's'}`;
+
+/* ---- the pieces, each a House object ---- */
+const head = (t, sub, tail = '') => { const w = t.trim().split(' '), em = w.pop(); return `<header class="at-page-head"><div class="at-head-words"><h1 class="page-title">${w.join(' ')} <em>${em.replace(/[.?!]$/, '')}</em>${/[?!]$/.test(em) ? em.slice(-1) : '.'}</h1><p class="page-sub">${sub}</p></div><div class="at-head-tail">${tail}</div></header>`; };
+const sect = (h, p, body, tail = '') => `<section class="at-section"><header class="at-sect-head"><div class="at-head-words"><h2>${h}</h2>${p ? `<p>${p}</p>` : ''}</div>${tail ? `<div class="at-head-tail">${tail}</div>` : ''}</header>${body}</section>`;
+const chip = (t, tone = '') => `<span class="at-chip ${tone}">${t}</span>`;
+const state = (c) => (c.when === 'Later' && isOut(c) && c.state !== 'Dropped' ? chip('Later') : chip(...CHIP[c.state]));
+const empty = (t) => `<div class="at-box at-card empty"><p>${t}</p></div>`;
+const turn = `<svg class="at-card-fold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-chevron-right"/></svg>`;
+const inside = (c) => `<div class="doc-card">${[['What we agreed', c.what], ['Good looks like', c.good], ['Who tried it', c.tried], ['Turned down, and why', c.no]].filter(([, t]) => t).map(([h, t]) => `<div><h4>${h}</h4>${t}</div>`).join('') || '<p class="doc-small">Nothing is written on this card yet.</p>'}</div>`;
+const icon = (c) => isDone(c) ? 'circle-check' : c.state === 'Building' ? 'hammer' : c.state === 'Question' ? 'circle-help' : isOut(c) ? 'circle-slash' : 'circle-dashed';
+const row = (c) => `<details class="doc-row" data-card="${c.n}" ${S.cards[c.n] ? 'open' : ''}><summary class="at-item"><span class="at-item-icon">${ic(icon(c))}</span><span class="at-item-words"><span class="at-item-name">${c.n}. ${c.t}</span><span class="at-item-sub">${plain(c.what)}</span></span><span class="at-item-tail">${state(c)}</span></summary><div>${inside(c)}</div></details>`;
+const rows = (list) => `<div class="at-box at-rows doc-wrap">${list.map(row).join('')}</div>`;
+const some = (list, page, label) => rows(list.slice(0, LONG)) + (list.length > LONG ? `<div class="at-row"><button class="at-press at-btn" data-go="${page}">${ic(PAGES[page].icon)}<span>${label}</span></button></div>` : '');
+const few = (list) => `<ul class="doc-gap-s">${list.slice(0, 5).map((c) => `<li class="doc-small"><b>${c.n}.</b> ${c.t}</li>`).join('')}</ul>${list.length > 5 ? `<details class="at-fold"><summary>The other ${list.length - 5}${ic('chevron-right')}</summary><ul class="at-fold-b">${list.slice(5).map((c) => `<li class="doc-small"><b>${c.n}.</b> ${c.t}</li>`).join('')}</ul></details>` : ''}`;
+
+/* ---- the chart: the theme's own, drawn by hand ---- */
+function chart(label, of, labels, vals, unit, bars) {
+  const W = 1000, H = 300, top = Math.max(1, ...vals); let step = 1; for (let k = 1; step * 4 < top; k *= 10) for (const s of [1, 2, 2.5, 5]) if (s * k * 4 >= top && Number.isInteger(s * k)) { step = s * k; break; }
+  const max = step * 4, y = (v) => H - v / max * H, band = W / labels.length, x = (i) => bars ? band * (i + .5) : i * W / (labels.length - 1);
+  const g = Array.from({ length: 5 }, (_, i) => i * step), d = vals.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join('');
+  const shown = bars ? null : [0, Math.floor((labels.length - 1) / 2), labels.length - 1];
+  return `<figure class="at-chart" data-chart="${attr(JSON.stringify({ labels, vals, unit, bars: !!bars }))}" aria-label="${label}"><div class="at-chart-plot"><div class="at-chart-y" aria-hidden="true"><span class="at-chart-size">${n(max)}</span>${g.map((t) => `<span style="top:${100 - t / max * 100}%">${n(t)}</span>`).join('')}</div>
+  <div class="at-chart-draw" tabindex="0" role="img" aria-label="${label}. The arrow keys read each value."><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g.map((t) => `<line class="grid" x1="0" x2="${W}" y1="${y(t)}" y2="${y(t)}"/>`).join('')}<g class="mark"></g>${bars ? vals.map((v, i) => `<rect class="s0" x="${x(i) - band * .3}" width="${band * .6}" y="${y(v)}" height="${v / max * H}"/>`).join('') : `<g class="s0"><path class="ground" d="${d}L${W},${H}L0,${H}Z"/><path class="stroke" d="${d}"/></g>`}</svg></div>
+  <div class="at-chart-x" aria-hidden="true">${labels.map((l, i) => shown && !shown.includes(i) ? '' : `<span class="${!bars && !i ? 'first' : ''} ${!bars && i === labels.length - 1 ? 'last' : ''}" style="left:${x(i) / W * 100}%">${bars ? i + 1 : l}</span>`).join('')}</div></div>
+  <details class="at-fold"><summary>As a table${ic('chevron-right')}</summary><div class="at-fold-b"><div class="at-box at-tablewrap"><table class="at-table fill"><thead><tr><th>${of}</th><th class="num">${unit}</th></tr></thead><tbody>${labels.map((l, i) => `<tr><td class="wrap">${bars ? (i + 1) + '. ' : ''}${l}</td><td class="num"><span class="at-num">${n(vals[i])}</span></td></tr>`).join('')}</tbody></table></div></div></details></figure>`;
+}
+const day = (t) => new Date(t + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+/* ---- the plan: what is left, by when and by group, in the order it is built ---- */
+const ROUNDS = [['Now', [...IN.work, ...IN.next.filter((c) => c.when === 'Now')]], ['Next', IN.next.filter((c) => c.when === 'Next')]]
+  .flatMap(([when, list]) => [...new Set(list.map((c) => c.group))].map((g) => ({ when, name: g || (list.every((c) => !c.group) ? (when === 'Now' ? 'Built now' : 'Built after that') : 'Everything else'), list: list.filter((c) => c.group === g) })));
+
+/* ---- the pages. One appears only when there is something to put in it ---- */
+const first = ['work', 'next', 'done', 'out'].find((k) => IN[k].length) ?? 'work';
+const S = { tab: first, plan: 'all', open: 0, group: 'All', q: '', page: 1, size: 10, at: null, dec: 'All', more: 12, step: {}, ask: { o0: true }, cards: {} };
+const TABS = [['done', 'Done', 'Tried by somebody who did not build it'], ['work', 'Work in progress', 'Being built, tried or mended'], ['next', 'Next steps', 'In the order they are built'], ['out', 'Not part of the scope', 'What you left out, and what waits for later']];
+const line = D.line || (!D.cards.length ? 'Nothing is asked for yet. Tell your agent one thing you want, and it stands here.' : LEFT.length ? `${many(IN.work.length, 'card')} being built, and ${n(IN.next.length)} to come.` : 'Everything asked for is built.');
+const PAGES = {
+  status: { group: 0, icon: 'gauge', name: 'Status report', html() {
+    const four = {
+      done: () => IN.done.length ? some(IN.done, 'done', `See all ${n(IN.done.length)}`) : empty('Nothing is finished yet.'),
+      work: () => IN.work.length ? `<div class="doc-two doc-names">${IN.work.map((c) => `<article class="at-box at-tile"><div class="at-tile-head"><span class="at-tile-icon">${ic('hammer')}</span><span class="at-tile-name">${c.n}. ${c.t}</span></div><p class="at-tile-sub all doc-clamp">${plain(c.what)}</p><div class="at-tile-foot">${state(c)}${c.group ? chip(c.group) : ''}</div></article>`).join('')}</div>` : empty('Nothing is being built right now.'),
+      next: () => IN.next.length ? some(IN.next, 'plan', 'See the whole plan') : empty('Nothing is planned.'),
+      out: () => { const gone = IN.out.filter((c) => c.state === 'Dropped'), later = IN.out.filter((c) => c.state !== 'Dropped'); return `<div class="doc-two">${[['For later', later, 'They wait. Say the number to bring one in.'], ['Left out by you', gone, 'They stay on the list, so that nobody proposes them again.']].map(([h, list, p]) => `<article class="at-box at-card"><div class="at-card-head"><h3>${h}</h3><div class="at-card-tail"><span class="at-num">${n(list.length)}</span></div></div><p class="doc-small">${p}</p>${few(list)}</article>`).join('')}</div>`; } };
+    const all = D.cards.length, H = D.history;
+    return `<div class="at-page-top">${head(`${NAME} status`, line, chip(ic('clock') + D.asof))}</div>
+    ${sect('Waiting for you', D.waits.length ? 'Answer in the chat. Press one to read it.' : '', D.waits.length ? `<div class="doc-gap-s">${D.waits.map(wait).join('')}</div>` : empty(D.cards.length ? 'Nothing. The work goes on without you.' : 'Nothing yet.'))}
+    ${all ? sect('Where it stands', `Everything you asked for is a card. There ${all === 1 ? 'is 1, and it stands' : `are ${n(all)}, and each one stands`} in exactly one of these four.`, `<div class="at-deck row">${TABS.map(([k, name, sub]) => `<button class="at-press at-tile doc-fig" aria-pressed="${S.tab === k}" data-tab="${k}"><span class="at-stat"><span class="at-stat-name">${name}</span><span class="at-stat-fig"><span class="at-num big">${n(IN[k].length)}</span><span class="at-stat-unit">${Math.round(IN[k].length / all * 100)}%</span></span><span class="at-stat-change">${sub}</span></span></button>`).join('')}</div>
+      <div class="doc-parts doc-gap-s"><span class="at-parts" role="img" aria-label="${TABS.map(([k, name]) => `${name} ${IN[k].length}`).join(', ')}"><svg viewBox="0 0 100 1" preserveAspectRatio="none">${TABS.reduce((a, [k, name]) => { const w = IN[k].length / all * 100; a.h += `<rect x="${a.x}" width="${w}" height="1"><title>${name}: ${IN[k].length}</title></rect>`; a.x += w; return a; }, { x: 0, h: '' }).h}</svg></span><div class="doc-key">${['p1', 'p2', 'p3', 'p4'].map((p, i) => `<span><i class="at-dot ${p}"></i>${TABS[i][1]}</span>`).join('')}</div></div>
+      <div id="four" class="at-ptabs" role="tablist">${TABS.map(([k, name]) => `<button role="tab" class="at-ptab ${k === S.tab ? 'on' : ''}" aria-selected="${k === S.tab}" data-tab="${k}">${name}</button>`).join('')}</div>${four[S.tab]()}`) : ''}
+    ${D.finish.length ? sect('This version is finished when', 'You can do all of this.', `<div class="at-box at-rows doc-wrap">${D.finish.map((t) => `<div class="at-item"><span class="at-item-icon">${ic('flag')}</span><span class="at-item-words"><span class="at-item-sub">${t}</span></span></div>`).join('')}</div>`) : ''}
+    ${H.length > 2 ? sect('How it moves', `Cards done, day by day. ${H.at(-1).done - H[0].done > 0 ? `${H.at(-1).done - H[0].done} more since ${day(H[0].day)}.` : ''}`, `<div class="at-box at-card">${chart('Cards done, day by day', 'Day', H.map((h) => day(h.day)), H.map((h) => h.done), 'Cards done')}</div>`) : ''}`; } },
+
+  plan: { group: 0, icon: 'map', name: 'The plan', when: LEFT.length > LONG, html() {
+    const R = ROUNDS.map((r, i) => ({ ...r, i, show: r.list.filter((c) => S.plan === 'all' || (S.plan === 'run' ? c.state === 'Building' : ['Question', 'Agreed', 'Wish'].includes(c.state))) })).filter((r) => r.show.length);
+    return `<div class="at-page-top">${head('The plan', `Everything that is left, in its order: ${many(LEFT.length, 'card')}.`)}</div>
+    ${ROUNDS.length > 2 ? sect('What is left in each group', 'The number under a bar is the group. Point at a bar to read it.', `<div class="at-box at-card">${chart('Cards left in each group', 'Group', ROUNDS.map((r) => `${r.name} (${r.when.toLowerCase()})`), ROUNDS.map((r) => r.list.length), 'Cards left', true)}</div>`) : ''}
+    ${sect('Group by group', '', R.length ? `<div class="doc-gap-s">${R.map((r) => `<details class="at-box at-card big fold" data-round="${r.i}" ${S.open === r.i || S.plan !== 'all' ? 'open' : ''}><summary class="at-card-head"><span class="at-num at-card-n">${r.i + 1}</span><h3>${r.name}</h3><span class="at-quiet">${many(r.list.length, 'card')}</span>${chip(r.when, r.when === 'Now' ? 'accent' : '')}${turn}</summary><div class="at-card-b">${rows(r.show)}</div></details>`).join('')}</div>` : empty('No card is like that now.'),
+      `<div class="at-row">${[['all', 'All'], ['run', 'Being built'], ['you', 'Needs your word']].map(([k, l]) => `<button class="at-chip at-press" aria-pressed="${S.plan === k}" data-plan="${k}">${l}</button>`).join('')}</div>`)}`; } },
+
+  done: { group: 0, icon: 'list-checks', name: 'Everything done', when: IN.done.length > LONG, html() {
+    const groups = ['All', ...new Set(IN.done.map((c) => c.group).filter(Boolean))];
+    return `<div class="at-page-top">${head('Everything done', `${many(IN.done.length, 'card')}, each tried by somebody who did not build it. Press a line to read it.`)}</div>
+    <section class="at-section"><div class="at-row"><label class="at-box at-search">${ic('search')}<input id="q" type="search" placeholder="Search by a word or a number" aria-label="Search what is done" value="${attr(S.q)}"></label></div>
+    ${groups.length > 2 ? `<div class="at-row">${groups.map((g) => `<button class="at-chip at-press" aria-pressed="${S.group === g}" data-group="${attr(g)}">${g}</button>`).join('')}</div>` : ''}<div id="list" class="doc-gap-s"></div></section>`; }, after: list },
+
+  decisions: { group: 0, icon: 'scale', name: 'Decisions', when: D.decisions.length > 0, html() {
+    const L = D.decisions.filter((d) => S.dec === 'All' || d.more);
+    const one = (d) => `<span class="at-item-icon">${ic('scale')}</span><span class="at-item-words"><span class="at-item-name">${d.n}. ${d.t.replace(/^[a-z]/, (c) => c.toUpperCase())}</span></span><span class="at-item-tail">${d.more ? chip('With its reasons', 'accent') : ''}<span>${d.when}</span></span>`;
+    return `<div class="at-page-top">${head('What was decided', 'Newest first, so that nobody opens it again without you.')}</div>
+    <section class="at-section">${D.decisions.some((d) => d.more) ? `<div class="at-row">${[['All', 'All'], ['Big', 'With their reasons']].map(([k, l]) => `<button class="at-chip at-press" aria-pressed="${S.dec === k}" data-dec="${k}">${l}</button>`).join('')}</div>` : ''}
+    <div class="at-box at-rows doc-wrap">${L.slice(0, S.more).map((d) => d.more ? `<details class="doc-row"><summary class="at-item">${one(d)}</summary><div class="doc-card">${d.more}</div></details>` : `<div class="doc-row at-item">${one(d)}</div>`).join('')}</div>
+    ${L.length > S.more ? `<div class="at-row"><button class="at-press at-btn" data-more>${ic('chevron-down')}<span>Show more</span></button></div>` : ''}</section>`; } },
+
+  ...Object.fromEntries(D.pages.map((p) => [`read-${p.id}`, { group: 1, icon: /compar/i.test(p.kind) ? 'columns-2' : 'book-open', name: p.t, html: () => `<div class="at-page-top">${head(p.t, p.sub)}</div>${p.parts.map(([h, body]) => sect(h, '', body)).join('')}`, after: steps }])),
+
+  help: { group: 2, icon: 'circle-help', name: 'How this page works', html() {
+    const t = (list) => `<div class="at-box at-tablewrap"><table class="at-table fill"><tbody>${list.map(([a, b]) => `<tr><td class="doc-num">${a}</td><td class="wrap">${b}</td></tr>`).join('')}</tbody></table></div>`;
+    return `<div class="at-page-top">${head('How this page works', 'The same page, in the same form, in every project.')}</div>
+    ${sect('What drives it', '', `<div class="at-box at-card accent"><p>The coordinator keeps it true. With no coordinator, the session you talk to does. After each step it moves the card, makes this page anew and updates your link.</p></div>`)}
+    ${sect('What each word means', '', t([[chip('Not agreed yet'), 'You asked for it. Nobody has read it back to you yet.'], [chip('A question for you', 'warn'), 'It cannot be built before you answer.'], [chip('Waits for “start building”', 'warn'), 'Agreed with you. Nothing is built before you say so.'], [chip('Ready to build'), 'You said so. Its turn comes.'], [chip('Being built', 'accent'), 'An agent builds it, tries it or mends it.'], [chip('Waits for your approval', 'warn'), 'Done: somebody who did not build it tried it, and it works.'], [chip('Approved by you', 'ok'), 'You said it is good.'], [chip('Later'), 'Not in this version.'], [chip('Left out by you'), 'You said it is not wanted.']]))}
+    ${sect('Where it comes from', '', `<div class="doc-two"><article class="at-box at-card"><div class="at-card-head">${ic('calculator')}<h3>Counted by a small program</h3></div><p class="doc-small">Every number, every list and the plan. They come from the project’s own cards, so nobody can guess them.</p></article><article class="at-box at-card"><div class="at-card-head">${ic('pen-line')}<h3>Written by your agent</h3></div><p class="doc-small">The line at the top, the questions with their choices, and the pages to read.</p></article></div>`)}
+    ${sect('How you use it', '', t([['“status”', 'You get the newest page, and what waits for you.'], ['“card 5”', 'Name a card by its number, and everybody knows which one you mean.'], ['“explain this on a page”', 'You get a page to read, here on the left.']]))}`; } },
+};
+
+function wait(a, i) {
+  const say = a.say ?? (S.ask[i] !== undefined ? a.o[S.ask[i]]?.say : ''), more = a.s || a.o.length || a.say;
+  if (!more) return `<div class="at-box at-card"><div class="at-card-head">${ic('circle-help')}<h3>${a.t}</h3></div></div>`;
+  return `<details class="at-box at-card fold" data-ask="${i}" ${S.ask['o' + i] ? 'open' : ''}><summary class="at-card-head">${ic('circle-help')}<h3>${a.t}</h3>${S.ask[i] !== undefined ? chip('Answer chosen', 'ok') : ''}${turn}</summary><div class="at-card-b">${a.s ?? ''}${a.o.length ? `<div class="doc-two">${a.o.map((o, k) => `<button class="at-press doc-opt" aria-pressed="${S.ask[i] === k}" data-opt="${i}:${k}"><b>${o.t}${o.rec ? chip('Recommended', 'accent') : ''}</b>${o.pro ? `<span><b>For:</b> ${o.pro}</span>` : ''}${o.con ? `<span><b>Against:</b> ${o.con}</span>` : ''}</button>`).join('')}</div>` : ''}${say ? `<div class="doc-say"><span>Say this in the chat: <b>${safe(say)}</b></span><button class="icon-btn" title="Copy these words" aria-label="Copy these words" data-copy>${ic('copy')}</button></div>` : ''}</div></details>`;
+}
+/* the steps of a page to read: pressed one by one */
+function steps() {
+  $$('[data-steps]').forEach((box, k) => {
+    const T = JSON.parse(box.dataset.steps), i = S.step[at + k] ?? 0;
+    box.className = 'doc-gap-s'; box.innerHTML = `<div class="doc-steps">${T.map((t, j) => `<button class="at-press" aria-pressed="${i === j}" data-step="${k}:${j}"><span class="at-num">${j + 1}</span><span>${t[0]}</span></button>`).join('')}</div><div class="at-box at-card"><div class="at-card-head"><h3>${i + 1}. ${T[i][0]}</h3><div class="at-card-tail"><button class="icon-btn" aria-label="The step before" title="The step before" data-step="${k}:${i - 1}" ${i ? '' : 'disabled'}>${ic('chevron-left')}</button><button class="icon-btn" aria-label="The next step" title="The next step" data-step="${k}:${i + 1}" ${i < T.length - 1 ? '' : 'disabled'}>${ic('chevron-right')}</button></div></div><p>${T[i][1]}</p></div>`;
+  });
+}
+
+/* ---- everything done: search, filter, pages ---- */
+function list() {
+  const q = S.q.trim().toLowerCase(), L = IN.done.filter((c) => (S.group === 'All' || c.group === S.group) && (!q || `${c.n} ${plain(c.t + ' ' + c.what + ' ' + c.good)}`.toLowerCase().includes(q)));
+  const last = Math.max(1, Math.ceil(L.length / S.size)), G = IN.done.some((c) => c.group); S.page = Math.min(S.page, last);
+  const from = (S.page - 1) * S.size, b = (k, t, p, off) => `<button class="icon-btn at-press" title="${t}" aria-label="${t}" data-page="${p}" ${off ? 'disabled' : ''}>${ic(k)}</button>`;
+  $('#list').innerHTML = !L.length ? `<div class="at-box at-card empty"><p>No card holds these words.</p><button class="at-press at-btn" data-clear>Show all</button></div>` : `<div class="at-box at-tablewrap"><table class="at-table fill"><thead><tr><th>Card</th><th>What it is</th>${G ? '<th class="doc-area">Group</th>' : ''}</tr></thead><tbody>${L.slice(from, from + S.size).map((c) => `<tr class="go ${S.at === c.n ? 'on open' : ''}" tabindex="0" aria-expanded="${S.at === c.n}" data-point="${c.n}"><td class="doc-num"><span class="at-num">${c.n}</span></td><td class="wrap">${c.t}</td>${G ? `<td class="doc-area doc-num">${c.group ? chip(c.group) : ''}</td>` : ''}</tr>${S.at === c.n ? `<tr class="doc-more"><td></td><td class="wrap" colspan="2">${inside(c)}</td></tr>` : ''}`).join('')}</tbody></table></div>
+  <nav class="at-pager" aria-label="Pages of cards"><span class="at-pager-n"><span class="at-num">${from + 1}</span>–<span class="at-num">${Math.min(L.length, from + S.size)}</span> of <span class="at-num">${n(L.length)}</span></span><span class="at-pager-size">Rows ${[10, 25, 50].map((s) => `<button class="at-chip at-press" aria-pressed="${S.size === s}" data-size="${s}">${s}</button>`).join('')}</span>${last > 1 ? `<span class="at-pager-go">${b('chevrons-left', 'First page', 1, S.page === 1)}${b('chevron-left', 'Page before', S.page - 1, S.page === 1)}<span class="at-pager-at">Page <span class="at-num">${S.page}</span> of <span class="at-num">${last}</span></span>${b('chevron-right', 'Next page', S.page + 1, S.page === last)}${b('chevrons-right', 'Last page', last, S.page === last)}</span>` : ''}</nav>`;
+}
+
+/* ---- the frame ---- */
+const GROUPS = ['The project', 'Pages to read', 'Help'];
+const shown = () => Object.entries(PAGES).filter(([, p]) => p.when !== false);
+let at = 'status', folded = keep.get('folded', false), shut = keep.get('shut', {});
+const brand = `<span class="doc-brand"><img class="at-wordmark" src="${WORD}" alt="Madav" width="618" height="109"><i></i><span class="doc-name" title="${NAME}">${NAME}</span></span>`;
+function side(over) {
+  return `<nav class="at-box at-side ${over ? '' : 'sb-rail'}" aria-label="Pages of this document" ${over ? 'role="dialog" aria-modal="true"' : ''}>${over ? '' : `<button class="at-press at-side-hide" title="Hide the pages" aria-label="Hide the pages" data-fold>${ic('chevron-left')}</button>`}
+  <div class="at-side-head">${brand}${over ? `<span class="at-tail"><button class="icon-btn round at-press at-side-arrow" title="Hide the pages" aria-label="Hide the pages" data-over>${ic('chevron-left')}</button></span>` : ''}</div>
+  <div class="at-side-body">${GROUPS.map((g, i) => !shown().some(([, p]) => p.group === i) ? '' : `<div class="at-list" role="list"><div class="at-lh"><button class="at-lh-go" aria-expanded="${!shut[i]}" data-shut="${i}"><span class="at-lh-mark">${ic(shut[i] ? 'chevron-right' : 'chevron-down')}</span> ${g}</button></div>${shut[i] ? '' : shown().filter(([, p]) => p.group === i).map(([k, p]) => `<button role="listitem" class="at-li ${k === at ? 'on' : ''}" ${k === at ? 'aria-current="page"' : ''} data-go="${k}" title="${p.name}">${ic(p.icon)}<span class="at-li-t">${p.name}</span></button>`).join('')}</div>`).join('')}</div>
+  <div class="at-side-foot"><p class="at-quiet">As of ${D.asof.replace(/ \d{4}/, '')}</p><p class="at-quiet">© 2026 Madav · Proprietary</p></div></nav>`;
+}
+function frame() {
+  document.documentElement.dataset.width = folded ? 'wide' : 'narrow';   // the theme's own Wide, while the pages are hidden
+  const dark = document.documentElement.dataset.theme === 'dark';
+  $('#body').innerHTML = `${folded ? `<nav class="at-side-folded sb-folded" aria-label="Pages of this document"><button class="icon-btn round at-press" title="Show the pages" aria-label="Show the pages" data-fold><img class="at-mark sm" src="${MARK}" alt=""></button>${shown().map(([k, p]) => `<button class="icon-btn" title="${p.name}" aria-label="${p.name}" data-go="${k}" ${k === at ? 'aria-current="page"' : ''}>${ic(p.icon)}</button>`).join('')}</nav>` : side()}
+  <div class="main-col"><div class="at-top"><button class="icon-btn round at-press at-side-arrow phone-only" title="Show the pages" aria-label="Show the pages" data-over>${ic('chevron-right')}</button><span class="doc-where">${NAME} · ${PAGES[at].name}</span><div class="at-top-end"><button class="icon-btn round" id="face" title="${dark ? 'Light' : 'Dark'}" aria-label="${dark ? 'Change to light' : 'Change to dark'}">${ic(dark ? 'sun' : 'moon')}</button></div></div>
+  <div class="main-under"><main class="main-page"><div class="app-page" id="page" tabindex="-1"><div class="at-page-col" id="col"></div></div></main></div></div>`;
+  draw();
+}
+function draw() { $('#col').innerHTML = PAGES[at].html(); PAGES[at].after?.(); }
+function go(k, first) {
+  if (!Object.hasOwn(PAGES, k) || PAGES[k].when === false) k = 'status';
+  at = k; keep.set('page', k); if (shut[PAGES[k].group]) shut[PAGES[k].group] = false;
+  if (!first && location.hash.slice(1) !== k) { try { history.pushState(null, '', '#' + k); } catch {} }
+  $('#over').innerHTML = ''; $('#body').inert = false; frame(); if (!first) $('#page').focus({ preventScroll: true });
+}
+function over(show) { $('#over').innerHTML = show ? `<div class="at-side-over" data-over>${side(true)}</div>` : ''; $('#body').inert = show; (show ? $('#over [title="Hide the pages"]') : $('#body [title="Show the pages"]'))?.focus(); }
+const face = (t) => { document.documentElement.dataset.theme = t; keep.set('face', t); };
+function toast(t) { $('#toast').innerHTML = `<div class="at-toast ok">${t}</div>`; clearTimeout(toast.t); toast.t = setTimeout(() => { $('#toast').innerHTML = ''; }, 2600); }
+/* redraw where the reader is: the page never jumps, and the pressed control keeps the keyboard */
+function again(sel) { const p = $('#page'), y = p.scrollTop; draw(); p.style.scrollBehavior = 'auto'; p.scrollTop = y; p.style.scrollBehavior = ''; sel && $(sel)?.focus({ preventScroll: true }); }
+
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button, [data-go], [data-point], .at-side-over'); if (!b) return; const d = b.dataset;
+  if (b.id === 'face') { face(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); const y = $('#page').scrollTop; frame(); $('#page').scrollTop = y; $('#face').focus(); }
+  else if (d.go) go(d.go);
+  else if ('over' in d) { if (b.classList.contains('at-side-over') && ev.target !== b) return; over(!$('#over').innerHTML); }
+  else if ('fold' in d) { folded = !folded; keep.set('folded', folded); const y = $('#page').scrollTop; frame(); $('#page').scrollTop = y; $('[data-fold]').focus(); }
+  else if (d.shut) { shut[d.shut] = !shut[d.shut]; keep.set('shut', shut); const o = b.closest('#over'); if (o) over(true); else { const y = $('#page').scrollTop; frame(); $('#page').scrollTop = y; } $(`${o ? '#over' : '#body'} [data-shut="${d.shut}"]`).focus(); }
+  else if (d.tab) { const tile = b.classList.contains('at-tile'); S.tab = d.tab; again(`.${tile ? 'at-tile' : 'at-ptab'}[data-tab="${d.tab}"]`); if (tile) $('#four').scrollIntoView({ block: 'nearest' }); }
+  else if (d.opt) { const [i, k] = d.opt.split(':').map(Number); S.ask[i] = S.ask[i] === k ? undefined : k; S.ask['o' + i] = true; again(`[data-opt="${d.opt}"]`); }
+  else if ('copy' in d) { const w = b.parentElement.querySelector('b'); const pick = () => { const r = document.createRange(); r.selectNodeContents(w); getSelection().removeAllRanges(); getSelection().addRange(r); toast('The words are chosen. Copy them now.'); }; try { navigator.clipboard.writeText(w.textContent).then(() => toast('Copied. Paste it into the chat.'), pick); } catch { pick(); } }
+  else if (d.plan) { S.plan = d.plan; again(`[data-plan="${d.plan}"]`); }
+  else if (d.group) { S.group = d.group; S.page = 1; S.at = null; again('[data-group][aria-pressed="true"]'); }
+  else if (d.page) { S.page = +d.page; S.at = null; list(); }
+  else if (d.size) { S.size = +d.size; S.page = 1; list(); }
+  else if (d.point) { S.at = S.at === +d.point ? null : +d.point; list(); $(`[data-point="${d.point}"]`).focus({ preventScroll: true }); }
+  else if ('clear' in d) { S.q = ''; S.group = 'All'; again('#q'); }
+  else if (d.dec) { S.dec = d.dec; S.more = 12; again(`[data-dec="${d.dec}"]`); }
+  else if ('more' in d) { S.more += 12; again('[data-more]'); }
+  else if (d.step) { const [k, i] = d.step.split(':').map(Number); S.step[at + k] = i; again(`.doc-steps [data-step="${d.step}"]`); }
+});
+document.addEventListener('toggle', (ev) => { const t = ev.target; if (t.dataset?.ask) S.ask['o' + t.dataset.ask] = t.open; if (t.dataset?.card) S.cards[t.dataset.card] = t.open; if (t.dataset?.round && S.plan === 'all' && t.open) S.open = +t.dataset.round; }, true);
+document.addEventListener('input', (ev) => { if (ev.target.id === 'q') { S.q = ev.target.value; S.page = 1; S.at = null; list(); } });
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && $('#over').innerHTML) return over(false);
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('tr.go')) { ev.preventDefault(); ev.target.click(); }
+  const c = ev.target.closest?.('.at-chart-draw'); if (c && ['ArrowLeft', 'ArrowRight'].includes(ev.key)) { ev.preventDefault(); const v = JSON.parse(c.closest('figure').dataset.chart).vals.length; read(c, Math.max(0, Math.min(v - 1, (c.at ?? (ev.key === 'ArrowRight' ? -1 : v)) + (ev.key === 'ArrowRight' ? 1 : -1)))); }
+});
+/* a value read off the chart, by the pointer or the keys */
+function read(c, i) {
+  const f = c.closest('figure'), d = JSON.parse(f.dataset.chart), w = 1000 / d.labels.length, x = d.bars ? w * (i + .5) : i * 1000 / (d.labels.length - 1); c.at = i;
+  $('.mark', c).innerHTML = d.bars ? `<rect class="at" x="${w * i}" width="${w}" y="0" height="300"/>` : `<line class="at" x1="${x}" x2="${x}" y1="0" y2="300"/>`;
+  let t = $('.at-chart-tip', f); if (!t) { t = document.createElement('div'); t.className = 'at-tip at-chart-tip'; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;pointer-events:none'; f.append(t); }
+  t.innerHTML = `<b>${d.bars ? (i + 1) + '. ' : ''}${d.labels[i]}</b><span><i class="at-dot p1"></i>${d.unit} <span class="at-num">${n(d.vals[i])}</span></span>`;
+  const r = c.getBoundingClientRect(), px = r.left + x / 1000 * r.width; t.style.left = Math.max(8, Math.min(innerWidth - t.offsetWidth - 8, px + 12 + t.offsetWidth > innerWidth ? px - t.offsetWidth - 12 : px + 12)) + 'px'; t.style.top = r.top + 12 + 'px';
+}
+const unread = (c) => { c.at = undefined; $('.mark', c).innerHTML = ''; $('.at-chart-tip', c.closest('figure'))?.remove(); };
+document.addEventListener('pointermove', (ev) => { const c = ev.target.closest?.('.at-chart-draw'); $$('.at-chart-draw').forEach((x) => { if (x !== c && x.at !== undefined && x !== document.activeElement) unread(x); }); if (!c) return; const d = JSON.parse(c.closest('figure').dataset.chart), r = c.getBoundingClientRect(), p = (ev.clientX - r.left) / r.width, m = d.labels.length; read(c, Math.max(0, Math.min(m - 1, d.bars ? Math.floor(p * m) : Math.round(p * (m - 1))))); });
+document.addEventListener('focusout', (ev) => { if (ev.target.matches?.('.at-chart-draw')) unread(ev.target); });
+addEventListener('popstate', () => go(location.hash.slice(1) || 'status', true));
+document.documentElement.dataset.theme = keep.get('face', document.documentElement.dataset.theme);
+go(location.hash.slice(1) || keep.get('page', 'status'), true);
+</script>
+</body>
+</html>

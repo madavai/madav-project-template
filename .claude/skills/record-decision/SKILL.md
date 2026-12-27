@@ -33,5 +33,5 @@ A chat is not kept. What is not in a file, the next session does not know.
    His words and your advice are kept apart: your advice is never his decision. What is still open is no decision: it stays a question on its card or on the status page.
 6. **Read it back to him** before you save it, and correct what he says is not so.
 7. **A later decision changes an earlier one**: a new line and, when it is big, a new page. The old page stays, with one line at its top: `- Replaced by: 12`. The old line ends with "(replaced by 12)".
-8. Run the shape check, bring it to `main` the same turn, and answer with the number: "Written down as decision 7".
+8. `node tools/report.mjs`, so that it stands in the status report. Run the shape check, bring it to `main` the same turn, and answer with the number: "Written down as decision 7".
    A worker writes no decision: it tells its coordinator.

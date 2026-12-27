@@ -148,6 +148,8 @@ function blank(number, title) {
   return `${`# ${number}. ${title}\n\n- State: Wish\n- When: Later\n\n${parts.join('')}`.trimEnd()}\n`;
 }
 
+export { part };   // a card's part, for the status report
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const [what, ...rest] = process.argv.slice(2);

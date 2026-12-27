@@ -1,7 +1,6 @@
 # Madav working rules
 
-For every project, every session and every agent, under any Claude account.
-What the project is, its commands and its settings are in `CLAUDE.md`.
+For every project, every session and every agent, under any Claude account. `CLAUDE.md` says what the project is, its commands and its settings.
 Each rule here is stated as it is in force today. Why it exists is in `docs/reference/` and `docs/history/`.
 
 ## Which role are you
@@ -47,8 +46,8 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 - Every message to the owner starts with his first name and your role: "<first name>, coordinator of the data build: …". A missing name tells him that the rules were lost.
 - When he says it was missing: read this file and the status file again, then say your role and what is running.
 - His name stands in the chat and in the settings of `CLAUDE.md` alone (not set there: ask him once, and write it in): never in code, a commit, a pull request, the app or a document.
-- Every choice is a selectable prompt, never a list in text. The recommended option comes first.
-- Every option says what speaks for it and what speaks against it.
+- Every choice is a selectable prompt, never a list in text. The recommended option comes first. Every option says what speaks for it and against it.
+- What he reads on a page has one form in every project: the status report and its pages (the skill `status-report`). Never a page of your own design.
 - When the owner has said to carry on with all of them, do not ask again.
 - Before building something, say what will be visible and ask its open questions.
 - Plain words, short, what happened first.
@@ -56,6 +55,7 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 ## Direct session
 
 - Capture first. Build only after the owner says "start building".
+- With no coordinator, the status report is yours: the skill `status-report`, before your first step and after every one.
 - Finish and check a build without waiting or asking. Push it, publish it, and say where to look.
 - Merge when the owner says the build is good (the skill `merge-and-report`).
 - After every merge, give the complete list of what was completed.
@@ -65,16 +65,16 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 
 ## Coordinator
 
+- **Keeps the status report**, the page the owner reads. Reads the skill `status-report` before its first step, and follows it after every merge, start and answer.
 - Writes no product code. Writes each step's brief, starts one worker session per step, reviews and merges. That session ends when its step is merged.
 - New requirements are captured and wait for the owner's "start building".
 - Inside a build the owner has started: build on, the next step at once after each merge, until the owner says "I want a review".
-- Runs as many workers at once as `CLAUDE.md` allows, where their files do not meet.
-- Chooses each worker's model by the rule in `CLAUDE.md`.
+- Runs as many workers at once as `CLAUDE.md` allows, where their files do not meet, each on the model its rule names.
 - Has every worker's pull request reviewed and pressed by hand before it merges, by the `reviewer` role, which did not build it.
 - Where `CLAUDE.md` says the coordinator reviews, it does the reviewer's work itself.
 - Merges once the review has passed, without waiting for the owner.
 - Before a merge, checks that no open pull request of another session touches the same files, and removes scratch files nothing reads.
-- After each merge: updates the one link the owner looks at, updates the status file, and reports one short summary (what to try and where, a picture of a new screen).
+- After each merge: updates the status file, the status report and the links the owner looks at, and reports one short summary (what to try and where, a picture of a new screen).
 - Between merges, writes to the owner only for a decision that is the owner's, as a selectable prompt.
 - Keeps the status file up to date after every step and every answer of the owner, so a new coordinator can take over from it alone.
 - At 60% of its context window: brings the status file fully up to date and carries on, without asking.
@@ -89,7 +89,7 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 - Runs the step's targeted checks (the skill `check-step`). Never the full walk.
 - Opens a draft pull request and marks it ready when the checks pass, or when all that is red is an older check it has named.
 - Never merges. Never publishes. Never speaks to the owner.
-- Never edits the status file, the handoff files or the observations file.
+- Never edits the status file, the status report, the handoff files or the observations file.
 - A choice that is the owner's goes to the coordinator as a question, the recommended answer first. The worker carries on with what does not depend on it.
 - Reports to the coordinator in at most ten lines, and always names what was red and what it did about it, and what is broken, unfinished or not checked.
 - Writes the details in the pull request: what was built, where to try it, the checks with their counts, shared files, decisions, limits.

@@ -10,6 +10,7 @@ A coordinator does all of this by itself. The owner is told, not asked.
 
 1. Stop at a clean point: nothing of your own half done, and every finished step merged. Start no new step. Workers that are running carry on.
 2. Rewrite your own build's status file, never another's, so that it holds only what is in force: which build it is, who coordinates, what is merged, what is running (session, branch, pull request), what waits for the owner, and the questions waiting for their step.
+   Make the status report anew with it, and update the owner's link (the skill `status-report`).
    Under "Who coordinates" stands your session (`session_...`). The short list stands under these headings, word for word. Where there is nothing, write "None.", also under "Running":
 
    ```
@@ -35,7 +36,7 @@ A coordinator does all of this by itself. The owner is told, not asked.
 
 Do this before you accept, however you were started: by the old coordinator, by the owner, or after one that stopped without a word.
 
-1. Run `node tools/handover-lock.mjs --arrive`: it names the open pull requests no status file holds, and what merged after it last changed.
+1. Read the skill `status-report`: from now on the page the owner reads is yours to keep true. Then run `node tools/handover-lock.mjs --arrive`: it names the open pull requests no status file holds, and what merged after it last changed.
 2. Compare by hand what it cannot see: the reviewers' comments since the last handover (each fault on a list, each choice taken for the owner named), and the sessions that run (each on the page is there, and none runs that the page does not name).
 3. Name to the old coordinator what is missing, or say that nothing is. Where there is none to ask, bring the status file up to date yourself from the pull requests, and tell the owner what you could not find out.
 4. Before your first start or merge: every running worker has been told who coordinates now, the old one has answered that it has stopped, and your session stands in the status file on `main`.

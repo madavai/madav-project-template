@@ -10,11 +10,11 @@ Every picture on this page opens that part of the kit. Does it not open? Downloa
 
 ## What it is
 
-An agent is a Claude session that does a job for you. A new session knows nothing about your project, and a long one can lose track.
-This template solves that: **everything that matters is written in the project itself.** Any session, on any Claude account, can pick up where the last one stopped.
+An agent is a Claude session that does a job for you. A new session knows nothing about your project, and a long one can lose track. This template solves that: **everything that matters is written in the project itself.** Any session, on any Claude account, can pick up where the last one stopped.
 
 - **It remembers.** What you want, what you decided and where things stand are files, not lines in an old chat.
 - **It sets the rules.** Every agent follows one rulebook, so you never explain how to work twice.
+- **It reports.** One page, the same in every project, shows what waits for you, what is done and what comes next. [See your status report](https://madavai.github.io/madav-project-template/onboarding-kit.html#status-report).
 - **It checks.** Work that fails a check is sent back, and the agent that built it cannot change that check to pass.
 - **It is not your product.** It is the workshop. Your project starts as a copy of your own.
 
@@ -28,7 +28,7 @@ Have ready: a GitHub account that may open this template, and a Claude account t
 4. Describe one thing you want. The agent writes it on a card and reads it back.
 5. Say **"start building"**.
 
-Your project then gets a page of its own in place of this one. This page and the kit stay here. Some folders appear only later: see [when each folder appears](https://madavai.github.io/madav-project-template/onboarding-kit.html#when-folders-appear).
+Your project then gets a page of its own in place of this one. Some folders appear only later: see [when each folder appears](https://madavai.github.io/madav-project-template/onboarding-kit.html#when-folders-appear).
 
 ## Small, big or an agent
 
@@ -56,7 +56,8 @@ Not sure? Choose small. It can grow later. [See every folder each one gets](http
 | "Start building" | The cards you agreed to are built. Before that, nothing is |
 | "Write down what we agreed" | After a long discussion: each wish becomes a card, and each decision is kept with its reason |
 | "You are the coordinator of this build" | For a big build: this session plans it and starts workers |
-| "What is waiting for me?" | A short list of what needs your answer |
+| "Status" | Your status report is brought up to date: what waits for you, what is done, what is being built and what comes next |
+| "Explain this to me on a page" | A page to read, in the same form, inside your status report |
 | "I want a review" | A coordinator pauses and shows you where things stand |
 | "Update the rules" | Your project gets the newest version of this template's rules |
 
@@ -69,12 +70,11 @@ You decide what is built, whether it is right, and what goes live. Never put a p
 |---|---|
 | `AGENTS.md` | The rulebook every agent follows, by role |
 | `CLAUDE.md` | The settings of one project |
-| `docs/` | What the product is, every decision in one line, and where things stand. In a big project also the details, in `docs/reference/`: one page a subject, opened only when needed |
+| `docs/` | What the product is, every decision in one line, and **your status report**, `docs/status-report.html`. In a big project also the details, in `docs/reference/`: one page a subject, opened only when needed |
 | `docs/requirements/` | **Cards: what to build.** One wish each, such as "add a dark mode". Somebody builds it, and you try it |
 | `docs/adr/` | **Decision pages (ADRs): why.** A choice that is hard to undo or took a long discussion, with its reasons. Nothing is built from it |
 | `.claude/` | Step-by-step procedures, ready-made roles, and what is allowed |
 | `tools/` | The checks and locks that run by themselves, and the first folders of a new project |
 | `docs/onboarding-kit.html` | The onboarding kit |
 
-**To change the template itself:** the rules and procedures are changed here, on its owner's yes, and projects take them in with "Update the rules".
-A change that makes this page or the onboarding kit untrue updates them too.
+**To change the template itself:** the rules and procedures are changed here, on its owner's yes, and projects take them in with "Update the rules". A change that makes this page or the onboarding kit untrue updates them too.

@@ -13,6 +13,7 @@ What the product is: `docs/product.md`.
 - The owner's first name: (not set)
 - Status file: `docs/status.md`
 - One status file for each build at work, never one a handover. A coordinator the owner gives another build makes its own before anything else: `docs/status-<build>.md`, with the parts of `docs/status.md`.
+- Status report, the page the owner reads: `docs/status-report.html`, made by `node tools/report.mjs`. Its link stands in the status file. What he asks to read on a page: `docs/pages/`.
 - A coordinator writes only its own build's status file and reads the others. A session with no build reads them all. A build that is finished moves its file into `docs/history/`.
 - Requirements: `docs/requirements.md`, a card each in `docs/requirements/`, never anywhere else, a session's own memory included. The rulebook calls them observations.
 - Where a build stops: when every line of "This version is finished when" in `docs/product.md` holds. Not set there: it goes on until the owner says so.
@@ -38,6 +39,7 @@ What the product is: `docs/product.md`.
 - Build: (not set)
 - Publish: (not set)
 - The shape check: `node tools/check-shape.mjs`
+- The status report: `node tools/report.mjs`, after every step (the skill `status-report`)
 - Set-up: `node tools/setup.mjs` (runs by itself when a session starts)
 - The gate: `node tools/gate.mjs` (runs by itself when a session is about to finish)
 

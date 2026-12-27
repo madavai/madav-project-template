@@ -19,6 +19,7 @@ If this repository is the template itself, stop and say so.
 6. **The old working rules**: a rule the rulebook now covers is taken out of the project's instruction files and kept, word for word, in `docs/history/`. Where a rule of the project says something else than the rulebook, never choose: ask the owner, as a selectable prompt.
 7. **The checks**: the project's own fast checks go into `CHECKS` in `tools/gate.mjs`, its installs into `STEPS` in `tools/setup.mjs`. `README.md` gets its three parts; what it already says stays.
    **Its requirements stay where they are.** A project that has a list of its own keeps it: never a second list beside it. Leave `docs/requirements.md` and `docs/requirements/` out, and say in the settings where its list is. Bringing it onto cards is the owner's to decide, and a step of its own.
+   The status report keeps its form there too, made from the project's own list by a script of its own (the skill `status-report`, last part): propose it as the next step.
    **Its decisions too**: a list or a folder of decisions it already has goes on, and the setting "Decisions" names it.
 8. **A project with a screen** takes the Madav House Theme in (the skill `update-theme`).
 9. **The known debts**: run `node tools/check-shape.mjs`. Mend what is quick and safe. What is left is what the project owes: `node tools/check-shape.mjs --record-debts` writes it into `tools/shape-debts.json`. Tell the owner the list.

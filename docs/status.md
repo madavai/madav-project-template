@@ -2,6 +2,13 @@
 
 Rewritten at every step, never added to. What it no longer needs moves to `docs/history/`.
 One file a build: a second build has its own, `docs/status-<build>.md`, with these same parts.
+It is for agents. The owner reads the status report, which takes "In one line" and "Waiting for the owner" from here (the skill `status-report`).
+
+- The report's link: (not set)
+
+## In one line
+
+(what is happening now, in one or two plain sentences: it stands at the top of the owner's page)
 
 ## Which build
 

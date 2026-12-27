@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cardProblems } from './cards.mjs';
+import { reportProblems } from './report.mjs';
 import { themeProblems } from './theme.mjs';
 
 // The budgets. A line's length is counted, so a file cannot stay "short" by growing its lines.
@@ -215,6 +216,9 @@ export function shapeProblems(root) {
 
   // The owner's requirements: one card a thing, in one place, and the list made from them.
   problems.push(...cardProblems(root, files));
+
+  // The page the owner reads says what the project says, or the work is not finished.
+  problems.push(...reportProblems(root));
 
   // What one file brings with it: all the rule files whose paths name it, added up.
   if (files && rules.length) {

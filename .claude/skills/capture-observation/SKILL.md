@@ -34,7 +34,7 @@ The top of a card says what is built. "How we got there", below it, says how tha
    - **In this version**: it goes in, and the finish moves. Change those lines in `docs/product.md` in his words.
    - **A project of its own**: recommended when other people would use it, or it could be sold by itself. The card is Dropped, with that reason under "Turned down, and why".
 7. **Another card says the opposite**: tell him, and ask which one holds.
-8. `node tools/cards.mjs --write`, run the shape check, and bring it to `main` the same turn.
+8. `node tools/report.mjs` makes the list of cards and the status report anew. Run the shape check, and bring it to `main` the same turn.
 9. **Answer with the number, always**: "Card 14 is new: Dark mode", or "This is card 5. I changed it". Without a number he takes it as not saved.
 
 Build nothing until he says "start building". Then the cards he means become Ready. A card with a question still open, or not agreed, cannot. Only what is Now is built.
@@ -42,7 +42,7 @@ Build nothing until he says "start building". Then the cards he means become Rea
 ## When he asks about a card
 
 Open the card and answer from it, in plain words: what was agreed, why, and what was turned down. Never from memory. What the card does not say, say that it does not.
-When he asks what waits for him: the top of `docs/requirements.md`, each card with its number, its title and the question itself.
+When he asks what waits for him, or says "status": the skill `status-report`.
 
 ## The states
 
