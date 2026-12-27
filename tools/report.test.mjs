@@ -161,6 +161,16 @@ test('the numbers in a sentence of the page open their steps, and a date is none
   assert.match(page, /function draw\(\) \{.*refs\(\); \}/, 'they are made after every drawing');
 });
 
+test('an empty project explains itself, by the names a step really has', () => {
+  const page = fs.readFileSync(path.join(HERE, 'report/page.html'), 'utf8'), form = fs.readFileSync(path.join(HERE, 'plan.mjs'), 'utf8');
+  const list = (name) => vm.runInNewContext(new RegExp(`^const ${name} = (.*);$`, 'm').exec(page)[1]);
+  assert.deepEqual([...list('STEP_HAS')].slice(1).map(([h]) => h).filter((h) => !form.includes(`'${h}'`)), []);
+  const chips = vm.runInNewContext(`(${/^const CHIP = (.*);$/m.exec(page)[1]})`), said = Object.values(chips).map(([t]) => t);
+  assert.deepEqual([...list('STEP_GOES')].map(([h]) => h).filter((h) => !said.includes(h)), []);
+  assert.deepEqual([...list('FOUR_ARE')].map(([h]) => h).join(), [...list('TABS')].map(([, h]) => h).join());
+  for (const shown of ['WAITING_IS', 'FOUR_ARE', 'STEP_HAS', 'STEP_GOES']) assert.match(page, new RegExp(`explained\\([^)]*${shown}\\)`), shown);
+});
+
 test('every picture the page asks for is there', () => {
   const page = fs.readFileSync(path.join(HERE, 'report/page.html'), 'utf8'), there = fs.readFileSync(path.join(HERE, 'report/icons.svg'), 'utf8');
   const asked = [...page.matchAll(/(?:\bic\(|icon: |points\()'([a-z][a-z0-9-]*)'/g), ...page.matchAll(/href="#i-([a-z0-9-]+)"/g)].map((m) => m[1]);
