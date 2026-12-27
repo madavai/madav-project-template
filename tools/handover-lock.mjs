@@ -127,6 +127,11 @@ function stepsRefusal(root, { said, branch }) {
   }
   const plan = [...all.values()];
   const out = [];
+  // Any other step it speaks of is at least one the owner has agreed to: a wish is built by nobody.
+  for (const n of new Set(said.flat())) {
+    const c = plan.find((x) => x.number === n);
+    if (!wanted.includes(n) && (!c || c.state === 'Wish')) out.push(`It speaks of step ${n}, and that is ${c ? 'a Wish' : 'not on main'}. Is it to be built, it waits for the owner's word; is it not, leave its number out.`);
+  }
   for (const n of wanted) {
     const c = plan.find((x) => x.number === n);
     if (!c) out.push(`Step ${n} is not on main.`);

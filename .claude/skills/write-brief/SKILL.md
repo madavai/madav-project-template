@@ -13,7 +13,7 @@ The brief says, in this order:
 
 First line: "Step 12: Dark mode". Then which build the step belongs to, and its status file.
 
-1. **Why**: the step it builds, by its number (`docs/plan/`), and it is Ready. A few small steps may go together. The worker reads that step and "What is always true" in `docs/blueprint.md`, and no other step. It builds from the top of a step alone, never from "How we got there".
+1. **Why**: the step it builds, by its number (`docs/plan/`), and it is Ready. A few small steps may go together: the start then says "steps 12 and 13", and the branch carries the first. The worker reads that step and "What is always true" in `docs/blueprint.md`, and no other step. It builds from the top of a step alone, never from "How we got there".
 2. **What the owner will see**: where to look and what is new, point by point.
 3. **What to build**: the files and the parts, by name, where the skill `add-feature` said the feature lands. In a big project also the one page of `docs/reference/` it needs, and the page it keeps true.
 4. **What not to do, and who else is in these files**: the parts to leave alone, and other sessions' open work on the same files.

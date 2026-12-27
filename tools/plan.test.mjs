@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { stepProblems } from './plan.mjs';
+import { named, stepProblems } from './plan.mjs';
 
 const TOOL = path.join(path.dirname(fileURLToPath(import.meta.url)), 'plan.mjs');
 const made = [];
@@ -156,6 +156,10 @@ test('what the status says is running is what the plan says is being built', () 
   assert.equal(says('- Step 1, 2 commits so far'), '');
   assert.match(says('(nothing yet)'), /is being built, and no status file names step 1/);
   assert.match(says('- Steps 1 and 2.'), /says step 2 is running, and docs\/plan\/002-b\.md says it is Wish/);
+});
+test('the numbers a sentence names, however it is written', () => {
+  for (const [t, want] of [['step 1 and step 5', [[1, 5]]], ['step 1 and 5', [[1, 5]]], ['steps 1, 2 and step 5', [[1, 2, 5]]], ['step 1, step 5', [[1, 5]]], ['Step 1, 2 and 9 are in.', [[1, 2, 9]]], ['steps 1, 2, and 3', [[1, 2, 3]]],
+    ['Build step 4. It uses the login of step 3.', [[4], [3]]], ['Steps 1 and 2, 27 December 2026: both in.', [[1, 2]]], ['Step 1, 27 Dec', [[1]]], ['Step 2, 3 commits so far', [[2]]], ['step 12.', [[12]]], ['step 2.1, step 4a', []]]) assert.deepEqual(named(t), want, t);
 });
 test('a step outside its folder is refused', () => {
   const p = project(two);

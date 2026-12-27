@@ -7,6 +7,7 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { named, names } from './plan.mjs';
 import { blocks, gather, makeReport, REPORT, reportProblems } from './report.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -151,9 +152,10 @@ test('a question on a step for later is on the page too', () => {
 
 test('the numbers in a sentence of the page open their steps, and a date is none', () => {
   const page = fs.readFileSync(path.join(HERE, 'report/page.html'), 'utf8');
-  const pieces = vm.runInNewContext(`${/^function pieces\(text\) \{.*\}$/m.exec(page)[0]}; pieces`);
+  const pieces = vm.runInNewContext(`${/^function pieces\(text\) \{.*\}$/m.exec(page)[0]}; pieces`, { D: { names: names() } });
   const of = (t) => [...pieces(t)].filter((b) => typeof b === 'number');
   assert.deepEqual(of('Step 1, 27 December: steps 45, 48 and 7 go on. Step 3. Then step 12!'), [1, 45, 48, 7, 3, 12]);
+  for (const t of ['Steps 1 and 2, 27 December 2026: in.', 'step 1 and step 5', 'step 1, 2 and 9 are in', 'Step 2, 3 commits', 'step 1, step 5', 'steps 1, 2, and 3']) assert.deepEqual(of(t), named(t).flat(), t);
   assert.deepEqual(of('step 2.1, step 4a, a step, 5 steps'), []);
   assert.equal([...pieces('After step 3, print.')].join(''), 'After step 3, print.');
   assert.match(page, /function draw\(\) \{.*refs\(\); \}/, 'they are made after every drawing');

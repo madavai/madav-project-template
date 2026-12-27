@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DIR, part, stages, steps } from './plan.mjs';
+import { DIR, names, part, stages, steps } from './plan.mjs';
 
 export const REPORT = 'docs/status-report.html';
 const BLUEPRINT = 'docs/blueprint.md';
@@ -153,6 +153,7 @@ export function gather(root) {
     name: !project || project.startsWith('(') ? 'Project' : project,
     line: statuses.map((s) => section(s, 'In one line').replace(/\s*\n\s*/g, ' ')).filter(Boolean).map(inline).join(' '),
     waits: [...statuses.flatMap((s) => asked(section(s, 'Waiting for the owner'))), ...fromSteps(all)],
+    names: names(),
     guide: CHAPTERS.map((_, k) => chapter(blueprint, k).split('\n').map((l) => GUIDE.exec(l)).filter(Boolean).map((m) => [m[1], inline(m[2])])),
     what: blocks(own(chapter(blueprint, 0))), finish: lines(1, 'It is finished when'), without: lines(1, 'Not in this version'), parts: blocks(under(2, 'The main parts')), always: lines(2, 'What is always true'),
     stages: plan.map((s) => ({ n: s.n, name: safe(s.name), steps: s.steps.map((c) => c.number) })),

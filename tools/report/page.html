@@ -262,8 +262,8 @@ function refs() {
   for (let t; (t = walk.nextNode());) if (/\bsteps? \d/i.test(t.data) && !t.parentElement.closest('button, summary, .doc-n, .doc-say, code')) found.push(t);
   for (const t of found) t.replaceWith(...pieces(t.data).map((b) => { const c = typeof b === 'number' && D.steps.find((x) => x.n === b); if (!c) return String(b); const e = document.createElement('button'); e.className = 'doc-ref'; e.dataset.see = c.n; e.title = `Open step ${c.n}: ${plain(c.t)}`; e.textContent = b; return e; }));
 }
-/* a sentence cut at the numbers of its steps: "step 1, 27 December" names one, "steps 1, 2 and 7" three */
-function pieces(text) { return text.split(/(\bstep \d+(?!\w|\.\d)|\bsteps \d+(?:(?:, and |, | and )\d+)*(?!\w|\.\d))/i).flatMap((bit, i) => (i % 2 ? bit.split(/(\d+)/).map((b, j) => (j % 2 ? Number(b) : b)) : [bit])).filter((b) => b !== ''); }
+/* a sentence cut at the numbers of its steps, by the same rule as tools/plan.mjs: "step 1, 27 December" names one, "steps 1, 2 and 7" three */
+function pieces(text) { return text.split(new RegExp(`(${D.names})`, 'i')).flatMap((bit, i) => (i % 2 ? bit.split(/(\d+)/).map((b, j) => (j % 2 ? Number(b) : b)) : [bit])).filter((b) => b !== ''); }
 function see(k) {
   S.plan = 'all';
   S.stages[D.stages.findIndex((s) => s.steps.includes(k))] = true; S.rows[k] = true;
