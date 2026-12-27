@@ -1,14 +1,15 @@
 #!/usr/bin/env node
-// The status report: the one page the owner reads, docs/status-report.html. Made from what the project has written down:
-// the cards, the status files, docs/product.md, the decisions, and the pages to read in docs/pages/. Never typed.
-//   node tools/report.mjs    makes the list of cards and the report anew
+// The one page the owner reads, docs/status-report.html: the blueprint, the status, and the pages he asked for. Made from what the
+// project has written down: docs/blueprint.md, the decisions, the steps of the plan, the status files and docs/pages/. Never typed.
+//   node tools/report.mjs    makes the page anew
 // The look and the frame stand in tools/report/ and are the same in every project. The shape check calls reportProblems.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cards, LIST, listText, part } from './cards.mjs';
+import { DIR, part, stages, steps } from './plan.mjs';
 
 export const REPORT = 'docs/status-report.html';
+const BLUEPRINT = 'docs/blueprint.md';
 const PAGES = 'docs/pages';
 const LOOK = path.join(path.dirname(fileURLToPath(import.meta.url)), 'report');
 const NOTHING = /^(nothing|none|not set)( yet)?\.?$/i;
@@ -19,12 +20,12 @@ const said = (t) => (NOTHING.test((t ?? '').trim()) ? '' : (t ?? '').trim());
 const safe = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // The lines under "## <title>", up to the next heading of that level. A line all in brackets is a hint, never an answer.
-function section(text, title) {
+function section(text, title, mark = '##') {
   const ls = text.split('\n');
-  const from = ls.indexOf(`## ${title}`);
+  const from = ls.indexOf(`${mark} ${title}`);
   if (from < 0) return '';
   const rest = ls.slice(from + 1);
-  const end = rest.findIndex((l) => /^## /.test(l));
+  const end = rest.findIndex((l) => /^##+ /.test(l) && l.indexOf(' ') <= mark.length);
   return said((end < 0 ? rest : rest.slice(0, end)).filter((l) => !/^\s*\(.*\)\s*$/.test(l)).join('\n'));
 }
 
@@ -97,35 +98,60 @@ function asked(text) {
 }
 
 const inWords = (all) => all.map((c) => c.number).join(', ').replace(/, (\d+)$/, ' and $1');
-function fromCards(all) {
+function fromSteps(all) {
   const open = (c) => said(part(c.text, 'Still open'));
   const wishes = all.filter((c) => c.state === 'Wish' && c.when !== 'Later');
   const ready = wishes.filter((c) => !open(c) && /^- Agreed: \d/m.test(c.text));
   const done = all.filter((c) => c.state === 'Done');
-  const many = (some) => `${some.length} ${some.length === 1 ? 'card' : 'cards'}`;
+  const many = (some) => `${some.length} ${some.length === 1 ? 'step' : 'steps'}`;
   const named = (some, more) => `<ul class="doc-gap-s">${some.slice(0, 12).map((c) => `<li class="doc-small"><b>${c.number}. ${inline(c.title)}</b>${more ? ` ${inline(more(c))}` : ''}</li>`).join('')}${some.length > 12 ? `<li class="doc-small">and ${some.length - 12} more</li>` : ''}</ul>`;
   const first = (t) => (t ?? '').split('\n').find((l) => l.trim())?.replace(/^[-*] /, '') ?? '';
   return [
-    ...wishes.filter(open).map((c) => ({ t: `A question about card ${c.number}: ${inline(c.title)}`, s: blocks(open(c)), o: [] })),
-    ...(ready.length ? [{ t: `Start ${many(ready)}?`, s: `<p class="doc-small">Agreed with you. Nothing is built before you say so.</p>${named(ready)}`, o: [], say: `Start building card ${inWords(ready)}.` }] : []),
-    ...(done.length ? [{ t: `Approve ${many(done)}?`, s: `<p class="doc-small">Tried by somebody who did not build them. Say which ones are not right.</p>${named(done, (c) => first(part(c.text, 'Good looks like')))}`, o: [], say: `Approved: card ${inWords(done)}.` }] : []),
+    ...wishes.filter(open).map((c) => ({ t: `A question about step ${c.number}: ${inline(c.title)}`, s: blocks(open(c)), o: [] })),
+    ...(ready.length ? [{ t: `Start ${many(ready)}?`, s: `<p class="doc-small">Agreed with you. Nothing is built before you say so.</p>${named(ready)}`, o: [], say: `Start building step ${inWords(ready)}.` }] : []),
+    ...(done.length ? [{ t: `Approve ${many(done)}?`, s: `<p class="doc-small">Tried by somebody who did not build them. Say which ones are not right.</p>${named(done, (c) => first(part(c.text, 'Good looks like')))}`, o: [], say: `Approved: step ${inWords(done)}.` }] : []),
   ];
+}
+
+// The blueprint: six chapters with the same names in every project. The lines that say what belongs in a chapter are its guide.
+const CHAPTERS = [['What it is'], ['Finished when', 'It is finished when', 'Not in this version'], ['How it works', 'The main parts', 'What is always true'], ['Decisions'], ['The plan'], ['Open questions']];
+const GUIDE = /^> \*\*(What it is about|Write here|Not here)\.\*\* (.+)$/;
+const chapter = (text, k) => section(text, `${k + 1}. ${CHAPTERS[k][0]}`);
+const own = (text) => said(text.split('\n').filter((l) => !GUIDE.test(l)).join('\n'));
+
+function blueprintProblems(text) {
+  if (!text) return [`${BLUEPRINT} is missing: what we build, in six chapters. Take the template's (the skill make-blueprint).`];
+  const want = CHAPTERS.map(([name], k) => `## ${k + 1}. ${name}`);
+  const out = [];
+  if ((text.match(/^## .*$/gm) ?? []).join('\n') !== want.join('\n')) out.push(`${BLUEPRINT} has these six chapters and no other, in this order: ${want.map((w) => `"${w}"`).join(', ')}.`);
+  CHAPTERS.forEach(([name, ...parts], k) => {
+    const words = chapter(text, k);
+    for (const p of parts) if (!words.split('\n').includes(`### ${p}`)) out.push(`${BLUEPRINT}, chapter ${k + 1}: "### ${p}" is missing.`);
+    if (k > 2 && own(words).split('\n').some((l) => l.trim() && !l.startsWith('Kept '))) out.push(`${BLUEPRINT}, chapter ${k + 1}, ${name}: nothing is written here. Put it where the line "Kept …" says.`);
+  });
+  return out;
 }
 
 export function gather(root) {
   const at = (...p) => path.join(root, ...p);
-  const all = cards(root);
+  const plan = stages(steps(root)), all = plan.flatMap((s) => s.steps);   // in the plan's order, everywhere
   const project = /^# (.+)$/m.exec(maybe(at('CLAUDE.md')))?.[1].trim() ?? '';
   const statuses = (fs.existsSync(at('docs')) ? fs.readdirSync(at('docs')) : []).filter((f) => /^status(-[a-z0-9]+)*\.md$/.test(f)).sort().map((f) => read(at('docs', f)));
   const html = (c, name) => { const t = said(part(c.text, name)); return t ? blocks(t) : ''; };
   const big = (page) => { const t = maybe(at(page)); return t && blocks(t.replace(/^# .*\n/, '').replace(/^## /gm, '### ')); };
+  const blueprint = maybe(at(BLUEPRINT));
+  const under = (k, title) => section(chapter(blueprint, k), title, '###');
+  // A line each: a list, or plain lines where no list was made of them.
+  const lines = (k, title) => { const ls = under(k, title).split('\n').filter((l) => l.trim()), list = ls.filter((l) => /^(?:[-*]|\d+\.) /.test(l)); return (list.length ? list : ls).map((l) => inline(l.replace(/^(?:[-*]|\d+\.) /, ''))); };
   return {
     name: !project || project.startsWith('(') ? 'Project' : project,
     line: statuses.map((s) => section(s, 'In one line').replace(/\s*\n\s*/g, ' ')).filter(Boolean).map(inline).join(' '),
-    waits: [...statuses.flatMap((s) => asked(section(s, 'Waiting for the owner'))), ...fromCards(all)],
-    finish: [...section(maybe(at('docs/product.md')), 'This version is finished when').matchAll(/^(?:[-*]|\d+\.) (.+)$/gm)].map((m) => inline(m[1])),
-    cards: all.map((c) => ({
-      n: c.number, t: safe(c.title), group: safe(c.group ?? ''), when: c.when,
+    waits: [...statuses.flatMap((s) => asked(section(s, 'Waiting for the owner'))), ...fromSteps(all)],
+    guide: CHAPTERS.map((_, k) => chapter(blueprint, k).split('\n').map((l) => GUIDE.exec(l)).filter(Boolean).map((m) => [m[1], inline(m[2])])),
+    what: blocks(own(chapter(blueprint, 0))), finish: lines(1, 'It is finished when'), without: lines(1, 'Not in this version'), parts: blocks(under(2, 'The main parts')), always: lines(2, 'What is always true'),
+    stages: plan.map((s) => ({ n: s.n, name: safe(s.name), steps: s.steps.map((c) => c.number) })),
+    steps: all.map((c) => ({
+      n: c.number, t: safe(c.title), stage: safe(c.stage ?? ''), when: c.when, waits: c.waits,
       state: c.state === 'Wish' ? (said(part(c.text, 'Still open')) ? 'Question' : /^- Agreed: \d/m.test(c.text) ? 'Agreed' : 'Wish') : c.state,
       what: html(c, 'What we agreed') || html(c, 'Agent understood'), good: html(c, 'Good looks like'), tried: html(c, 'Tried'), no: html(c, 'Turned down, and why'),
     })),
@@ -158,24 +184,23 @@ function kept(text) {
 }
 
 export function makeReport(root, now = new Date()) {
-  const all = cards(root);
+  const all = steps(root);
   const day = now.toISOString().slice(0, 10);
   const today = { day, done: all.filter((c) => ['Done', 'Approved'].includes(c.state)).length, all: all.filter((c) => c.state !== 'Dropped' && (c.when !== 'Later' || ['Building', 'Done', 'Approved'].includes(c.state))).length };
   const history = [...kept(maybe(path.join(root, REPORT))).history.filter((h) => h.day < day), today].slice(-60);
   const asof = `${now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}, ${now.toISOString().slice(11, 16)} UTC`;
-  fs.writeFileSync(path.join(root, LIST), listText(all));
   fs.writeFileSync(path.join(root, REPORT), reportText(root, asof, history));
 }
 
 export function reportProblems(root) {
-  if (!fs.existsSync(path.join(root, LIST))) return [];   // a project that keeps its requirements another way makes its report another way
-  const out = [];
+  if (!fs.existsSync(path.join(root, DIR))) return [];   // a project that keeps its plan another way makes its page another way
+  const out = blueprintProblems(maybe(path.join(root, BLUEPRINT)));
   for (const f of fs.existsSync(path.join(root, PAGES)) ? fs.readdirSync(path.join(root, PAGES)) : []) {
     if (!/^[a-z0-9-]+\.md$/.test(f)) out.push(`${PAGES}/${f}: only pages to read stand here, as <name>.md in small letters`);
     else if (!/^# \S/.test(read(path.join(root, PAGES, f)))) out.push(`${PAGES}/${f}: its first line must be "# <title>"`);
   }
   const file = path.join(root, REPORT);
-  if (!fs.existsSync(file)) return cards(root).length ? [...out, `${REPORT} is missing: run node tools/report.mjs, and update the owner's link (the skill status-report)`] : out;
+  if (!fs.existsSync(file)) return steps(root).length ? [...out, `${REPORT} is missing: run node tools/report.mjs, and update the owner's link (the skill status-report)`] : out;
   const text = read(file);
   const old = kept(text);
   if (!out.length && text !== reportText(root, old.asof, old.history)) out.push(`${REPORT} is behind what the project says: run node tools/report.mjs, and update the owner's link (the skill status-report)`);
@@ -184,7 +209,7 @@ export function reportProblems(root) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  if (!fs.existsSync(path.join(root, LIST))) { console.error(`${LIST} is not here: this project keeps its list in a place of its own, and its report is made from that (the skill status-report).`); process.exit(1); }
+  if (!fs.existsSync(path.join(root, DIR))) { console.error(`${DIR}/ is not here: this project keeps its list in a place of its own, and its page is made from that (the skill status-report).`); process.exit(1); }
   makeReport(root);
-  console.log(`${REPORT} is made anew from ${cards(root).length} cards. Now update the owner's link: docs/status.md names it.`);
+  console.log(`${REPORT} is made anew from ${steps(root).length} steps. Now update the owner's link: docs/status.md names it.`);
 }

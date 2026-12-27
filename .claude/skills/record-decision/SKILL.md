@@ -9,8 +9,8 @@ A chat is not kept. What is not in a file, the next session does not know.
 
 1. **Look first**: read `docs/decisions.md`. Is it decided already, say so and open its page. It is changed only on the owner's word.
 2. **What kind is it?** A long talk often holds several, and each goes to its own place:
-   - something to build, change or mend: a card (the skill `capture-observation`);
-   - what must always be true: "Always" in `docs/product.md`;
+   - something to build, change or mend: a step of the plan (the skill `capture-observation`);
+   - what must always be true: "What is always true" in `docs/blueprint.md`;
    - a decision: here.
 3. **Every decision gets one line** in `docs/decisions.md`, with the next free number:
    `7. 25 December 2026: the old version is rebuilt as a project of its own.`
@@ -30,8 +30,8 @@ A chat is not kept. What is not in a file, the next session does not know.
    ## What follows from it
    ```
 
-   His words and your advice are kept apart: your advice is never his decision. What is still open is no decision: it stays a question on its card or on the status page.
+   His words and your advice are kept apart: your advice is never his decision. What is still open is no decision: it stays an open question, on its step or in `docs/status.md`.
 6. **Read it back to him** before you save it, and correct what he says is not so.
 7. **A later decision changes an earlier one**: a new line and, when it is big, a new page. The old page stays, with one line at its top: `- Replaced by: 12`. The old line ends with "(replaced by 12)".
-8. `node tools/report.mjs`, so that it stands in the status report. Run the shape check, bring it to `main` the same turn, and answer with the number: "Written down as decision 7".
+8. `node tools/report.mjs`, so that it stands in the blueprint, chapter 4. Run the shape check, bring it to `main` the same turn, and answer with the number: "Written down as decision 7".
    A worker writes no decision: it tells its coordinator.

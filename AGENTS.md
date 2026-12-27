@@ -18,8 +18,8 @@ Read "Everyone", then your own role. The other roles' sections are not yours to 
 
 - Start by reading the status file. `CLAUDE.md` names it.
 - After a compaction, read it again, check what is true now (your branch, the pull requests, the sessions named as running), and say in a few lines where things stand before doing anything else.
-- If it is not in the repository, it is not known. Never rely on an earlier chat or on a summary.
-- No assumptions. A fact that is missing is checked or asked, never invented.
+- If it is not in the repository, it is not known. Never rely on an earlier chat or on a summary. No assumptions: a fact that is missing is checked or asked, never invented.
+- What is built stands in the plan, and is built in the plan's order. It is named by its number there, everywhere: branch, brief, pull request, report. Never make up a number of your own.
 - Stay inside the request. A change touches only the part the owner named, and nothing is built beyond it.
 - Before building a feature, decide where it lands (the skill `add-feature`). The layout in `CLAUDE.md` is followed, never improvised.
 - `CLAUDE.md` and `AGENTS.md` change only on the owner's yes. A rule you think is missing is proposed, never written in.

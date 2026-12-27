@@ -2,7 +2,7 @@
 
 Rewritten at every step, never added to. What it no longer needs moves to `docs/history/`.
 One file a build: a second build has its own, `docs/status-<build>.md`, with these same parts.
-It is for agents. The owner reads the status report, which takes "In one line" and "Waiting for the owner" from here (the skill `status-report`).
+It is for agents. The owner reads his own page, which takes "In one line" and "Waiting for the owner" from here (the skill `status-report`).
 
 - The report's link: (not set)
 
@@ -20,11 +20,11 @@ It is for agents. The owner reads the status report, which takes "In one line" a
 
 ## Merged
 
-(nothing yet)
+(nothing yet: each step by its number)
 
 ## Running
 
-(nothing yet: session, branch, pull request)
+(nothing yet: the step by its number, its session, branch and pull request, a line each)
 
 ## The short list of the handover
 

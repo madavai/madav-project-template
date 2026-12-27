@@ -16,7 +16,7 @@ Three places, from short to detailed. Each thing stands in one of them only:
 **To write a page**:
 - Only when its subject is about to be built, or is already there. Never everything at the start: most of it would be wrong by the time it is used.
 - One subject a page, `docs/reference/<subject>.md`, in words the owner can read: what it is for, how it works step by step, what must never happen, and which files hold it.
-- It says how things are today. Why it was chosen is a decision (the skill `record-decision`). What is wanted is a card (the skill `capture-observation`).
+- It says how things are today. Why it was chosen is a decision (the skill `record-decision`). What is wanted is a step of the plan (the skill `capture-observation`).
 - Add its line to the list in `docs/reference/README.md`: the subject, and when to open it. A page that grows long is split by subject.
 - Never bring a page into a `CLAUDE.md` with `@`: it would load in every session.
 

@@ -19,7 +19,7 @@ Check, in this order:
    - **the work is wrong**: a gap. The check stays as it was. Half right is wrong: name the half.
    After the check is changed, look once more: it says what you decided, and nothing else was loosened.
 5. For a screen: you looked at it.
-6. For each card the brief names: you did every line of "Good looks like" and "Ifs and buts" as a person would. Say of each what you did and what you saw.
+6. For each step of the plan the brief names: you did every line of "Good looks like" and "Ifs and buts" as a person would. Say of each what you did and what you saw.
 
 Report to the coordinator: "passes", or the list of gaps, each with its file and line.
 Report only gaps against the brief and failed checks. Never matters of taste.

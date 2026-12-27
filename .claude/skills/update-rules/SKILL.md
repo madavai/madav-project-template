@@ -20,8 +20,13 @@ A project never edits `AGENTS.md` by hand. It takes the template's copy in with 
    - **The project changed it** (`tools/gate.mjs` and `tools/setup.mjs` always hold the project's own steps): keep the project's lines and bring in only what the template changed since. Where the two say opposite things, ask the owner.
 6. In `CLAUDE.md`, add only a setting the template has and the project lacks, with the template's value. The owner's first name is taken from the project's old rulebook, where it stood before; if it stood nowhere, ask him once.
    Never touch the rest of it, `docs/`, the project's own rules or its code.
-   The status file gets "The report's link" and "In one line" from the template's, where it lacks them. With cards, make the status report anew and give the owner its link (the skill `status-report`).
+   The status file gets "The report's link" and "In one line" from the template's, where it lacks them. With `docs/plan/`, make his page anew and give the owner its link (the skill `status-report`).
    A project with a list of its own needs a script for it first: propose that as a step.
+   **Older names**: `docs/product.md` is now `docs/blueprint.md`, `docs/requirements/` is `docs/plan/`, and the list `docs/requirements.md` is gone, because the owner's page shows it. Where the project has them:
+   - move them with `git mv`, so that nothing is lost, and delete the list and the old `tools/cards.mjs` with its test;
+   - lay `docs/blueprint.md` out as the template's, chapter by chapter, with the project's own words under its headings ("This version is finished when" is "It is finished when", "What it will not do" is "Not in this version", "Always" is "What is always true");
+   - in each step "- Group: The shop" becomes "- Stage: 1. The shop", numbered in the order they are built (ask the owner, once), and a brief takes the name of its step;
+   - bring the settings in `CLAUDE.md` in step, on the owner's yes. No worker is running while this is done.
    Then search the status file and the project's own rules for older words that say the opposite of the rulebook, and correct them in the same pull request.
 7. Run the project's targeted checks (the skill `check-step`). If a check fails, stop and report it.
    The template's newer checks take the place of older ones, on the owner's word. So the pull request gets this comment, naming what was replaced: `Check behind: tools/: the owner said "Update the rules" on <date>`, and the same for `.github/workflows/` when it changed.

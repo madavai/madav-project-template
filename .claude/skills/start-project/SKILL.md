@@ -15,11 +15,7 @@ If this repository is the template itself (`madav-project-template`), stop and s
    - **Something small** (`small`): one simple app. For: quick to start and to follow. Against: gets crowded when it has many jobs.
    - **An AI agent** (`agent`): one helper that does a job by itself. For: Anthropic's own structure. Against: it has no screens of its own.
    - **Something big** (`product`): several parts, each with its own short rules. For: many agents can work side by side. Against: more folders than a small thing needs.
-2. Ask the rest, one selectable prompt at a time, the recommended option first, each option with what speaks for it and against it:
-   - what it is and who it is for (the owner's words go into `docs/product.md`);
-   - when this version is finished: one to five things a person can then do. Propose them from what the owner has said. More than five: help him cut, and the rest becomes cards for Later;
-   - what it will not do ("What it will not do" in `docs/product.md`);
-   - what must always be true of everything that is built ("Always" in `docs/product.md`);
+2. Ask what the set-up needs, one selectable prompt at a time, the recommended option first, each option with what speaks for it and against it:
    - its short name, in small letters with dashes;
    - how many workers may run at once;
    - where the owner will look at a build (the one link), if there is one yet;
@@ -43,4 +39,4 @@ If this repository is the template itself (`madav-project-template`), stop and s
    Write `README.md` in plain words, for a person who does not read code: what it is, how to try it, where things are. Keep its line about the onboarding kit.
 8. Ask the owner, once, to protect `main` on GitHub: a pull request is required, and so is the check named `checks`.
    Only the owner can switch this on. Say where: the repository's Settings, then Branches.
-9. Show the owner what was written, then propose next steps as a selectable prompt.
+9. **Then the blueprint** (the skill `make-blueprint`): what is built, and in which order. Nothing is built before the owner agrees with it.

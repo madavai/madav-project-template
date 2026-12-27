@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 // What is a check: a test file, and the small programs that hold a project to its rules.
 const TEST = /(^|\/)(tests?|__tests__|spec|evals)\/|\.(test|spec)\.[\w.]+$|(^|\/)(test_[^/]+|[^/]+_test)\.\w+$/;
-const GUARDS = /^(tools\/(old-checks|check-shape|cards|theme)\.mjs|\.github\/workflows\/.+)$/;
+const GUARDS = /^(tools\/(old-checks|check-shape|plan|theme)\.mjs|\.github\/workflows\/.+)$/;
 const GATE = 'tools/gate.mjs';
 // A line that switches a check off, though nothing of it was taken away.
 const OFF = /\.(skip|only|todo)\b|\bx(it|test|describe)\(|@(unittest\.)?(skip|expectedFailure)|mark\.(skip|xfail)|\b(skip|todo|only):\s*(true|['"`])|process\.exit\(0\)|sys\.exit\(0\)/;

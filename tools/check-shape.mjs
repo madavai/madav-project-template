@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cardProblems } from './cards.mjs';
+import { stepProblems } from './plan.mjs';
 import { reportProblems } from './report.mjs';
 import { themeProblems } from './theme.mjs';
 
@@ -214,8 +214,8 @@ export function shapeProblems(root) {
 
   const files = projectFiles(root);
 
-  // The owner's requirements: one card a thing, in one place, and the list made from them.
-  problems.push(...cardProblems(root, files));
+  // The plan: one step a thing, in one place.
+  problems.push(...stepProblems(root, files));
 
   // The page the owner reads says what the project says, or the work is not finished.
   problems.push(...reportProblems(root));

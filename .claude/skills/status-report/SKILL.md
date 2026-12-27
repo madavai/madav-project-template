@@ -1,36 +1,40 @@
 ---
 name: status-report
-description: Keep the status report, the one page the owner reads, and write him a page to read. Use before your first step as coordinator or direct session, after every merge, every start of a worker, every answer of the owner and at the end of every session, when he says "status", and when he asks for something explained, compared or shown on a page.
+description: Keep the one page the owner reads, his blueprint and his status report, and write him a page to read. Use before your first step as coordinator or direct session, after every merge, every start of a worker, every answer of the owner and at the end of every session, when he says "status", and when he asks for something explained, compared or shown on a page.
 ---
 
-# The status report
+# The page the owner reads
 
+It has two parts: the **blueprint**, what we build (the skill `make-blueprint`), and the **status report**, how far it is. Both count the same steps.
 One page in one form, the same in every project: `docs/status-report.html`. It is made by a program and never typed.
 **One owner**: the coordinator. With no coordinator, the direct session. A worker and a reviewer never touch it: they report.
-A capture session makes it anew with each card it writes; the owner's link stays the coordinator's.
+A capture session makes it anew with each step it writes; the owner's link stays the coordinator's.
 `docs/status.md` is for agents, so that the next session can carry on. The report is for him.
 
 ## What each part is made from
 
 | On the page | Where you write it |
 |---|---|
-| The line at the top | `docs/status.md`, "In one line": what is happening now, in one or two plain sentences |
-| Waiting for you | The cards: an open question, agreed and not started, Done and not approved. Anything else: `docs/status.md`, "Waiting for the owner" |
-| Done | Cards that are Done or Approved |
-| Work in progress | Cards that are Building |
-| Next steps, and the plan | Every other card for Now, then for Next, by their "Group" |
-| Not part of the scope | Cards that are Dropped, or for Later |
-| Decisions | `docs/decisions.md`, and the pages in `docs/adr/` |
+| Blueprint, chapters 1 to 3 | `docs/blueprint.md` |
+| Blueprint, chapter 4, Decisions | `docs/decisions.md`, and the pages in `docs/adr/` |
+| Blueprint, chapter 5, The plan | Every step in `docs/plan/`, by its "Stage", in the order of the numbers |
+| Blueprint, chapter 6, Open questions | The questions of "Waiting for you" that are a choice of his |
+| Status, the line at the top | `docs/status.md`, "In one line": what is happening now, in one or two plain sentences |
+| Waiting for you | The steps: an open question, agreed and not started, Done and not approved. Anything else: `docs/status.md`, "Waiting for the owner" |
+| Done | Steps that are Done or Approved |
+| Work in progress | Steps that are Building |
+| Next steps | Every other step for Now, then for Next |
+| Not part of the scope | Steps that are Dropped, or for Later |
 | Pages to read | `docs/pages/<name>.md` |
 
-So a wrong page is mended where it is written, never on the page. The plan, the lists of what is done and the decisions appear by themselves when there is enough for them.
+So a wrong page is mended where it is written, never on the page. A long list of what is done gets a page of its own by itself.
 
 ## After every step
 
-Do this after a merge, a worker's start, an answer of the owner, a new card or a decision, and before your session ends:
+Do this after a merge, a worker's start, an answer of the owner, a new step or a decision, and before your session ends:
 
-1. Move the card, or write the answer where it belongs.
-2. Bring "In one line" and "Waiting for the owner" in `docs/status.md` up to date.
+1. Move the step by its number, or write the answer where it belongs.
+2. Bring "In one line" and "Waiting for the owner" in `docs/status.md` up to date. Name each step as "step 12": on his page those words open it. The shape check refuses a number that is not in the plan, and a step that is being built and does not stand under "Running", or the other way round.
 3. `node tools/report.mjs`
 4. Commit it with that change, and bring it to `main`.
 5. **Update his link**: `docs/status.md` names it, "The report's link". Update that same artifact with `docs/status-report.html`, its whole file, never a second one.
@@ -57,7 +61,7 @@ One session goes through the whole app once.
 - **Run it now**. For: you know today. Against: it has to run again.
 ```
 
-A question about one card stands on that card, under "Still open". When he has answered, it is taken out the same turn.
+A question about one step stands on that step, under "Still open". When he has answered, it is taken out the same turn.
 
 ## A page to read
 
@@ -65,7 +69,7 @@ He asks how something works, for a comparison, or for anything he wants to read 
 Only a screen or a mock-up of the product is something else.
 
 ```
-# How a card is finished
+# How a step is finished
 
 - Kind: Guide
 
@@ -88,4 +92,4 @@ One line that says what the page answers.
 
 ## A project with a list of its own
 
-It took the template in and keeps its requirements another way: `docs/requirements.md` is not there. Its own script makes the report, from its own list, in this same form: the four sections above and no more, each thing in exactly one of them.
+It took the template in and keeps its list another way: `docs/plan/` is not there. Its own script makes the page, from its own list, in this same form: the six chapters, then the four sections above and no more, each thing in exactly one of them.

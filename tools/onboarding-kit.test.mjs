@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const kit = fs.readFileSync(path.join(root, 'docs/onboarding-kit.html'), 'utf8').split('There is nothing to edit below this line')[0];
 // What a project makes only later, or what the kit's example names.
-const LATER = ['docs/briefs/', 'docs/history/', 'docs/adr/', 'docs/reference/', 'docs/reference/<subject>.md', '.claude/rules/<subject>.md', 'design/house-theme/', 'docs/status-<build>.md', 'docs/requirements/<card>.md', 'docs/requirements/012-dark-mode.md', 'docs/briefs/<step>.md', 'docs/briefs/dark-mode.md'];
+const LATER = ['docs/briefs/', 'docs/history/', 'docs/adr/', 'docs/reference/', 'docs/reference/<subject>.md', '.claude/rules/<subject>.md', 'design/house-theme/', 'docs/status-<build>.md', 'docs/plan/<step>.md', 'docs/plan/012-dark-mode.md', 'docs/briefs/<step>.md', 'docs/briefs/dark-mode.md'];
 
 test('every place the kit names is in the template', () => {
   const named = new Set(kit.match(/(?<![\w/.-])(?:docs|tools|\.claude|\.github|design)\/(?:[\w./-]|<\w+>)*|\b(?:AGENTS|CLAUDE)\.md\b/g));
@@ -44,4 +44,10 @@ test('the picture of the folders is complete and true', () => {
   for (const f of shown) assert.ok(fs.existsSync(path.join(root, f)), `${f} is in the picture, and not in the template`);
   assert.ok(look.includes(`step-by-step procedures, ${real.filter((f) => /^\.claude\/skills\/[^/]+\/SKILL\.md$/.test(f)).length} of them`));
   assert.ok(look.includes(`ready-made roles, ${real.filter((f) => f.startsWith('.claude/agents/')).length} of them`));
+});
+// One name for one thing: a name that was replaced is nowhere left, but in the procedure that brings older projects in step.
+test('no older name is left in the template', () => {
+  const walk = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (/^(\.git|node_modules)$/.test(e.name) ? [] : e.isDirectory() ? walk(`${d}${e.name}/`) : [`${d}${e.name}`]));
+  const left = walk('').filter((f) => /\.(md|mjs|html|yml|json)$/.test(f) && !['.claude/skills/update-rules/SKILL.md', 'tools/onboarding-kit.test.mjs'].includes(f));
+  assert.deepEqual(left.filter((f) => /docs\/product\.md|docs\/requirements|cards\.mjs/.test(fs.readFileSync(path.join(root, f), 'utf8'))), []);
 });

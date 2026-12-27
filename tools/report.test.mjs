@@ -10,29 +10,32 @@ import vm from 'node:vm';
 import { blocks, gather, makeReport, REPORT, reportProblems } from './report.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const BLUEPRINT = fs.readFileSync(path.join(HERE, '../docs/blueprint.md'), 'utf8');
+// The template's blueprint with an answer under one of its headings.
+const fill = (heading, words, text = BLUEPRINT) => text.replace(new RegExp(`(^${heading}\\n[\\s\\S]*?)\\(not answered yet\\)`, 'm'), (_, a) => a + words);
 const made = [];
 after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
 
-const card = (n, title, state, when, { open = 'None.', agreed = state !== 'Wish', what = 'It is there.' } = {}) => `# ${n}. ${title}\n\n- State: ${state}\n- When: ${when}\n${agreed ? '- Agreed: 2 March 2026, "yes"\n' : ''}\n## What we agreed\n\n${what}\n\n## Good looks like\n\nI press it.\n\n## Tried\n\nThe reviewer pressed it.\n\n### Still open\n\n${open}\n`;
+const step = (n, title, state, when, { open = 'None.', agreed = state !== 'Wish', what = 'It is there.' } = {}) => `# ${n}. ${title}\n\n- State: ${state}\n- When: ${when}\n${agreed ? '- Agreed: 2 March 2026, "yes"\n' : ''}\n## What we agreed\n\n${what}\n\n## Good looks like\n\nI press it.\n\n## Tried\n\nThe reviewer pressed it.\n\n### Still open\n\n${open}\n`;
 function project(files = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'report-'));
   made.push(root);
   const put = (f, t) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), t); };
-  Object.entries({ 'CLAUDE.md': '@AGENTS.md\n\n# Recipe app\n', 'docs/requirements.md': '', 'docs/status.md': '# Status\n\n## Waiting for the owner\n\n(nothing)\n', ...files }).forEach(([f, t]) => put(f, t));
+  Object.entries({ 'CLAUDE.md': '@AGENTS.md\n\n# Recipe app\n', 'docs/plan/.gitkeep': '', 'docs/blueprint.md': BLUEPRINT, 'docs/status.md': '# Status\n\n## Waiting for the owner\n\n(nothing)\n', ...files }).forEach(([f, t]) => put(f, t));
   return { root, put, page: () => fs.readFileSync(path.join(root, REPORT), 'utf8') };
 }
 const data = (page) => JSON.parse(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/.exec(page)[1]);
-const R = 'docs/requirements/';
+const R = 'docs/plan/';
 
-test('a change of a card, the status, a decision or a page makes the report behind, until it is made anew', () => {
+test('a change of a step, the status, a decision or a page makes the report behind, until it is made anew', () => {
   const p = project();
   assert.deepEqual(reportProblems(p.root), [], 'nothing is asked for yet, so no report is owed');
-  p.put(`${R}001-search.md`, card(1, 'Search', 'Building', 'Now'));
+  p.put(`${R}001-search.md`, step(1, 'Search', 'Building', 'Now'));
   assert.match(reportProblems(p.root)[0], /status-report\.html is missing/);
   makeReport(p.root);
   assert.deepEqual(reportProblems(p.root), []);
-  for (const [f, t] of [[`${R}001-search.md`, card(1, 'Search', 'Done', 'Now')], ['docs/status.md', '# Status\n\n## Waiting for the owner\n\n- Is the name right?\n'],
-    ['docs/decisions.md', '# Decisions\n\n1. 3 March 2026: no account is needed.\n'], ['docs/pages/colours.md', '# The colours\n\nWhat each one says.\n\n## Blue\n\nChosen.\n'], ['docs/product.md', '## This version is finished when\n\n- I find a recipe.\n']]) {
+  for (const [f, t] of [[`${R}001-search.md`, step(1, 'Search', 'Done', 'Now')], ['docs/status.md', '# Status\n\n## Waiting for the owner\n\n- Is the name right?\n'],
+    ['docs/decisions.md', '# Decisions\n\n1. 3 March 2026: no account is needed.\n'], ['docs/pages/colours.md', '# The colours\n\nWhat each one says.\n\n## Blue\n\nChosen.\n'], ['docs/blueprint.md', fill('### It is finished when', '- I find a recipe.')]]) {
     p.put(f, t);
     assert.match(reportProblems(p.root)[0] ?? '', /is behind what the project says/, f);
     makeReport(p.root);
@@ -42,31 +45,58 @@ test('a change of a card, the status, a decision or a page makes the report behi
   assert.match(reportProblems(p.root)[0], /is behind/, 'words typed into the report by hand are caught');
 });
 
-test('what waits for the owner: open questions, cards to start, cards to approve, and the choices of the status file', () => {
+test('the blueprint: six chapters, each with its guide, and every answer on the page', () => {
+  let text = fill('## 1. What it is', 'A shop.\n\n**Who uses it:** a baker.');
+  text = fill('### It is finished when', '- I sell a cake.\n- I see what I sold.', text);
+  text = fill('### Not in this version', 'No delivery.', text);
+  text = fill('### The main parts', '- **The shop**: sells.', text);
+  text = fill('### What is always true', '1. No password is shown.', text);
+  const p = project({ 'docs/blueprint.md': text, [`${R}001-a.md`]: step(1, 'Search', 'Done', 'Now').replace('- When', '- Stage: 1. The shop\n- When'), [`${R}002-b.md`]: step(2, 'Print', 'Wish', 'Later') });
+  const d = gather(p.root);
+  assert.deepEqual(d.guide.map((g) => g.map(([t]) => t).join()), Array(6).fill('What it is about,Write here,Not here'));
+  assert.match(d.what, /<p>A shop\.<\/p><p><b>Who uses it:<\/b> a baker\.<\/p>/);
+  assert.deepEqual([d.finish, d.without, d.always], [['I sell a cake.', 'I see what I sold.'], ['No delivery.'], ['No password is shown.']]);
+  assert.match(d.parts, /<b>The shop<\/b>: sells/);
+  assert.deepEqual(d.stages, [{ n: 1, name: 'The shop', steps: [1] }, { n: null, name: '', steps: [2] }]);
+  const blank = gather(project().root);
+  assert.deepEqual([blank.what, blank.finish, blank.without, blank.parts, blank.always], ['', [], [], '', []], 'a hint or a guide is never an answer');
+});
+
+test('a blueprint in a form of its own is refused, and so is what stands in the wrong chapter', () => {
+  const wrong = (text) => { const p = project({ 'docs/blueprint.md': text }); return reportProblems(p.root).join('\n'); };
+  assert.equal(wrong(BLUEPRINT), '');
+  assert.match(wrong(`${BLUEPRINT}\n## 7. Budget\n`), /these six chapters and no other/);
+  assert.match(wrong(BLUEPRINT.replace('### Not in this version', '### Left out')), /chapter 2: "### Not in this version" is missing/);
+  assert.match(wrong(BLUEPRINT.replace('Kept in `docs/decisions.md`', 'We take blue.\n\nKept in `docs/decisions.md`')), /chapter 4, Decisions: nothing is written here/);
+  const p = project(); fs.rmSync(path.join(p.root, 'docs/blueprint.md'));
+  assert.match(reportProblems(p.root)[0], /blueprint\.md is missing/);
+});
+
+test('what waits for the owner: open questions, steps to start, steps to approve, and the choices of the status file', () => {
   const p = project({
-    [`${R}001-a.md`]: card(1, 'Search', 'Wish', 'Now', { open: '- By name, or by what is in it?' }),
-    [`${R}002-b.md`]: card(2, 'Print', 'Wish', 'Next', { agreed: true }),
-    [`${R}003-c.md`]: card(3, 'Share', 'Done', 'Now'),
-    [`${R}004-d.md`]: card(4, 'Stars', 'Wish', 'Later', { open: '- How many?' }),
+    [`${R}001-a.md`]: step(1, 'Search', 'Wish', 'Now', { open: '- By name, or by what is in it?' }),
+    [`${R}002-b.md`]: step(2, 'Print', 'Wish', 'Next', { agreed: true }),
+    [`${R}003-c.md`]: step(3, 'Share', 'Done', 'Now'),
+    [`${R}004-d.md`]: step(4, 'Stars', 'Wish', 'Later', { open: '- How many?' }),
     'docs/status.md': '# Status\n\n## In one line\n\nThe first version is\nnearly there.\n\n## Waiting for the owner\n\n- Is the name right?\n\n### Go live now?\n\nReal people will see it.\n\n- **Wait a week** (recommended). For: one more test. Against: people wait.\n- **Go live now**. For: they have it\n  today. Against: a fault is seen by all.\n\n## Questions\n\n- not this one\n',
     'docs/status-shop.md': '# Status\n\n## Waiting for the owner\n\nWhich colour has the shop?\n',
   });
   const d = gather(p.root);
   assert.equal(d.line, 'The first version is nearly there.');
-  assert.deepEqual(d.waits.map((w) => w.t), ['Which colour has the shop?', 'Is the name right?', 'Go live now?', 'A question about card 1: Search', 'Start 1 card?', 'Approve 1 card?']);
+  assert.deepEqual(d.waits.map((w) => w.t), ['Which colour has the shop?', 'Is the name right?', 'Go live now?', 'A question about step 1: Search', 'Start 1 step?', 'Approve 1 step?']);
   const live = d.waits[2];
   assert.deepEqual(live.o.map((o) => [o.t, o.rec, o.pro, o.con]), [['Wait a week', true, 'one more test.', 'people wait.'], ['Go live now', false, 'they have it today.', 'a fault is seen by all.']]);
   assert.equal(live.o[1].say, 'Go live now: Go live now.');
-  assert.equal(d.waits[4].say, 'Start building card 2.');
-  assert.equal(d.waits[5].say, 'Approved: card 3.');
+  assert.equal(d.waits[4].say, 'Start building step 2.');
+  assert.equal(d.waits[5].say, 'Approved: step 3.');
 });
 
 test('the score of each day is kept in the report itself, one a day, also when two branches both changed it', () => {
-  const p = project({ [`${R}001-a.md`]: card(1, 'Search', 'Building', 'Now'), [`${R}002-b.md`]: card(2, 'Print', 'Dropped', 'Later') });
+  const p = project({ [`${R}001-a.md`]: step(1, 'Search', 'Building', 'Now'), [`${R}002-b.md`]: step(2, 'Print', 'Dropped', 'Later') });
   const on = (day) => new Date(`2026-03-0${day}T10:00:00Z`);
   makeReport(p.root, on(1));
   makeReport(p.root, on(2));
-  p.put(`${R}001-a.md`, card(1, 'Search', 'Done', 'Now'));
+  p.put(`${R}001-a.md`, step(1, 'Search', 'Done', 'Now'));
   makeReport(p.root, on(2));
   assert.deepEqual(data(p.page()).history, [{ day: '2026-03-01', done: 0, all: 1 }, { day: '2026-03-02', done: 1, all: 1 }]);
   assert.equal(data(p.page()).asof, '2 March 2026, 10:00 UTC');
@@ -76,15 +106,15 @@ test('the score of each day is kept in the report itself, one a day, also when t
   assert.deepEqual(reportProblems(p.root), []);
 });
 
-test('words of a card or a page never become code, and nothing is loaded from outside', () => {
+test('words of a step or a page never become code, and nothing is loaded from outside', () => {
   const bad = '</script><script>alert(1)</script> <img src=x onerror=alert(1)> [a](javascript:alert(1)) **bold** `<b>`';
-  const p = project({ 'CLAUDE.md': '@AGENTS.md\n\n# A <b>"shop"</b>\n', [`${R}001-a.md`]: card(1, bad, 'Building', 'Now', { what: bad }), 'docs/pages/x.md': `# ${bad}\n\n${bad}\n\n## ${bad}\n\n> ${bad}\n\n| a |\n|---|\n| ${bad} |\n`, 'docs/decisions.md': `1. 3 March 2026: ${bad}\n`, 'docs/status.md': `## Waiting for the owner\n\n### ${bad}\n\n- **${bad}**. For: ${bad}\n` });
+  const p = project({ 'CLAUDE.md': '@AGENTS.md\n\n# A <b>"shop"</b>\n', [`${R}001-a.md`]: step(1, bad, 'Building', 'Now', { what: bad }), 'docs/pages/x.md': `# ${bad}\n\n${bad}\n\n## ${bad}\n\n> ${bad}\n\n| a |\n|---|\n| ${bad} |\n`, 'docs/decisions.md': `1. 3 March 2026: ${bad}\n`, 'docs/status.md': `## Waiting for the owner\n\n### ${bad}\n\n- **${bad}**. For: ${bad}\n` });
   makeReport(p.root);
   const page = p.page();
   assert.equal(page.match(/<script/g).length, fs.readFileSync(path.join(HERE, 'report/page.html'), 'utf8').match(/<script/g).length);
   const d = data(page);
-  for (const t of [d.cards[0].what, d.cards[0].t, d.decisions[0].t, d.pages[0].t, d.pages[0].parts[0][1], d.waits[0].t, d.waits[0].o[0].pro]) assert.doesNotMatch(t, /<(script|img)|href="javascript/);
-  assert.match(d.cards[0].what, /<b>bold<\/b> <code>&lt;b&gt;<\/code>/);
+  for (const t of [d.steps[0].what, d.steps[0].t, d.decisions[0].t, d.pages[0].t, d.pages[0].parts[0][1], d.waits[0].t, d.waits[0].o[0].pro]) assert.doesNotMatch(t, /<(script|img)|href="javascript/);
+  assert.match(d.steps[0].what, /<b>bold<\/b> <code>&lt;b&gt;<\/code>/);
   assert.deepEqual(page.replace(/<!--[\s\S]*?-->/g, '').match(/(?:src|href)="https?:|url\("?https?:|@import/g) ?? [], []);
   for (const s of page.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(s[1]);
 });
@@ -102,9 +132,16 @@ test('a page to read: an answer, steps to press, a table, and two ways side by s
 
 test('a project with a list of its own is left alone, and told so when it asks', () => {
   const p = project();
-  fs.rmSync(path.join(p.root, 'docs/requirements.md'));
+  fs.rmSync(path.join(p.root, 'docs/plan'), { recursive: true });
   assert.deepEqual(reportProblems(p.root), []);
   fs.cpSync(HERE, path.join(p.root, 'tools'), { recursive: true, filter: (f) => !/starters/.test(f) });
   const r = spawnSync(process.execPath, ['tools/report.mjs'], { cwd: p.root, encoding: 'utf8' });
   assert.equal(r.status, 1); assert.match(r.stderr, /a list|its list/);
+});
+
+test('every picture the page asks for is there', () => {
+  const page = fs.readFileSync(path.join(HERE, 'report/page.html'), 'utf8'), there = fs.readFileSync(path.join(HERE, 'report/icons.svg'), 'utf8');
+  const asked = [...page.matchAll(/(?:\bic\(|icon: |points\()'([a-z][a-z0-9-]*)'/g), ...page.matchAll(/href="#i-([a-z0-9-]+)"/g)].map((m) => m[1]);
+  assert.ok(asked.length > 20);
+  assert.deepEqual([...new Set(asked)].filter((k) => !there.includes(`id="i-${k}"`)), []);
 });

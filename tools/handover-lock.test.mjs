@@ -154,7 +154,7 @@ test('a role is never guessed: a start that names none is asked for it', () => {
 test('on arrival, what the status file leaves out is named', () => {
   const { root, git, write } = repo({ ...done, 'docs/status.md': PAGE.replace('- S4,', '- S4, #4,') });
   fs.mkdirSync(path.join(root, 'tools'));
-  for (const f of ['handover-lock.mjs', 'cards.mjs']) fs.copyFileSync(path.join(HOME, 'tools', f), path.join(root, 'tools', f));
+  for (const f of ['handover-lock.mjs', 'plan.mjs']) fs.copyFileSync(path.join(HOME, 'tools', f), path.join(root, 'tools', f));
   const bin = path.join(root, '..', 'bin');
   fs.mkdirSync(bin);
   const arrive = (gh) => {
@@ -170,16 +170,22 @@ test('on arrival, what the status file leaves out is named', () => {
   assert.match(arrive(list('4\\tclaude/s4\\tS4')), /Merged after the status files last changed \(1\): \w+ S4 is in/);
 });
 
-test('no card, no build', () => {
-  const card = (n, state) => ({ [`docs/requirements/00${n}-c${n}.md`]: `# ${n}. C${n}\n\n- State: ${state}\n- When: Now\n` });
-  const { root } = repo({ 'docs/requirements.md': '# Requirements\n', ...card(1, 'Ready'), ...card(2, 'Wish'), ...card(3, 'Building') });
-  const start = (what) => run(root, { tags: ['worker'], prompt: `You are the worker of ${what}, branch claude/step-a.` })?.permissionDecisionReason;
-  assert.equal(start('card 1'), undefined);
-  assert.equal(start('cards 1 and 3'), undefined);
-  assert.match(start('the basket'), /names the card it builds/);
-  assert.match(start('card 2'), /Card 2 is Wish/);
-  assert.match(start('cards 1 and 2'), /Card 2 is Wish/);
-  assert.match(start('card 9'), /Card 9 is not on main/);
+test('no step of the plan, no build', () => {
+  const step = (n, state, more = '') => ({ [`docs/plan/00${n}-c${n}.md`]: `# ${n}. C${n}\n\n- State: ${state}\n- When: Now\n${more}` });
+  const { root } = repo({ ...step(1, 'Ready'), ...step(2, 'Wish'), ...step(3, 'Building'), ...step(4, 'Ready', '- Waits for: 3\n'), ...step(5, 'Ready'), ...step(6, 'Ready', '- Stage: 1. First\n') });
+  const start = (what, branch = `claude/step-${/\d+/.exec(what)?.[0] ?? 1}-a`) => run(root, { tags: ['worker'], prompt: `You are the worker of ${what}, branch ${branch}.` })?.permissionDecisionReason;
+  assert.equal(start('step 6'), undefined, 'stage 1 comes first');
+  assert.match(start('step 1'), /Step 6 comes before step 1 in the plan/);
+  assert.equal(start('steps 6 and 1'), undefined);
+  assert.equal(start('step 3'), undefined, 'one that is being built already goes on');
+  assert.match(start('step 4'), /Step 4 waits for step 3/);
+  assert.match(start('step 5'), /Step 6 comes before step 5/);
+  assert.match(start('step 6', 'claude/step-basket'), /carries the number of its step: claude\/step-6-/);
+  assert.match(start('step 6', 'claude/step-1-a'), /carries the number of its step/);
+  assert.match(start('the basket'), /names the step it builds/);
+  assert.match(start('step 2'), /Step 2 is Wish/);
+  assert.match(start('steps 1 and 2'), /Step 2 is Wish/);
+  assert.match(start('step 9'), /Step 9 is not on main/);
 });
 
 test('a fault of the lock never stops anybody', () => {
