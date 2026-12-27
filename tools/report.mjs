@@ -103,13 +103,13 @@ function fromSteps(all) {
   const wishes = all.filter((c) => c.state === 'Wish' && c.when !== 'Later');
   const ready = wishes.filter((c) => !open(c) && /^- Agreed: \d/m.test(c.text));
   const done = all.filter((c) => c.state === 'Done');
-  const many = (some) => `${some.length} ${some.length === 1 ? 'step' : 'steps'}`;
-  const named = (some, more) => `<ul class="doc-gap-s">${some.slice(0, 12).map((c) => `<li class="doc-small"><b>${c.number}. ${inline(c.title)}</b>${more ? ` ${inline(more(c))}` : ''}</li>`).join('')}${some.length > 12 ? `<li class="doc-small">and ${some.length - 12} more</li>` : ''}</ul>`;
+  const which = (some) => (some.length === 1 ? `step ${some[0].number}: ${inline(some[0].title)}` : some.length < 5 ? `steps ${inWords(some)}` : `${some.length} steps`);
+  const named = (some, more) => `<ul class="doc-gap-s">${some.slice(0, 12).map((c) => `<li class="doc-small"><b>Step ${c.number}: ${inline(c.title)}</b>${more ? ` ${inline(more(c))}` : ''}</li>`).join('')}${some.length > 12 ? `<li class="doc-small">and ${some.length - 12} more</li>` : ''}</ul>`;
   const first = (t) => (t ?? '').split('\n').find((l) => l.trim())?.replace(/^[-*] /, '') ?? '';
   return [
     ...wishes.filter(open).map((c) => ({ t: `A question about step ${c.number}: ${inline(c.title)}`, s: blocks(open(c)), o: [] })),
-    ...(ready.length ? [{ t: `Start ${many(ready)}?`, s: `<p class="doc-small">Agreed with you. Nothing is built before you say so.</p>${named(ready)}`, o: [], say: `Start building step ${inWords(ready)}.` }] : []),
-    ...(done.length ? [{ t: `Approve ${many(done)}?`, s: `<p class="doc-small">Tried by somebody who did not build them. Say which ones are not right.</p>${named(done, (c) => first(part(c.text, 'Good looks like')))}`, o: [], say: `Approved: step ${inWords(done)}.` }] : []),
+    ...(ready.length ? [{ t: ready.length === 1 ? `Start ${which(ready)}` : `Start ${which(ready)}?`, s: `<p class="doc-small">Agreed with you. Nothing is built before you say so.</p>${named(ready)}`, o: [], say: `Start building step${ready.length > 1 ? 's' : ''} ${inWords(ready)}.` }] : []),
+    ...(done.length ? [{ t: done.length === 1 ? `Approve ${which(done)}` : `Approve ${which(done)}?`, s: `<p class="doc-small">Tried by somebody who did not build them. Say which ones are not right.</p>${named(done, (c) => first(part(c.text, 'Good looks like')))}`, o: [], say: `Approved: step${done.length > 1 ? 's' : ''} ${inWords(done)}.` }] : []),
   ];
 }
 

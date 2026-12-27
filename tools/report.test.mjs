@@ -83,7 +83,7 @@ test('what waits for the owner: open questions, steps to start, steps to approve
   });
   const d = gather(p.root);
   assert.equal(d.line, 'The first version is nearly there.');
-  assert.deepEqual(d.waits.map((w) => w.t), ['Which colour has the shop?', 'Is the name right?', 'Go live now?', 'A question about step 1: Search', 'Start 1 step?', 'Approve 1 step?']);
+  assert.deepEqual(d.waits.map((w) => w.t), ['Which colour has the shop?', 'Is the name right?', 'Go live now?', 'A question about step 1: Search', 'Start step 2: Print', 'Approve step 3: Share']);
   const live = d.waits[2];
   assert.deepEqual(live.o.map((o) => [o.t, o.rec, o.pro, o.con]), [['Wait a week', true, 'one more test.', 'people wait.'], ['Go live now', false, 'they have it today.', 'a fault is seen by all.']]);
   assert.equal(live.o[1].say, 'Go live now: Go live now.');
