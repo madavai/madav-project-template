@@ -159,7 +159,7 @@ test('what the status says is running is what the plan says is being built', () 
 });
 test('the numbers a sentence names, however it is written', () => {
   for (const [t, want] of [['step 1 and step 5', [[1, 5]]], ['step 1 and 5', [[1, 5]]], ['steps 1, 2 and step 5', [[1, 2, 5]]], ['step 1, step 5', [[1, 5]]], ['Step 1, 2 and 9 are in.', [[1, 2, 9]]], ['steps 1, 2, and 3', [[1, 2, 3]]],
-    ['Build step 4. It uses the login of step 3.', [[4], [3]]], ['Steps 1 and 2, 27 December 2026: both in.', [[1, 2]]], ['Step 1, 27 Dec', [[1]]], ['Step 2, 3 commits so far', [[2]]], ['step 12.', [[12]]], ['step 2.1, step 4a', []]]) assert.deepEqual(named(t), want, t);
+    ['Build step 4. It uses the login of step 3.', [[4], [3]]], ['Steps 1 and 2, 27 December 2026: both in.', [[1, 2]]], ['Step 1, 27 Dec', [[1]]], ['Step 2, 3 commits so far', [[2]]], ['step 12.', [[12]]], ['Steps 1 and 3, 2 commits so far', [[1, 3]]], ['Step 99 may be in.', [[99]]], ['Steps 2 and 3 marked ready', [[2, 3]]], ['steps 1 and 5 may start', [[1, 5]]], ['Step 1, 27 May 2026', [[1]]], ['Steps 1 and 2, 5 March: in', [[1, 2]]], ['steps 1 and 2 and 3', [[1, 2, 3]]], ['step 2.1, step 4a', []]]) assert.deepEqual(named(t), want, t);
 });
 test('a step outside its folder is refused', () => {
   const p = project(two);

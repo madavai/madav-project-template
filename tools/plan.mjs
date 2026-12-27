@@ -76,8 +76,9 @@ export function notYet(all, c, together) {
 }
 
 // The numbers a text names: "step 12", "steps 1, 2 and 7", "step 1 and step 5". A date or a count behind them is none: "step 1, 27 December", "step 2, 3 commits".
-const NUMBER = '\\d+(?!\\w|\\.\\d| (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))';
-export const names = (word = 'step') => `\\b${word}(?:s ${NUMBER}(?:(?:, and |, | and )(?:${word}s? )?${NUMBER})*| ${NUMBER}(?:(?:, and | and |, (?=${word}))(?:${word}s? )?${NUMBER}|, ${NUMBER}(?=, \\d|,? and ))*)`;
+const FIRST = '\\d+(?!\\w|\\.\\d)';
+const NEXT = `${FIRST}(?! (?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May(?! [a-z])|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\b)`;
+export const names = (word = 'step') => `\\b${word}(?:s ${FIRST}(?:, ${NEXT})*| ${FIRST}(?:, ${NEXT}(?=, \\d|,? and ))*)(?:(?:,? and |, (?=${word}))(?:${word}s? )?${NEXT})*`;
 export const named = (text, word) => [...text.matchAll(new RegExp(names(word), 'gi'))].map((m) => m[0].match(/\d+/g).map(Number));
 // A step or a decision that is named by its number is there. What stands in quotes or as code is somebody's words, not a reference.
 const NAMES = /^docs\/(status(-[a-z0-9]+)*|decisions|blueprint)\.md$|^docs\/(plan|adr|briefs)\/[^/]+\.md$/;

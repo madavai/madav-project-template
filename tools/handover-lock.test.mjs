@@ -180,7 +180,7 @@ test('no step of the plan, no build', () => {
   assert.equal(start('step 3'), undefined, 'one that is being built already goes on');
   assert.match(start('step 4'), /Step 4 waits for step 3/);
   assert.match(start('step 4. It uses the login of step 3'), /Step 4 waits for step 3/, 'a step it only speaks of is not started');
-  for (const both of ['steps 6 and 2', 'step 6 and step 2', 'step 6 and 2', 'steps 6, 1 and step 2', 'step 6. Then build step 2']) assert.match(start(both), /tep 2(?: is|, and that is a) Wish/, both);
+  for (const both of ['steps 6 and 2', 'step 6 and step 2', 'step 6 and 2', 'steps 6, 1 and step 2', 'step 6. Then build step 2', 'step 6. Step 2 may be built with it']) assert.match(start(both), /tep 2(?: is|, and that is a) Wish/, both);
   assert.equal(start('step 6. It uses the login of step 3'), undefined);
   assert.match(start('step 7'), /Step 7 is for Next/);
   assert.match(start('step 5'), /Step 6 comes before step 5/);
