@@ -184,10 +184,11 @@ section { padding-top: calc(var(--section-gap) * 2); }
   <nav aria-label="Contents">
     <a href="#top"><svg><use href="#i-compass"/></svg>What it is</a>
     <a href="#start"><svg><use href="#i-flag"/></svg>Start a project</a>
+    <a href="#folders"><svg><use href="#i-folder-open"/></svg>The folders</a>
     <a href="#size"><svg><use href="#i-layers"/></svg>Small, big or agent</a>
     <a href="#roles"><svg><use href="#i-users"/></svg>Who does what</a>
     <a href="#day"><svg><use href="#i-message-square"/></svg>Working day to day</a>
-    <a href="#inside"><svg><use href="#i-folder-open"/></svg>What is inside</a>
+    <a href="#inside"><svg><use href="#i-search"/></svg>What is inside</a>
     <a href="#flow"><svg><use href="#i-route"/></svg>How information flows</a>
     <a href="#reads"><svg><use href="#i-book-open"/></svg>What an agent reads</a>
     <a href="#worker"><svg><use href="#i-hammer"/></svg>A worker session</a>
@@ -271,6 +272,197 @@ section { padding-top: calc(var(--section-gap) * 2); }
       <li><div><p class="name">Say your first wish, then let it build</p><p class="sub">Describe one thing you want. The agent writes a card and reads it back. When it is right, say:</p><button class="say box press" data-copy="start building"><span>start building</span><svg><use href="#i-copy"/></svg></button></div></li>
     </ol>
     <div class="note"><svg><use href="#i-circle-help"/></svg><p><b>Do you already have a project?</b> Open it in Claude and say “Adopt the template from madavai/madav-project-template”. Your product stays as it is. It only takes in the way of working.</p></div>
+  </div>
+</section>
+
+<!-- Folders -->
+<style>
+/* A tree with its lines: each row hangs on the line of the folder it stands in. A folder folds. */
+.look { --step: calc(var(--space-4) + var(--icon) / 2); --mid: calc(var(--unit) * 4.5); padding: var(--space-5); font-size: var(--size-small); }
+.look > p { display: flex; align-items: center; gap: var(--space-2); padding-bottom: var(--space-2); }
+.look > p svg { color: var(--accent); }
+.look ul { margin-left: calc(var(--icon) / 2); }
+.look li { position: relative; padding-left: var(--space-4); }
+.look li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--line-strong); }
+.look li:last-child::before { bottom: auto; height: var(--mid); }
+.look li::after { content: ""; position: absolute; left: 0; top: var(--mid); width: var(--space-3); border-top: 1px solid var(--line-strong); }
+.look details { padding: 0; }
+.look summary { display: block; min-height: 0; padding: 0; font: inherit; border-radius: var(--radius-small); } .look summary:hover { background: var(--accent-tint); }
+.look details summary::after, .look details[open] summary::after { content: none; }
+.look .r { display: grid; grid-template-columns: minmax(0, max(12em, calc(22.5em - var(--d) * var(--step)))) minmax(0, 1fr); gap: 0 var(--space-4); padding-block: calc(var(--unit) * 1.25); align-items: start; }
+.look .r > code { display: flex; align-items: center; gap: var(--space-2); min-width: 0; overflow-wrap: anywhere; }
+.look .r > code svg { flex: none; color: var(--text-2); }
+.look summary .r > code > span::after { content: "+"; margin-left: var(--space-2); color: var(--accent); } .look details[open] > summary .r > code > span::after { content: "−"; }
+.look summary .r > code svg, .look .part > .r > code svg { color: var(--accent); }
+.look .part { --mid: calc(var(--unit) * 6.5); padding-top: var(--space-2); } .look .part li { --mid: calc(var(--unit) * 4.5); }
+.look .what { color: var(--text-2); } .look .what b { color: var(--text); font-weight: var(--weight-medium); } .look .chip { margin-left: var(--space-1); white-space: nowrap; }
+.look .part > details > summary .what > b { font-family: var(--font-title); }
+@media (max-width: 760px) { .look { --step: calc(var(--space-3) + var(--icon) / 2); padding: var(--space-4) var(--space-3); } .look li { padding-left: var(--space-3); } .look li::after { width: var(--space-2); } .look .r { grid-template-columns: minmax(0, 1fr); } .look .r > .what { padding-left: calc(var(--icon) + var(--space-2)); } }
+</style>
+<section id="folders">
+  <div class="head"><h2>The folders in one <em>look.</em></h2><p class="sub">This is the template as you copy it, down to the last file. It has four folders, and only <code>docs/</code> is for you to read. Press a folder to open or close it.</p></div>
+  <div class="stackgap">
+    <div class="moves" id="look-by" role="group" aria-label="How much to show"><button class="btn box press" data-look="all" aria-pressed="true">Every folder and file</button><button class="btn box press" data-look="main" aria-pressed="false">Main folders only</button></div>
+    <div class="box look"><p><svg><use href="#i-folder-open"/></svg><code>madav-project-template</code></p><ul id="look">
+<li data-at="README.md"><span class="r" style="--d:0"><code><svg><use href="#i-file-text"/></svg><span>README.md</span></code><span class="what">the first page: what this is</span></span></li>
+<li data-at="AGENTS.md"><span class="r" style="--d:0"><code><svg><use href="#i-file-text"/></svg><span>AGENTS.md</span></code><span class="what">the rulebook, the same in every project</span></span></li>
+<li data-at="CLAUDE.md"><span class="r" style="--d:0"><code><svg><use href="#i-file-text"/></svg><span>CLAUDE.md</span></code><span class="what">this project’s own settings</span></span></li>
+<li data-at=".gitignore"><span class="r" style="--d:0"><code><svg><use href="#i-file-text"/></svg><span>.gitignore</span></code><span class="what">what is never kept on GitHub, such as files with secrets</span></span></li>
+<li data-at=".gitattributes"><span class="r" style="--d:0"><code><svg><use href="#i-file-text"/></svg><span>.gitattributes</span></code><span class="what">set-up file: how GitHub treats some files</span></span></li>
+<li data-at="docs/" class="part"><details open data-main><summary><span class="r" style="--d:0"><code><svg><use href="#i-folder-open"/></svg><span>docs/</span></code><span class="what"><b>What you read and decide</b> <span class="chip">For you</span></span></span></summary><ul>
+<li data-at="docs/status-report.html"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>status-report.html</span></code><span class="what"><b>your page</b>: where everything stands</span></span></li>
+<li data-at="docs/status.md"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>status.md</span></code><span class="what">the same, for the agents</span></span></li>
+<li data-at="docs/product.md"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>product.md</span></code><span class="what">what the product is</span></span></li>
+<li data-at="docs/requirements.md"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>requirements.md</span></code><span class="what">the list of all cards</span></span></li>
+<li data-at="docs/requirements/"><details open><summary><span class="r" style="--d:1"><code><svg><use href="#i-folder-open"/></svg><span>requirements/</span></code><span class="what">one card for each thing you ask for</span></span></summary><ul>
+<li data-at="docs/requirements/.gitkeep"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>.gitkeep</span></code><span class="what">keeps the folder in place while it is empty</span></span></li>
+</ul></details></li>
+<li data-at="docs/decisions.md"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>decisions.md</span></code><span class="what">what you decided, one line each</span></span></li>
+<li data-at="docs/materials/"><details open><summary><span class="r" style="--d:1"><code><svg><use href="#i-folder-open"/></svg><span>materials/</span></code><span class="what">files and screenshots you give</span></span></summary><ul>
+<li data-at="docs/materials/README.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>README.md</span></code><span class="what">how these files are named</span></span></li>
+</ul></details></li>
+<li data-at="docs/onboarding-kit.html"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>onboarding-kit.html</span></code><span class="what">this guide</span></span></li>
+<li data-at="docs/readme/"><span class="r" style="--d:1"><code><svg><use href="#i-folder-open"/></svg><span>readme/</span></code><span class="what">the pictures on the first page</span></span></li>
+<li data-at="docs/.nojekyll"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>.nojekyll</span></code><span class="what">set-up file for this guide’s web page</span></span></li>
+</ul></details></li>
+<li data-at=".claude/" class="part"><details open data-main><summary><span class="r" style="--d:0"><code><svg><use href="#i-folder-open"/></svg><span>.claude/</span></code><span class="what"><b>How the agents work</b> <span class="chip">For the agents</span></span></span></summary><ul>
+<li data-at=".claude/skills/"><details open><summary><span class="r" style="--d:1"><code><svg><use href="#i-folder-open"/></svg><span>skills/</span></code><span class="what">step-by-step procedures, 14 of them</span></span></summary><ul>
+<li data-at=".claude/skills/start-project/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>start-project/SKILL.md</span></code><span class="what">sets up a new project</span></span></li>
+<li data-at=".claude/skills/adopt-template/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>adopt-template/SKILL.md</span></code><span class="what">brings a project you already have under these rules</span></span></li>
+<li data-at=".claude/skills/capture-observation/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>capture-observation/SKILL.md</span></code><span class="what">writes your wish on a card</span></span></li>
+<li data-at=".claude/skills/record-decision/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>record-decision/SKILL.md</span></code><span class="what">writes down what was decided, and why</span></span></li>
+<li data-at=".claude/skills/add-feature/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>add-feature/SKILL.md</span></code><span class="what">decides where a new feature goes, before it is built</span></span></li>
+<li data-at=".claude/skills/write-brief/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>write-brief/SKILL.md</span></code><span class="what">writes the work order for a worker</span></span></li>
+<li data-at=".claude/skills/check-step/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>check-step/SKILL.md</span></code><span class="what">checks one step</span></span></li>
+<li data-at=".claude/skills/full-walk/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>full-walk/SKILL.md</span></code><span class="what">tries everything once, at the end of a round</span></span></li>
+<li data-at=".claude/skills/merge-and-report/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>merge-and-report/SKILL.md</span></code><span class="what">brings finished work in, and tells you</span></span></li>
+<li data-at=".claude/skills/status-report/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>status-report/SKILL.md</span></code><span class="what">keeps your status report true</span></span></li>
+<li data-at=".claude/skills/handoff/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>handoff/SKILL.md</span></code><span class="what">passes the work to a new session</span></span></li>
+<li data-at=".claude/skills/reference-pages/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>reference-pages/SKILL.md</span></code><span class="what">keeps the detailed pages of a big project</span></span></li>
+<li data-at=".claude/skills/update-rules/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>update-rules/SKILL.md</span></code><span class="what">brings in what is new in the template</span></span></li>
+<li data-at=".claude/skills/update-theme/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>update-theme/SKILL.md</span></code><span class="what">brings in the Madav look</span></span></li>
+</ul></details></li>
+<li data-at=".claude/agents/"><details open><summary><span class="r" style="--d:1"><code><svg><use href="#i-folder-open"/></svg><span>agents/</span></code><span class="what">ready-made roles, 2 of them</span></span></summary><ul>
+<li data-at=".claude/agents/worker.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>worker.md</span></code><span class="what">builds one step</span></span></li>
+<li data-at=".claude/agents/reviewer.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>reviewer.md</span></code><span class="what">tries what somebody else built</span></span></li>
+</ul></details></li>
+<li data-at=".claude/rules/"><details open><summary><span class="r" style="--d:1"><code><svg><use href="#i-folder-open"/></svg><span>rules/</span></code><span class="what">rules for one area</span></span></summary><ul>
+<li data-at=".claude/rules/house-theme.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>house-theme.md</span></code><span class="what">how the Madav look is used</span></span></li>
+</ul></details></li>
+<li data-at=".claude/settings.json"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>settings.json</span></code><span class="what">what is allowed, and what runs by itself</span></span></li>
+<li data-at=".claude/after-compact.md"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>after-compact.md</span></code><span class="what">what a session does when its memory was full</span></span></li>
+</ul></details></li>
+<li data-at="tools/" class="part"><details open data-main><summary><span class="r" style="--d:0"><code><svg><use href="#i-folder-open"/></svg><span>tools/</span></code><span class="what"><b>The checks and small programs</b> <span class="chip">For the agents</span></span></span></summary><ul>
+<li data-at="tools/setup.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>setup.mjs</span></code><span class="what">installs what the project needs, when a session starts</span></span></li>
+<li data-at="tools/gate.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>gate.mjs</span></code><span class="what">the gate: no work is finished while a check is red</span></span></li>
+<li data-at="tools/check-shape.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>check-shape.mjs</span></code><span class="what">checks that everything is in its place</span></span></li>
+<li data-at="tools/check-shape.test.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>check-shape.test.mjs</span></code><span class="what">tests that check</span></span></li>
+<li data-at="tools/cards.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>cards.mjs</span></code><span class="what">keeps the list of cards</span></span></li>
+<li data-at="tools/cards.test.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>cards.test.mjs</span></code><span class="what">tests it</span></span></li>
+<li data-at="tools/report.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>report.mjs</span></code><span class="what">makes your status report</span></span></li>
+<li data-at="tools/report.test.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>report.test.mjs</span></code><span class="what">tests it</span></span></li>
+<li data-at="tools/report/"><details open><summary><span class="r" style="--d:1"><code><svg><use href="#i-folder-open"/></svg><span>report/</span></code><span class="what">the look of your status report</span></span></summary><ul>
+<li data-at="tools/report/page.html"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>page.html</span></code><span class="what">the page itself</span></span></li>
+<li data-at="tools/report/theme.css"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>theme.css</span></code><span class="what">the Madav look</span></span></li>
+<li data-at="tools/report/icons.svg"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>icons.svg</span></code><span class="what">its icons</span></span></li>
+<li data-at="tools/report/wordmark.png"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>wordmark.png</span></code><span class="what">the Madav name</span></span></li>
+<li data-at="tools/report/m.png"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>m.png</span></code><span class="what">the Madav M</span></span></li>
+<li data-at="tools/report/fonts/"><details open><summary><span class="r" style="--d:2"><code><svg><use href="#i-folder-open"/></svg><span>fonts/</span></code><span class="what">its letters</span></span></summary><ul>
+<li data-at="tools/report/fonts/fraunces-roman.woff2"><span class="r" style="--d:3"><code><svg><use href="#i-file-text"/></svg><span>fraunces-roman.woff2</span></code><span class="what">the letters of titles</span></span></li>
+<li data-at="tools/report/fonts/fraunces-italic.woff2"><span class="r" style="--d:3"><code><svg><use href="#i-file-text"/></svg><span>fraunces-italic.woff2</span></code><span class="what">the same, slanted</span></span></li>
+<li data-at="tools/report/fonts/source-serif-4-roman.woff2"><span class="r" style="--d:3"><code><svg><use href="#i-file-text"/></svg><span>source-serif-4-roman.woff2</span></code><span class="what">the letters you read</span></span></li>
+<li data-at="tools/report/fonts/OFL-Fraunces.txt"><span class="r" style="--d:3"><code><svg><use href="#i-file-text"/></svg><span>OFL-Fraunces.txt</span></code><span class="what">the free licence of the first</span></span></li>
+<li data-at="tools/report/fonts/OFL-SourceSerif4.txt"><span class="r" style="--d:3"><code><svg><use href="#i-file-text"/></svg><span>OFL-SourceSerif4.txt</span></code><span class="what">the free licence of the second</span></span></li>
+</ul></details></li>
+</ul></details></li>
+<li data-at="tools/one-step.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>one-step.mjs</span></code><span class="what">the lock: one worker, one step</span></span></li>
+<li data-at="tools/one-step.test.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>one-step.test.mjs</span></code><span class="what">tests it</span></span></li>
+<li data-at="tools/handover-lock.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>handover-lock.mjs</span></code><span class="what">the lock: no new coordinator before the handover is complete</span></span></li>
+<li data-at="tools/handover-lock.test.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>handover-lock.test.mjs</span></code><span class="what">tests it</span></span></li>
+<li data-at="tools/old-checks.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>old-checks.mjs</span></code><span class="what">the lock: nobody changes an older check to make their own work pass</span></span></li>
+<li data-at="tools/old-checks.test.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>old-checks.test.mjs</span></code><span class="what">tests it</span></span></li>
+<li data-at="tools/theme.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>theme.mjs</span></code><span class="what">brings the Madav look into a project</span></span></li>
+<li data-at="tools/start.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>start.mjs</span></code><span class="what">puts the first folders of a new project in place</span></span></li>
+<li data-at="tools/start.test.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>start.test.mjs</span></code><span class="what">tests it</span></span></li>
+<li data-at="tools/onboarding-kit.test.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>onboarding-kit.test.mjs</span></code><span class="what">tests that this guide is true</span></span></li>
+<li data-at="tools/starters/"><details open><summary><span class="r" style="--d:1"><code><svg><use href="#i-folder-open"/></svg><span>starters/</span></code><span class="what"><b>the first folders of a new project</b>, one set for each kind</span></span></summary><ul>
+<li data-at="tools/starters/README.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>README.md</span></code><span class="what">the first page of your new project, still empty</span></span></li>
+<li data-at="tools/starters/small/"><details open><summary><span class="r" style="--d:2"><code><svg><use href="#i-folder-open"/></svg><span>small/</span></code><span class="what">for a <b>small</b> project</span></span></summary><ul>
+<li data-at="tools/starters/small/src/"><details open><summary><span class="r" style="--d:3"><code><svg><use href="#i-folder-open"/></svg><span>src/</span></code><span class="what">your app</span></span></summary><ul>
+<li data-at="tools/starters/small/src/index.ts"><span class="r" style="--d:4"><code><svg><use href="#i-file-text"/></svg><span>index.ts</span></code><span class="what">what starts it</span></span></li>
+<li data-at="tools/starters/small/src/greeting/"><details open><summary><span class="r" style="--d:4"><code><svg><use href="#i-folder-open"/></svg><span>greeting/</span></code><span class="what">an example, replaced by your first feature</span></span></summary><ul>
+<li data-at="tools/starters/small/src/greeting/index.ts"><span class="r" style="--d:5"><code><svg><use href="#i-file-text"/></svg><span>index.ts</span></code><span class="what">its code</span></span></li>
+</ul></details></li>
+</ul></details></li>
+<li data-at="tools/starters/small/tests/"><details open><summary><span class="r" style="--d:3"><code><svg><use href="#i-folder-open"/></svg><span>tests/</span></code><span class="what">its checks</span></span></summary><ul>
+<li data-at="tools/starters/small/tests/greeting.test.ts"><span class="r" style="--d:4"><code><svg><use href="#i-file-text"/></svg><span>greeting.test.ts</span></code><span class="what">tests the example</span></span></li>
+</ul></details></li>
+<li data-at="tools/starters/small/package.json"><span class="r" style="--d:3"><code><svg><use href="#i-file-text"/></svg><span>package.json</span></code><span class="what">set-up file</span></span></li>
+<li data-at="tools/starters/small/tsconfig.json"><span class="r" style="--d:3"><code><svg><use href="#i-file-text"/></svg><span>tsconfig.json</span></code><span class="what">set-up file</span></span></li>
+</ul></details></li>
+<li data-at="tools/starters/product/"><details open><summary><span class="r" style="--d:2"><code><svg><use href="#i-folder-open"/></svg><span>product/</span></code><span class="what">for a <b>big</b> project</span></span></summary><ul>
+<li data-at="tools/starters/product/apps/"><details open><summary><span class="r" style="--d:3"><code><svg><use href="#i-folder-open"/></svg><span>apps/</span></code><span class="what"><b>what people open and use</b></span></span></summary><ul>
+<li data-at="tools/starters/product/apps/main/"><details open><summary><span class="r" style="--d:4"><code><svg><use href="#i-folder-open"/></svg><span>main/</span></code><span class="what">the first app</span></span></summary><ul>
+<li data-at="tools/starters/product/apps/main/CLAUDE.md"><span class="r" style="--d:5"><code><svg><use href="#i-file-text"/></svg><span>CLAUDE.md</span></code><span class="what">its own short rules</span></span></li>
+<li data-at="tools/starters/product/apps/main/src/"><details open><summary><span class="r" style="--d:5"><code><svg><use href="#i-folder-open"/></svg><span>src/</span></code><span class="what">its code</span></span></summary><ul>
+<li data-at="tools/starters/product/apps/main/src/index.ts"><span class="r" style="--d:6"><code><svg><use href="#i-file-text"/></svg><span>index.ts</span></code><span class="what">what starts it</span></span></li>
+</ul></details></li>
+<li data-at="tools/starters/product/apps/main/test/"><details open><summary><span class="r" style="--d:5"><code><svg><use href="#i-folder-open"/></svg><span>test/</span></code><span class="what">its checks</span></span></summary><ul>
+<li data-at="tools/starters/product/apps/main/test/run.test.ts"><span class="r" style="--d:6"><code><svg><use href="#i-file-text"/></svg><span>run.test.ts</span></code><span class="what">tests that it starts</span></span></li>
+</ul></details></li>
+<li data-at="tools/starters/product/apps/main/package.json"><span class="r" style="--d:5"><code><svg><use href="#i-file-text"/></svg><span>package.json</span></code><span class="what">set-up file</span></span></li>
+</ul></details></li>
+</ul></details></li>
+<li data-at="tools/starters/product/packages/"><details open><summary><span class="r" style="--d:3"><code><svg><use href="#i-folder-open"/></svg><span>packages/</span></code><span class="what"><b>the building blocks</b>, one job each. An app is put together from them</span></span></summary><ul>
+<li data-at="tools/starters/product/packages/core/"><details open><summary><span class="r" style="--d:4"><code><svg><use href="#i-folder-open"/></svg><span>core/</span></code><span class="what">the first building block</span></span></summary><ul>
+<li data-at="tools/starters/product/packages/core/CLAUDE.md"><span class="r" style="--d:5"><code><svg><use href="#i-file-text"/></svg><span>CLAUDE.md</span></code><span class="what">its own short rules</span></span></li>
+<li data-at="tools/starters/product/packages/core/src/"><details open><summary><span class="r" style="--d:5"><code><svg><use href="#i-folder-open"/></svg><span>src/</span></code><span class="what">its code</span></span></summary><ul>
+<li data-at="tools/starters/product/packages/core/src/index.ts"><span class="r" style="--d:6"><code><svg><use href="#i-file-text"/></svg><span>index.ts</span></code><span class="what">the one door the others use</span></span></li>
+<li data-at="tools/starters/product/packages/core/src/greeting.ts"><span class="r" style="--d:6"><code><svg><use href="#i-file-text"/></svg><span>greeting.ts</span></code><span class="what">an example, replaced by your first feature</span></span></li>
+</ul></details></li>
+<li data-at="tools/starters/product/packages/core/test/"><details open><summary><span class="r" style="--d:5"><code><svg><use href="#i-folder-open"/></svg><span>test/</span></code><span class="what">its checks</span></span></summary><ul>
+<li data-at="tools/starters/product/packages/core/test/greeting.test.ts"><span class="r" style="--d:6"><code><svg><use href="#i-file-text"/></svg><span>greeting.test.ts</span></code><span class="what">tests the example</span></span></li>
+</ul></details></li>
+<li data-at="tools/starters/product/packages/core/package.json"><span class="r" style="--d:5"><code><svg><use href="#i-file-text"/></svg><span>package.json</span></code><span class="what">set-up file</span></span></li>
+</ul></details></li>
+</ul></details></li>
+<li data-at="tools/starters/product/docs/"><details open><summary><span class="r" style="--d:3"><code><svg><use href="#i-folder-open"/></svg><span>docs/</span></code><span class="what">goes into your <code>docs/</code></span></span></summary><ul>
+<li data-at="tools/starters/product/docs/reference/"><details open><summary><span class="r" style="--d:4"><code><svg><use href="#i-folder-open"/></svg><span>reference/</span></code><span class="what">the details of a big project</span></span></summary><ul>
+<li data-at="tools/starters/product/docs/reference/README.md"><span class="r" style="--d:5"><code><svg><use href="#i-file-text"/></svg><span>README.md</span></code><span class="what">how it all fits together</span></span></li>
+</ul></details></li>
+</ul></details></li>
+<li data-at="tools/starters/product/package.json"><span class="r" style="--d:3"><code><svg><use href="#i-file-text"/></svg><span>package.json</span></code><span class="what">set-up file</span></span></li>
+<li data-at="tools/starters/product/tsconfig.json"><span class="r" style="--d:3"><code><svg><use href="#i-file-text"/></svg><span>tsconfig.json</span></code><span class="what">set-up file</span></span></li>
+</ul></details></li>
+<li data-at="tools/starters/agent/"><details open><summary><span class="r" style="--d:2"><code><svg><use href="#i-folder-open"/></svg><span>agent/</span></code><span class="what">for an <b>agent</b></span></span></summary><ul>
+<li data-at="tools/starters/agent/agent.py"><span class="r" style="--d:3"><code><svg><use href="#i-file-text"/></svg><span>agent.py</span></code><span class="what">starts the agent</span></span></li>
+<li data-at="tools/starters/agent/requirements.txt"><span class="r" style="--d:3"><code><svg><use href="#i-file-text"/></svg><span>requirements.txt</span></code><span class="what">what it needs installed</span></span></li>
+<li data-at="tools/starters/agent/agent/"><details open><summary><span class="r" style="--d:3"><code><svg><use href="#i-folder-open"/></svg><span>agent/</span></code><span class="what">what the agent knows and can do</span></span></summary><ul>
+<li data-at="tools/starters/agent/agent/instructions.md"><span class="r" style="--d:4"><code><svg><use href="#i-file-text"/></svg><span>instructions.md</span></code><span class="what">how it behaves</span></span></li>
+<li data-at="tools/starters/agent/agent/skills/"><details open><summary><span class="r" style="--d:4"><code><svg><use href="#i-folder-open"/></svg><span>skills/</span></code><span class="what">what it can do</span></span></summary><ul>
+<li data-at="tools/starters/agent/agent/skills/what-i-can-do/SKILL.md"><span class="r" style="--d:5"><code><svg><use href="#i-file-text"/></svg><span>what-i-can-do/SKILL.md</span></code><span class="what">its first skill, an example</span></span></li>
+</ul></details></li>
+<li data-at="tools/starters/agent/agent/.claude-plugin/"><details open><summary><span class="r" style="--d:4"><code><svg><use href="#i-folder-open"/></svg><span>.claude-plugin/</span></code><span class="what">set-up folder</span></span></summary><ul>
+<li data-at="tools/starters/agent/agent/.claude-plugin/plugin.json"><span class="r" style="--d:5"><code><svg><use href="#i-file-text"/></svg><span>plugin.json</span></code><span class="what">set-up file</span></span></li>
+</ul></details></li>
+</ul></details></li>
+<li data-at="tools/starters/agent/tools/"><details open><summary><span class="r" style="--d:3"><code><svg><use href="#i-folder-open"/></svg><span>tools/</span></code><span class="what">goes into your <code>tools/</code></span></span></summary><ul>
+<li data-at="tools/starters/agent/tools/python.mjs"><span class="r" style="--d:4"><code><svg><use href="#i-file-text"/></svg><span>python.mjs</span></code><span class="what">runs the agent the same way on every computer</span></span></li>
+</ul></details></li>
+</ul></details></li>
+</ul></details></li>
+</ul></details></li>
+<li data-at=".github/" class="part"><details open data-main><summary><span class="r" style="--d:0"><code><svg><use href="#i-folder-open"/></svg><span>.github/</span></code><span class="what"><b>The same checks, run again on GitHub</b> <span class="chip">For the agents</span></span></span></summary><ul>
+<li data-at=".github/workflows/"><details open><summary><span class="r" style="--d:1"><code><svg><use href="#i-folder-open"/></svg><span>workflows/</span></code><span class="what">what GitHub runs by itself</span></span></summary><ul>
+<li data-at=".github/workflows/checks.yml"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>checks.yml</span></code><span class="what">runs every check on every change</span></span></li>
+</ul></details></li>
+</ul></details></li>
+</ul></div>
+    <div class="grid">
+      <div class="card box"><p class="name">Where is the code of my product?</p><p class="small">Not here yet. You say “start project” and choose small, big or an agent. The matching set from <code>tools/starters/</code> is then put at the top of your project, and the other sets are removed.</p></div>
+      <div class="card box"><p class="name">Where are the other folders?</p><p class="small">Some come only when they are needed, such as <code>docs/adr/</code> with your first big decision. <a href="#when-folders-appear">See when each one appears</a>.</p></div>
+      <div class="card box"><p class="name">What do I have to touch?</p><p class="small">Nothing. You talk, and the agents write the files. Everything made for you to read is in <code>docs/</code>.</p></div>
+    </div>
   </div>
 </section>
 
@@ -1005,6 +1197,12 @@ details p { padding-bottom: var(--space-4); max-width: 46em; color: var(--text-2
     ['x', 'Never allowed', 'Always', 'Reading files with secrets, wiping whole folders by force, and overwriting the project’s history.'],
   ];
   $('#locks').innerHTML = LOCKS.map(([i, n, when, t]) => `<div class="row"><span class="icon">${ic(i)}</span><div><p class="name">${n}</p><p class="small">${when}</p><p class="sub">${t}</p></div></div>`).join('');
+
+  // ---- The folders in one look: everything, or the four folders and what stands in them
+  document.querySelectorAll('[data-look]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-look]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    document.querySelectorAll('#look details').forEach((d) => { d.open = b.dataset.look === 'all' || 'main' in d.dataset; });
+  }));
 
   // ---- Copy, theme, contents
   document.addEventListener('click', async (e) => {
