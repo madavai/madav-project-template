@@ -266,7 +266,7 @@ export function shapeProblems(root) {
   if (language) {
     const agreed = [...language[0].matchAll(/`([^`]+)`/g)].map((m) => m[1].replace(/^\.\//, '').replace(/\/$/, '')).flatMap((p) => [matcher(p), matcher(`${p}/**`)]);
     const plain = (files ?? []).filter((f) => /\.(js|mjs|cjs|jsx)$/i.test(f) && !/^(tools|docs|design|\.claude|\.github)\//.test(f) && !/\.config\.\w+$/.test(f) && fs.existsSync(at(f)) && !agreed.some((t) => t.test(f)));
-    for (const f of plain.slice(0, 10)) problems.push(`${f}: JavaScript in the product code. Write it in TypeScript. Is it made by a tool, put it in .gitignore. Else ask the owner, and name its path in backticks on the line "Language" in CLAUDE.md.`);
+    for (const f of plain.slice(0, 10)) problems.push(`${f}: JavaScript in the product code. Write it in TypeScript. If a tool made it, put it in .gitignore. Otherwise ask the owner, and name its path in backticks on the line "Language" in CLAUDE.md.`);
   }
 
   // The House theme: the project's copy as it was taken in, and no colour written by hand in a screen.
