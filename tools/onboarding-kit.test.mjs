@@ -51,3 +51,12 @@ test('no older name is left in the template', () => {
   const left = walk('').filter((f) => /\.(md|mjs|html|yml|json)$/.test(f) && !['.claude/skills/update-rules/SKILL.md', 'tools/onboarding-kit.test.mjs'].includes(f));
   assert.deepEqual(left.filter((f) => /docs\/product\.md|requirements\.md|docs\/requirements|cards\.mjs|\b[Cc]ards? \d|\bcard of the/.test(fs.readFileSync(path.join(root, f), 'utf8'))), []);
 });
+
+test('the template\'s own blueprint is the empty form: six chapters with their guide, and not one answer', async () => {
+  const { gather, reportProblems } = await import('./report.mjs');
+  const text = fs.readFileSync(path.join(root, 'docs/blueprint.md'), 'utf8'), d = gather(root);
+  assert.deepEqual(reportProblems(root), []);
+  assert.deepEqual(d.guide.map((g) => g.length), [3, 3, 3, 3, 3, 3]);
+  assert.deepEqual([d.what, d.finish, d.without, d.parts, d.always, d.steps, d.decisions], ['', [], [], '', [], [], []], 'the template stays blank');
+  assert.equal(text.match(/^\(not answered yet\)$/gm)?.length, 5, 'every place for an answer says so');
+});
