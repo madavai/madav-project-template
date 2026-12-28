@@ -25,6 +25,7 @@ A project never edits `AGENTS.md` by hand. It takes the template's copy in with 
    **Older names**: `docs/product.md` is now `docs/blueprint.md`, `docs/requirements/` is `docs/plan/`, and the list `docs/requirements.md` is gone, because the owner's page shows it. Where the project has them:
    - move them with `git mv`, so that nothing is lost, and delete the list and the old `tools/cards.mjs` with its test;
    - lay `docs/blueprint.md` out as the template's, chapter by chapter, with the project's own words under its headings ("This version is finished when" is "It is finished when", "What it will not do" is "Not in this version", "Always" is "What is always true");
+   - in `CLAUDE.md`, "The one link the owner looks at" is now "The link where the owner tries the app";
    - in each step "- Group: The shop" becomes "- Stage: 1. The shop", numbered in the order they are built (ask the owner, once), and a brief takes the name of its step;
    - bring the settings in `CLAUDE.md` in step, on the owner's yes. No worker is running while this is done.
    Then search the status file and the project's own rules for older words that say the opposite of the rulebook, and correct them in the same pull request.

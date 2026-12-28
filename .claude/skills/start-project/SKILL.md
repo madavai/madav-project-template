@@ -25,7 +25,7 @@ What he has already told you is not asked again. **Ask nothing else now.** These
 | The short name | From the project's name on GitHub: `tools/start.mjs` takes it from there |
 | Workers at once | Two, as `CLAUDE.md` says |
 | Where the checks run | GitHub's machines, as `.github/workflows/checks.yml` says |
-| The one link he looks at | "(nothing to look at yet)". Asked when there is a first build to look at (the skill `merge-and-report`) |
+| The link where he tries the app | "(nothing to try yet)". Asked when there is a first build to try (the skill `merge-and-report`) |
 | What puts it in front of real users | "nothing yet". Asked before the first time (the skill `merge-and-report`) |
 
 ## Set it up

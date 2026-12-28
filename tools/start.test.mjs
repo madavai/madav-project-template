@@ -101,9 +101,9 @@ test('a new project asks its owner two questions, and names where the others are
   assert.deepEqual([...asked.matchAll(/^\d+\. \*\*(.+?)\*\*/gm)].map((m) => m[1]), ['What is your first name?', 'What are you building?']);
   const settings = fs.readFileSync(path.join(HERE, 'CLAUDE.md'), 'utf8');
   assert.match(settings, /^- Workers at once: 2\./m);
-  assert.match(settings, /^- The one link the owner looks at: \(nothing to look at yet\)$/m);
-  assert.match(settings, /What does it here \(a merge, a command\): nothing yet$/m);
+  assert.match(settings, /^- The link where the owner tries the app: \(nothing to try yet\)$/m);
+  assert.match(settings, /What puts it live \(a merge, a command\): nothing yet$/m);
   assert.match(fs.readFileSync(path.join(HERE, '.github/workflows/checks.yml'), 'utf8'), /runs-on: ubuntu-latest/);
   const merge = fs.readFileSync(path.join(HERE, '.claude/skills/merge-and-report/SKILL.md'), 'utf8');
-  assert.match(merge, /"nothing yet"/); assert.match(merge, /"\(nothing to look at yet\)"/);
+  assert.match(merge, /"nothing yet"/); assert.match(merge, /"\(nothing to try yet\)"/);
 });
