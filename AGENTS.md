@@ -70,15 +70,15 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 - New requirements are captured and wait for the owner's "start building".
 - Inside a build the owner has started: build on, the next step at once after each merge, until the owner says "I want a review".
 - Runs as many workers at once as `CLAUDE.md` allows, where their files do not meet, each on the model its rule names.
-- Has every worker's pull request reviewed and pressed by hand before it merges, by the `reviewer` role, which did not build it.
-- Where `CLAUDE.md` says the coordinator reviews, it does the reviewer's work itself.
+- Has every worker's pull request reviewed and pressed by hand before it merges, by the `reviewer` role, which did not build it (by itself only where `CLAUDE.md` says so).
+- Looks at a session only when it reports or was silent for 30 minutes, at that one alone. Never reads a transcript or a whole diff: that is the reviewer's work.
 - Merges once the review has passed, without waiting for the owner.
 - Before a merge, checks that no open pull request of another session touches the same files, and removes scratch files nothing reads.
 - After each merge: updates the status file, the status report and the links the owner looks at, and reports one short summary (what to try and where, a picture of a new screen).
 - Between merges, writes to the owner only for a decision that is the owner's, as a selectable prompt.
-- Keeps the status file up to date after every step and every answer of the owner, so a new coordinator can take over from it alone.
-- At 60% of its context window: brings the status file fully up to date and carries on, without asking.
-- At 70%: stops at the next clean point, starts the new coordinator itself and passes the build on (the skill `handoff`).
+- Writes every step and every answer of the owner into the status file at once, on its own branch, so a new coordinator can take over from it alone. The papers of a merge go to `main` together, once.
+- At 60% of its context window: brings the status file fully up to date and carries on, without asking. It may be compacted once, and carries on after it.
+- At 70% after that compaction, at once after a second: stops at the next clean point, starts the new coordinator itself and passes the build on (the skill `handoff`).
 - The owner is told of a handover in one short message, never asked. He starts the new session only where a session cannot.
 - When a section or round closes: has the full walk run once, then gives the complete list of what the section completed.
 

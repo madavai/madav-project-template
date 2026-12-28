@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 // The memory check. A session is told how full its context window is, so that a coordinator hands over in time (AGENTS.md, "Coordinator").
-// The app runs it after every tool (.claude/settings.json, PostToolUse), and before a worker is started (PreToolUse):
-// - at 60% the session is told once: the status file is brought up to date;
-// - from 70% it is told to hand over, and told again every few points until it does. A new worker is refused; a new coordinator is not.
+// A coordinator is compacted once and carries on. It hands over in the round after that. The app runs this after every tool
+// (.claude/settings.json, PostToolUse), and before a worker is started (PreToolUse):
+// - at 60% of a round the session is told once: the status file is brought up to date;
+// - after a compaction, from 70% on, it is told to hand over, and told again every few points until it does. A new worker is refused;
+//   a new coordinator is not. After a second compaction the handover is due at once;
 // - when it cannot read the session's record it says so once, and stops nobody.
+// How large a round is: where this very session was compacted. Before its first compaction nobody knows it, so nothing is ever refused then.
 // By hand: node tools/memory-check.mjs --show   what it last measured in this project.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -12,42 +15,56 @@ import { fileURLToPath } from 'node:url';
 
 export const WRITE = 60, HAND_OVER = 70;
 const AGAIN = 3;
-// A model with a window of a million is still compacted near 400,000, unless a session sets it otherwise. What counts is where it is compacted.
-const COMPACTED = 400000;
-const FIRST = 256 * 1024;
+// Where a session is compacted when nothing else is set. An account, a settings file or the app may set it larger, and the app does not say so.
+const USUAL = 400000;
 
-// Where this session is compacted, at the latest.
-export function room(call, env = process.env) {
+// How large a round is. `sure` when the session itself has shown it, or when it is set for all to see: only then is a handover asked for.
+export function room(call, { tokens, limit }, env = process.env) {
   const size = Number(call.context_window?.context_window_size);
   if (!(size > 0)) throw new Error('the app does not say how large the context window is');
+  const usual = Math.min(size, USUAL);
+  // A session left idle can be compacted early: that says nothing about its size.
+  if (limit >= usual * 0.75) return { window: Math.min(size, limit), sure: true };
   const said = /^(\d+(?:\.\d+)?)([kKmM]?)$/.exec(String(env.CLAUDE_CODE_AUTO_COMPACT_WINDOW ?? '').trim());
-  const set = said ? Math.max(100000, Number(said[1]) * ({ k: 1e3, m: 1e6 }[said[2].toLowerCase()] ?? 1)) : COMPACTED;
-  return Math.min(size, set);
+  if (said) return { window: Math.min(size, Math.max(100000, Number(said[1]) * ({ k: 1e3, m: 1e6 }[said[2].toLowerCase()] ?? 1))), sure: true };
+  return tokens > USUAL || usual === size ? { window: size, sure: true } : { window: usual, sure: false };
 }
 
-// What the last answer of this session took, read from the end of its record. Null: nothing was answered since it began or was compacted.
-export function used(file) {
+// What the session's record says, read on from where the last look ended: what the last answer took (0: nothing since it began or was
+// compacted), the compactions, and how full it was when the app compacted it by itself.
+export function look(file, was = {}) {
   if (!file || !fs.existsSync(file)) throw new Error("this session's record is not where the app says it is");
+  const size = fs.statSync(file).size;
+  const now = { read: 0, tokens: 0, limit: was.limit ?? 0, seen: [...was.seen ?? []] };
+  if (was.file === file && was.read <= size) Object.assign(now, { read: was.read, tokens: was.tokens });
   const fd = fs.openSync(file, 'r');
   try {
-    const { size } = fs.fstatSync(fd);
-    for (let part = Math.min(FIRST, size); ; part = Math.min(part * 4, size)) {
-      const buffer = Buffer.alloc(part);
-      fs.readSync(fd, buffer, 0, part, size - part);
-      const lines = buffer.toString('utf8').split('\n');
-      if (part < size) lines.shift();   // its beginning is cut off
-      for (const line of lines.reverse()) {
+    let rest = Buffer.alloc(0);
+    for (const part = Buffer.alloc(4 * 1024 * 1024); ;) {
+      const n = fs.readSync(fd, part, 0, part.length, now.read + rest.length);
+      if (!n) break;
+      rest = Buffer.concat([rest, part.subarray(0, n)]);
+      const end = rest.lastIndexOf(10) + 1;   // a line that is still being written waits for the next look
+      for (const line of rest.subarray(0, end).toString('utf8').split('\n')) {
+        if (!line.includes('"usage"') && !line.includes('compact_boundary')) continue;
         let m;
         try { m = JSON.parse(line); } catch { continue; }
         if (m?.isSidechain) continue;   // a helper's memory is its own
-        if (m?.subtype === 'compact_boundary') return null;
+        if (m?.type === 'system' && m.subtype === 'compact_boundary') {
+          const id = m.uuid ?? m.timestamp ?? `${now.seen.length}`;
+          if (!now.seen.includes(id)) now.seen.push(id);
+          if (m.compactMetadata?.trigger === 'auto' && m.compactMetadata.preTokens > 0) now.limit = m.compactMetadata.preTokens;
+          now.tokens = 0;
+        }
         const u = m?.type === 'assistant' && m.message?.usage;
-        const sum = u ? ['input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens', 'output_tokens'].reduce((n, k) => n + (Number(u[k]) || 0), 0) : 0;
-        if (sum > 0) return sum;
+        const sum = u ? ['input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens', 'output_tokens'].reduce((t, k) => t + (Number(u[k]) || 0), 0) : 0;
+        if (sum > 0) now.tokens = sum;
       }
-      if (part === size) return null;
+      now.read += end;
+      rest = Buffer.from(rest.subarray(end));
     }
   } finally { fs.closeSync(fd); }
+  return { file, ...now };
 }
 
 const noteOf = (call) => path.join(os.tmpdir(), `madav-memory-${String(call.session_id ?? 'none').replace(/[^\w-]/g, '')}.json`);
@@ -56,29 +73,38 @@ const number = (n) => Math.round(n).toLocaleString('en-US');
 
 const isWorker = (t = {}) => t.subagent_type === 'worker' || [t.tags ?? []].flat().some((x) => String(x).trim().toLowerCase() === 'worker') || /^\W*worker\b/i.test(String(t.title ?? ''));
 
+const times = (n) => (n === 0 ? 'not compacted yet' : n === 1 ? 'compacted once' : `compacted ${n} times`);
+const measured = (n) => `${number(n.tokens)} tokens, ${n.full}% of ${number(n.window)}${n.sure ? '' : ', where a session is compacted when nothing else is set'}; ${times(n.rounds)}`;
+
 export function answer(call, env = process.env) {
   if (call.agent_id) return null;
   const before = call.hook_event_name === 'PreToolUse';
   if (before && !isWorker(call.tool_input)) return null;
   const note = noteOf(call), was = read(note);
   const keep = (now) => fs.writeFileSync(note, JSON.stringify({ project: env.CLAUDE_PROJECT_DIR ?? call.cwd, at: new Date().toISOString(), ...now }));
-  let tokens, window;
-  try { window = room(call, env); tokens = used(call.transcript_path); } catch (e) {
+  let now;
+  try {
+    const seen = look(call.transcript_path, was);
+    now = { ...seen, rounds: seen.seen.length, ...room(call, seen, env) };
+  } catch (e) {
     if (before || was.blind) return null;
     keep({ blind: e.message });
     return { additionalContext: `The memory check cannot measure this session: ${e.message}. Tell the owner so in your next message, once. A coordinator watches its context window itself, and hands over by the rule of AGENTS.md.` };
   }
-  const full = tokens === null ? 0 : Math.floor((tokens / window) * 100);
-  const said = `This session has used ${full}% of its context window (${number(tokens ?? 0)} of ${number(window)} tokens, where it is compacted).`;
+  now.full = Math.floor((now.tokens / now.window) * 100);
+  const due = now.rounds > 1 || (now.rounds === 1 && now.sure && now.full >= HAND_OVER);
+  const said = `The memory check: ${measured(now)}.`;
   if (before) {
-    return full < HAND_OVER ? null : { permissionDecision: 'deny', permissionDecisionReason: `${said} From ${HAND_OVER}% on no new worker is started. Hand over with the skill \`handoff\`: the new coordinator starts this one.` };
+    return !due ? null : { permissionDecision: 'deny', permissionDecisionReason: `${said} The handover is due, so no new worker is started. Hand over with the skill \`handoff\`: the new coordinator starts this one.` };
   }
-  const mark = full >= HAND_OVER ? full - ((full - HAND_OVER) % AGAIN) : full >= WRITE ? WRITE : 0;
-  keep({ full, tokens, window, mark });
-  if (mark <= (was.mark ?? 0)) return null;
-  return { additionalContext: mark < HAND_OVER
-    ? `${said} A coordinator brings its status file fully up to date now, without asking, and carries on. At ${HAND_OVER}% it hands over. Any other session carries on.`
-    : `${said} A coordinator starts no new step, stops at the next clean point and hands over with the skill \`handoff\`, without asking. A direct session writes down where things stand and tells the owner that it is time for a new one. A worker finishes its one step and reports.` };
+  // The highest mark of this round that was told: 1 the status file, from 2 on the handover, one more every few points.
+  const mark = due ? 2 + Math.max(0, Math.floor((now.full - (now.rounds > 1 ? 0 : HAND_OVER)) / AGAIN)) : now.full >= WRITE ? 1 : 0;
+  const told = was.rounds === now.rounds && was.window === now.window ? was.mark ?? 0 : 0;
+  keep({ ...now, mark: Math.max(mark, told) });
+  if (mark <= told) return null;
+  return { additionalContext: due
+    ? `${said} The handover is due. A coordinator starts no new step, stops at the next clean point and hands over with the skill \`handoff\`, without asking. A direct session writes down where things stand and tells the owner that it is time for a new one. A worker finishes its one step and reports.`
+    : `${said} A coordinator brings its status file fully up to date now, without asking, and carries on${now.rounds ? `. At ${HAND_OVER}% it hands over` : ': it may be compacted once, and hands over in the round after that'}. Any other session carries on.` };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -86,7 +112,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
     const last = fs.readdirSync(os.tmpdir()).filter((f) => /^madav-memory-[\w-]+\.json$/.test(f)).map((f) => read(path.join(os.tmpdir(), f)))
       .filter((n) => n.at && path.resolve(n.project ?? '') === root).sort((a, b) => a.at.localeCompare(b.at)).pop();
-    console.log(!last ? 'Nothing was measured in this project yet.' : last.blind ? `It could not measure: ${last.blind}.` : `${last.full}% of the context window is used: ${number(last.tokens ?? 0)} of ${number(last.window)} tokens, measured ${last.at.slice(0, 16).replace('T', ' ')} UTC.`);
+    console.log(!last ? 'Nothing was measured in this project yet.' : last.blind ? `It could not measure: ${last.blind}.` : `${measured(last)}. Measured ${last.at.slice(0, 16).replace('T', ' ')} UTC.`);
   } else {
     let said = null, event = 'PostToolUse';
     try {

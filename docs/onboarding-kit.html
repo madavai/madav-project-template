@@ -377,7 +377,7 @@ section { padding-top: calc(var(--section-gap) * 2); }
 </ul></details></li>
 <li data-at="tools/one-step.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>one-step.mjs</span></code><span class="what">the lock: one worker, one step</span></span></li>
 <li data-at="tools/one-step.test.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>one-step.test.mjs</span></code><span class="what">tests it</span></span></li>
-<li data-at="tools/memory-check.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>memory-check.mjs</span></code><span class="what">tells a coordinator when its memory is 60% and 70% full</span></span></li>
+<li data-at="tools/memory-check.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>memory-check.mjs</span></code><span class="what">tells a coordinator how full its memory is, and when to hand over</span></span></li>
 <li data-at="tools/memory-check.test.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>memory-check.test.mjs</span></code><span class="what">tests it</span></span></li>
 <li data-at="tools/handover-lock.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>handover-lock.mjs</span></code><span class="what">the lock: no new coordinator before the handover is complete</span></span></li>
 <li data-at="tools/handover-lock.test.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>handover-lock.test.mjs</span></code><span class="what">tests it</span></span></li>
@@ -842,10 +842,10 @@ section { padding-top: calc(var(--section-gap) * 2); }
 @media (max-width: 600px) { .marks span:first-child { transform: translateX(-100%); } .marks span:last-child { transform: none; } .pass .hd-row { display: none; } .pass li:nth-child(2) { border-top: 0; } .pass .lane { display: block; font-size: var(--size-small); color: var(--text-2); } .pass li:not(.hd-row) { grid-template-columns: minmax(0, 1fr); } .pass li:not(.hd-row) > :empty { display: none; } .pass li:not(.hd-row) > :last-child { border-left: 0; } .pass li:not(.hd-row) > .new { background: var(--tint); } }
 </style>
 <section id="handover">
-  <div class="head"><h2>What happens at a <em>handover.</em></h2><p class="sub">A coordinator's memory fills up as it works. Before it runs out, it passes the build to a new coordinator by itself. Move the slider.</p></div>
+  <div class="head"><h2>What happens at a <em>handover.</em></h2><p class="sub">A coordinator's memory fills up as it works. The first time it is full, the app shortens it to a summary and the coordinator reads the status page again and carries on. The second time, it passes the build to a new coordinator by itself. Move the slider: it shows that second round.</p></div>
   <div class="stackgap">
     <div class="box card gauge" style="padding:var(--space-5)">
-      <div class="top"><label class="name" for="mem">How full the coordinator's memory is</label><output id="mem-out" for="mem">35%</output></div>
+      <div class="top"><label class="name" for="mem">How full the coordinator's memory is, in the second round</label><output id="mem-out" for="mem">35%</output></div>
       <div><input id="mem" type="range" min="0" max="100" value="35"><div class="marks" aria-hidden="true"><span style="left:60%">60%</span><span style="left:70%">70%</span></div></div>
       <div class="note"><svg><use href="#i-refresh-cw"/></svg><p id="mem-say" aria-live="polite"></p></div>
     </div>
@@ -1201,7 +1201,7 @@ details p { padding-bottom: var(--space-4); max-width: 46em; color: var(--text-2
     ['shield-check', 'The gate', 'When a session wants to finish', 'Runs the checks. If one fails, the session is sent back to mend it. If it cannot, it must tell you plainly.'],
     ['layers', 'The shape check', 'As part of the gate', 'Finds files that grew too long, folders in the wrong place, parts that reach into each other, unfinished steps, a status report that is behind, and colours that are not the theme’s.'],
     ['lock', 'The start lock', 'When one session starts another', 'Refuses a worker whose step is not Ready or not next in the plan, or whose model is weaker than the project allows, and a new coordinator before the handover is complete.'],
-    ['history', 'The memory check', 'After everything a session does', 'Measures how full the session’s memory is. At 60% the coordinator is told to bring the status page up to date, at 70% to hand over, and again until it does. From then on no new worker can be started.'],
+    ['history', 'The memory check', 'After everything a session does', 'Measures how full the session’s memory is. At 60% the coordinator is told to bring the status page up to date. Its memory may be shortened once. In the round after that it is told at 70% to hand over, and again until it does. From then on no new worker can be started.'],
     ['hammer', 'The one-step lock', 'When a worker saves its work', 'Refuses a second step in the same session.'],
     ['eye', 'The older-checks lock', 'On every pull request', 'An agent may not change an older check to make its own work pass. If one was changed, removed or skipped, the work is held until somebody who did not build it has decided: is the check out of date, or is the work wrong?'],
     ['git-merge', 'The check on GitHub', 'On every pull request', 'Runs everything again on a clean computer. If you protected your main version, nothing gets in while it fails.'],

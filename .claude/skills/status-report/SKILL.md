@@ -36,7 +36,8 @@ Do this after a merge, a worker's start, an answer of the owner, a new step or a
 1. Move the step by its number, or write the answer where it belongs.
 2. Bring "In one line" and "Waiting for the owner" in `docs/status.md` up to date. Name each step as "step 12": on his page those words open it. The shape check refuses a number that is not in the plan, and a step that is being built and does not stand under "Running", or the other way round.
 3. `node tools/report.mjs`
-4. Commit it with that change, and bring it to `main`.
+4. Commit it with that change. It goes to `main` with the papers of the merge, in **one pull request**: the step that is Done, the steps that start next with their briefs, the status, the report.
+   Between merges, commit and push it on your own branch: an answer of the owner waits there for the next merge. Something that cannot wait (a brief whose worker starts now, a handover) goes to `main` at once, with all that waits.
 5. **Update his link**: `docs/status.md` names it, "The report's link". Update that same artifact with `docs/status-report.html`, its whole file, never a second one.
    There is none yet, or this account may not change it: create one, private, titled "<project> status". Write its link there in place of the old one, and tell him once that the link is new.
    It is his alone: never share it with anybody else.

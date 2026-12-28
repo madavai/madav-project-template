@@ -1,12 +1,13 @@
 ---
 name: handoff
-description: Hand a build over to a new coordinator or a new session, on any Claude account, or take one over. Use at 70% of the context window, when the owner asks for a handover, before the owner changes account, and as the first thing whenever you are told to take over as coordinator.
+description: Hand a build over to a new coordinator or a new session, on any Claude account, or take one over. Use at 70% of the context window after the one compaction, when the owner asks for a handover, before the owner changes account, and as the first thing whenever you are told to take over as coordinator.
 ---
 
 # Hand over
 
 A coordinator does all of this by itself. The owner is told, not asked.
-**The memory check says when** (`tools/memory-check.mjs`, by itself after every tool): at 60%, at 70%, and again until you hand over. From 70% on no new worker starts. What it last measured: `node tools/memory-check.mjs --show`. If it says it cannot measure, watch your context window yourself.
+**When**: a coordinator is compacted once and carries on. It hands over at 70% of the round after that, and at once after a second compaction. The memory check says it by itself (`tools/memory-check.mjs`), again and again until you hand over, and no new worker starts from then on.
+Before the first compaction it only says, at 60%, that the status file must be whole. What it last measured: `node tools/memory-check.mjs --show`. If it says it cannot measure, watch your context window yourself.
 **A lock holds step 5** (`tools/handover-lock.mjs`): the new coordinator's start is refused, with what is missing, until steps 2 to 4 are on `main`. It cannot judge whether the lists are complete: that is yours, and the new coordinator's.
 
 1. Stop at a clean point: nothing of your own half done, and every finished step merged. Start no new step. Workers that are running carry on.

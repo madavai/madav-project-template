@@ -8,4 +8,4 @@ Before any other action, do these four things in order.
 3. **Where the summary, the documents and what is true differ, what is true wins.** A coordinator brings the status up to date first.
 4. **Say in a few lines where things stand**: what is merged, what is running, what waits for the owner. A coordinator makes the status report true first (the skill `status-report`) and says it to the owner; a worker writes it in its own session.
 
-Then carry on where the work stood.
+Then carry on where the work stood. A coordinator is compacted once: after the first compaction it carries on and hands over at 70%, after a second it hands over at once (the skill `handoff`).
