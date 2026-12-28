@@ -12,7 +12,8 @@ const TOOL = path.join(HOME, 'tools', 'memory-check.mjs');
 const made = [];
 after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
 
-const answered = (tokens, more = {}) => ({ type: 'assistant', isSidechain: false, message: { usage: { input_tokens: 2, cache_read_input_tokens: tokens - 3002, cache_creation_input_tokens: 2000, output_tokens: 1000 } }, ...more });
+const NOON = '2026-01-01T12:00:00Z';
+const answered = (tokens, more = {}) => ({ type: 'assistant', timestamp: NOON, isSidechain: false, message: { usage: { input_tokens: 2, cache_read_input_tokens: tokens - 3002, cache_creation_input_tokens: 2000, output_tokens: 1000 } }, ...more });
 function session(size = 1000000, env = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'memory-'));
   made.push(dir);
@@ -36,7 +37,7 @@ function session(size = 1000000, env = {}) {
 }
 const NEW = 'mcp__claude-code-remote__create_session';
 
-const compacted = (preTokens, uuid = `c${preTokens}`, trigger = 'auto') => ({ type: 'system', subtype: 'compact_boundary', uuid, compactMetadata: { trigger, preTokens } });
+const compacted = (preTokens, uuid = `c${preTokens}`, trigger = 'auto', timestamp = '2026-01-01T12:02:00Z') => ({ type: 'system', subtype: 'compact_boundary', uuid, timestamp, compactMetadata: { trigger, preTokens } });
 
 test('before the first compaction it is told to write, never to hand over, and no worker is refused', () => {
   const s = session();
@@ -77,7 +78,7 @@ test('after a second compaction the handover is due at once', () => {
 });
 
 test('a compaction by hand, or early while idle, says nothing about the size', () => {
-  for (const line of [compacted(90000, 'hand', 'manual'), compacted(90000, 'idle')]) {
+  for (const line of [compacted(90000, 'hand', 'manual'), compacted(320000, 'hand', 'manual'), ...[90000, 320000, 600000].map((n) => compacted(n, 'idle', 'auto', '2026-01-01T12:40:00Z')), compacted(320000, 'none', 'auto', null)]) {
     const s = session();
     s.add(answered(90000), line);
     assert.equal(s.after(120000), null);
@@ -85,6 +86,20 @@ test('a compaction by hand, or early while idle, says nothing about the size', (
     assert.equal(s.start(NEW, { tags: ['worker'] }), null);
     assert.match(s.after(710000), /71% of 1,000,000; compacted once.*handover is due/);
   }
+});
+
+test('a full session is known at any size, also after a long tool', () => {
+  const s = session();
+  s.add(answered(265000), { type: 'user', timestamp: '2026-01-01T12:39:00Z' }, compacted(267000, 'full', 'auto', '2026-01-01T12:40:00Z'), answered(180000));
+  assert.equal(s.call()?.additionalContext.includes('handover is due'), false);
+  assert.match(s.after(188000), /70% of 267,000.*handover is due/);
+});
+
+test('a size that the session has passed is not its size', () => {
+  const s = session();
+  s.add(answered(320000), compacted(320000));
+  assert.equal(s.after(500000), null);
+  assert.equal(s.start(NEW, { tags: ['worker'] }), null);
 });
 
 test('a size that is set for all to see is followed', () => {

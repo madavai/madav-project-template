@@ -71,7 +71,7 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 - Inside a build the owner has started: build on, the next step at once after each merge, until the owner says "I want a review".
 - Runs as many workers at once as `CLAUDE.md` allows, where their files do not meet, each on the model its rule names.
 - Has every worker's pull request reviewed and pressed by hand before it merges, by the `reviewer` role, which did not build it (by itself only where `CLAUDE.md` says so).
-- Looks at a session only when it reports or was silent for 30 minutes, at that one alone. Never reads a transcript or a whole diff: that is the reviewer's work.
+- Looks at a session when it reports or was silent for 30 minutes, at that one alone; at all once after a compaction or handover. Never at a transcript; at a whole diff only where it reviews itself.
 - Merges once the review has passed, without waiting for the owner.
 - Before a merge, checks that no open pull request of another session touches the same files, and removes scratch files nothing reads.
 - After each merge: updates the status file, the status report and the links the owner looks at, and reports one short summary (what to try and where, a picture of a new screen).
