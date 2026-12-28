@@ -46,7 +46,8 @@ export function blocks(text) {
   const ls = text.trim().split('\n');
   for (let i = 0; i < ls.length;) {
     const take = (test) => { const got = []; while (i < ls.length && test(ls[i], got.length)) got.push(ls[i++]); return got; };
-    const list = (mark) => take((l, n) => mark.test(l) || (n && /^\s+\S/.test(l))).reduce((a, l) => { if (mark.test(l)) a.push(l.replace(mark, '')); else a[a.length - 1] += ` ${l.trim()}`; return a; }, []);
+    // A long line broken in two goes on in the same item, whether the second half is set in or not.
+    const list = (mark) => take((l, n) => mark.test(l) || (n && /^\s+\S/.test(l)) || (n && l.trim() && !/^([-*] |>|\||\d+\. |#+ |```)/.test(l))).reduce((a, l) => { if (mark.test(l)) a.push(l.replace(mark, '')); else a[a.length - 1] += ` ${l.trim()}`; return a; }, []);
     if (!ls[i].trim()) i += 1;
     else if (/^```/.test(ls[i])) { i += 1; const code = take((l) => !/^```/.test(l)); i += 1; plain.push(`<pre><code>${safe(code.join('\n'))}</code></pre>`); }
     else if (/^> ?/.test(ls[i])) { flush(); out.push(`<div class="at-box at-card accent"><p>${inline(take((l) => /^>/.test(l)).map((l) => l.replace(/^> ?/, '')).join(' '))}</p></div>`); }

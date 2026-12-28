@@ -171,6 +171,12 @@ test('an empty project explains itself, by the names a step really has', () => {
   for (const shown of ['WAITING_IS', 'FOUR_ARE', 'STEP_HAS', 'STEP_GOES']) assert.match(page, new RegExp(`explained\\([^)]*${shown}\\)`), shown);
 });
 
+test('a list stays one list when a long line of it is broken in two', () => {
+  assert.equal(blocks('1. one row\nthat goes on\n2. two\n   goes on\n3. three\n\nend'), '<div class="at-prose"><ol><li>one row that goes on</li><li>two goes on</li><li>three</li></ol><p>end</p></div>');
+  assert.equal(blocks('- one\ngoes on\n- two\n### Next\nwords'), '<div class="at-prose"><ul><li>one goes on</li><li>two</li></ul><h3>Next</h3><p>words</p></div>');
+  assert.equal(blocks('- one\n1. first'), '<div class="at-prose"><ul><li>one</li></ul><ol><li>first</li></ol></div>');
+});
+
 test('every picture the page asks for is there', () => {
   const page = fs.readFileSync(path.join(HERE, 'report/page.html'), 'utf8'), there = fs.readFileSync(path.join(HERE, 'report/icons.svg'), 'utf8');
   const asked = [...page.matchAll(/(?:\bic\(|icon: |points\()'([a-z][a-z0-9-]*)'/g), ...page.matchAll(/href="#i-([a-z0-9-]+)"/g)].map((m) => m[1]);
