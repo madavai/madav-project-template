@@ -203,3 +203,15 @@ test('every picture the page asks for is there', () => {
   assert.ok(asked.length > 20);
   assert.deepEqual([...new Set(asked)].filter((k) => !there.includes(`id="i-${k}"`)), []);
 });
+
+test('the page is made to be read: larger, as wide as it is, and it can be kept as a file', () => {
+  const page = fs.readFileSync(path.join(HERE, 'report/page.html'), 'utf8');
+  assert.match(page, /:root \{ --text-zoom: 1\.2; \}/, 'every text a fifth larger than on a screen of the app');
+  assert.match(page, /\[data-width\] \{[^}]*--measure: none;/, 'no text ends before the page does');
+  assert.ok(page.indexOf('/*THEME*/') < page.indexOf('--text-zoom: 1.2'), 'after the theme, or the theme wins');
+  assert.match(page, /id="save"[^>]*>\$\{ic\('download'\)\}<\/button><button class="icon-btn round" id="face"/, 'beside the switch for dark and light');
+  assert.deepEqual([page.match(/<\/body>/g).length, page.match(/<\/html>/g).length], [1, 1], 'who shows the page may add to its end, never into its code');
+  // What the file is put together from says so. A piece without the mark would be left out of it.
+  const body = page.slice(page.indexOf('<body>'));
+  for (const [tag] of [...page.matchAll(/^<style.*>$/gm), ...body.matchAll(/^<div\b[^>]*>/gm)]) assert.match(tag, /^<\w+ data-own/, tag);
+});

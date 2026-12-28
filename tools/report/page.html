@@ -4,12 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Status report</title>
-<!-- The Madav House theme. Fonts: Source Serif 4 and Fraunces, under the SIL Open Font License 1.1: https://openfontlicense.org -->
-<style>
+<style data-own>
+/* The Madav House theme. Fonts: Source Serif 4 and Fraunces, under the SIL Open Font License 1.1: https://openfontlicense.org */
 /*THEME*/</style>
-<style>
+<style data-own>
 /* Where things stand on a document's page. Every look is the House theme's own objects, above (theme.css). */
 .app-v { height: 100vh; height: 100dvh; }
+/* A page to read, not a screen to work in: the theme's own sizes, all a fifth larger, and every text as wide as the page. The owner's word. */
+:root { --text-zoom: 1.2; }
+[data-width] { --column: calc(var(--column-wide) * var(--text-zoom)); --measure: none; --sidebar: calc(var(--unit) * 62 * var(--text-zoom)); }
+@media (min-width: 761px) { .at-page-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .at-page-head > .at-head-words { display: contents; } .at-page-head .page-sub { grid-area: 2 / 1 / auto / -1; } }
+#save[hidden] { display: none; }
 .doc-name { font-family: var(--font-title); font-style: italic; font-weight: var(--weight-medium); font-size: var(--size-heading); line-height: 1; color: var(--accent); white-space: nowrap; }
 .doc-brand { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .doc-brand > .at-wordmark { margin: 0; }
@@ -75,13 +80,14 @@
 </style>
 </head>
 <body>
-<!--ICONS-->
-<div class="app-v"><div class="app-body" id="body"></div></div>
-<div id="over"></div>
-<div class="at-toast-host" id="toast" role="status"></div>
+<div data-own hidden><!--ICONS--></div>
+<div data-own class="app-v"><div class="app-body" id="body"></div></div>
+<div data-own id="over"></div>
+<div data-own class="at-toast-host" id="toast" role="status"></div>
 <script type="application/json" id="data">/*DATA*/</script>
 <script>
 const D = JSON.parse(document.getElementById('data').textContent);
+const SELF = document.currentScript;
 const WORD = '/*WORDMARK*/', MARK = '/*MARK*/';
 document.title = `${D.name}: blueprint and status`;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -256,10 +262,10 @@ function side(over) {
   <div class="at-side-foot"><p class="at-quiet">As of ${D.asof.replace(/ \d{4}/, '')}</p><p class="at-quiet">© 2026 Madav · Proprietary</p></div></nav>`;
 }
 function frame() {
-  document.documentElement.dataset.width = folded ? 'wide' : 'narrow';   // the theme's own Wide, while the pages are hidden
+  document.documentElement.dataset.width = 'wide';
   const dark = document.documentElement.dataset.theme === 'dark';
   $('#body').innerHTML = `${folded ? `<nav class="at-side-folded sb-folded" aria-label="Pages of this document"><button class="icon-btn round at-press" title="Show the pages" aria-label="Show the pages" data-fold><img class="at-mark sm" src="${MARK}" alt=""></button>${shown().map(([k, p]) => `<button class="icon-btn" title="${p.name}" aria-label="${p.name}" data-go="${k}" ${k === at ? 'aria-current="page"' : ''}>${ic(p.icon)}</button>`).join('')}</nav>` : side()}
-  <div class="main-col"><div class="at-top"><button class="icon-btn round at-press at-side-arrow phone-only" title="Show the pages" aria-label="Show the pages" data-over>${ic('chevron-right')}</button><span class="doc-where">${NAME} · ${PAGES[at].name}</span><div class="at-top-end"><button class="icon-btn round" id="face" title="${dark ? 'Light' : 'Dark'}" aria-label="${dark ? 'Change to light' : 'Change to dark'}">${ic(dark ? 'sun' : 'moon')}</button></div></div>
+  <div class="main-col"><div class="at-top"><button class="icon-btn round at-press at-side-arrow phone-only" title="Show the pages" aria-label="Show the pages" data-over>${ic('chevron-right')}</button><span class="doc-where">${NAME} · ${PAGES[at].name}</span><div class="at-top-end"><button class="icon-btn round" id="save" title="Download this page as a file" aria-label="Download this page as a file" ${saves ? '' : 'hidden'}>${ic('download')}</button><button class="icon-btn round" id="face" title="${dark ? 'Light' : 'Dark'}" aria-label="${dark ? 'Change to light' : 'Change to dark'}">${ic(dark ? 'sun' : 'moon')}</button></div></div>
   <div class="main-under"><main class="main-page"><div class="app-page" id="page" tabindex="-1"><div class="at-page-col" id="col"></div></div></main></div></div>`;
   draw();
 }
@@ -290,6 +296,26 @@ function go(k, first) {
 }
 function over(show) { $('#over').innerHTML = show ? `<div class="at-side-over" data-over>${side(true)}</div>` : ''; $('#body').inert = show; (show ? $('#over [title="Hide the pages"]') : $('#body [title="Show the pages"]'))?.focus(); }
 const face = (t) => { document.documentElement.dataset.theme = t; keep.set('face', t); };
+/* the page as one file, as it was made: nothing of what the reader opened, and nothing the place it is shown in has added */
+function whole() {
+  const d = document.documentElement.cloneNode(true), own = (x) => x === SELF || x.matches('[data-own], #data, title, meta[charset], meta[name="viewport"]');
+  for (const part of ['head', 'body']) { const kept = [...$(part).children].map(own), all = [...$(part, d).children]; $(part, d).replaceChildren(...all.filter((_, i) => kept[i]).flatMap((x) => ['\n', x])); }
+  for (const x of [d, $('body', d)]) [...x.attributes].forEach((a) => a.name !== 'lang' && x.removeAttribute(a.name));
+  d.dataset.theme = document.documentElement.dataset.theme;
+  ['#body', '#over', '#toast'].forEach((k) => { $(k, d).innerHTML = ''; }); $('#body', d).removeAttribute('inert');
+  return `<!DOCTYPE html>\n${d.outerHTML.replace(/\s*<\/body>\s*<\/html>$/, '\n<\/body>\n<\/html>')}\n`;
+}
+/* In Claude a page saves a file only through Claude, where it was switched on (the skill status-report). Opened by itself, the browser does it. */
+let claudes = null, saves = !window.claude?.use && self === top;
+window.claude?.use?.('downloads').then((d) => { if (d) { claudes = d; saves = true; $('#save').hidden = false; } }, () => {});
+async function save() {
+  const filename = `${`${D.name} blueprint and status ${D.asof.split(',')[0]}`.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')}.html`;
+  try {
+    if (claudes) await claudes.save({ filename, data: whole() });
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([whole()], { type: 'text/html' })); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+    toast('The page is saved as a file.');
+  } catch (e) { if (e?.code !== 'declined') toast(e?.code === 'rate_limited' ? 'Try again in a moment.' : 'It cannot be saved here. Open the page in a browser on a computer.'); }
+}
 function toast(t) { $('#toast').innerHTML = `<div class="at-toast ok">${t}</div>`; clearTimeout(toast.t); toast.t = setTimeout(() => { $('#toast').innerHTML = ''; }, 2600); }
 /* redraw where the reader is: the page never jumps, and the pressed control keeps the keyboard */
 function again(sel) { const p = $('#page'), y = p.scrollTop; draw(); p.style.scrollBehavior = 'auto'; p.scrollTop = y; p.style.scrollBehavior = ''; sel && $(sel)?.focus({ preventScroll: true }); }
@@ -297,6 +323,7 @@ function again(sel) { const p = $('#page'), y = p.scrollTop; draw(); p.style.scr
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('button, [data-go], [data-point], .at-side-over'); if (!b) return; const d = b.dataset;
   if (b.id === 'face') { face(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); const y = $('#page').scrollTop; frame(); $('#page').scrollTop = y; $('#face').focus(); }
+  else if (b.id === 'save') save();
   else if (d.see) see(+d.see);
   else if (d.plan) { S.plan = d.plan; again(`[data-plan="${d.plan}"]`); }
   else if (d.go) go(d.go);

@@ -41,6 +41,7 @@ Do this after a merge, a worker's start, an answer of the owner, a new step or a
 5. **Update his link**: `docs/status.md` names it, "The report's link". Update that same artifact with `docs/status-report.html`, its whole file, never a second one.
    There is none yet, or this account may not change it: create one, private, titled "<project> status". Write its link there in place of the old one, and tell him once that the link is new.
    It is his alone: never share it with anybody else.
+   **Its download icon** shows in Claude only when the artifact declares the capability `downloads` (`{"downloads": true}`, beside what it declares already). Look once for each link, and declare it where it is missing.
 
 Forgotten, it is caught: the shape check is red while the report is behind, so a session cannot end and a pull request cannot merge. The check cannot see his link: that is yours.
 Two branches both changed the report: take either one, and run step 3 again.
