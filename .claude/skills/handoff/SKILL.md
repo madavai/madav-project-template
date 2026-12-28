@@ -6,6 +6,7 @@ description: Hand a build over to a new coordinator or a new session, on any Cla
 # Hand over
 
 A coordinator does all of this by itself. The owner is told, not asked.
+**The memory check says when** (`tools/memory-check.mjs`, by itself after every tool): at 60%, at 70%, and again until you hand over. From 70% on no new worker starts. What it last measured: `node tools/memory-check.mjs --show`. If it says it cannot measure, watch your context window yourself.
 **A lock holds step 5** (`tools/handover-lock.mjs`): the new coordinator's start is refused, with what is missing, until steps 2 to 4 are on `main`. It cannot judge whether the lists are complete: that is yours, and the new coordinator's.
 
 1. Stop at a clean point: nothing of your own half done, and every finished step merged. Start no new step. Workers that are running carry on.

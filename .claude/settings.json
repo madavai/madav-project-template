@@ -66,6 +66,27 @@
             "timeout": 40
           }
         ]
+      },
+      {
+        "matcher": "mcp__claude-code-remote__create_session|Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/memory-check.mjs\" || true",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/memory-check.mjs\" || true",
+            "timeout": 20
+          }
+        ]
       }
     ]
   }

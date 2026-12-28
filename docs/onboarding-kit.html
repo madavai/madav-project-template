@@ -377,6 +377,8 @@ section { padding-top: calc(var(--section-gap) * 2); }
 </ul></details></li>
 <li data-at="tools/one-step.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>one-step.mjs</span></code><span class="what">the lock: one worker, one step</span></span></li>
 <li data-at="tools/one-step.test.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>one-step.test.mjs</span></code><span class="what">tests it</span></span></li>
+<li data-at="tools/memory-check.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>memory-check.mjs</span></code><span class="what">tells a coordinator when its memory is 60% and 70% full</span></span></li>
+<li data-at="tools/memory-check.test.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>memory-check.test.mjs</span></code><span class="what">tests it</span></span></li>
 <li data-at="tools/handover-lock.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>handover-lock.mjs</span></code><span class="what">the lock: no new coordinator before the handover is complete</span></span></li>
 <li data-at="tools/handover-lock.test.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>handover-lock.test.mjs</span></code><span class="what">tests it</span></span></li>
 <li data-at="tools/old-checks.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>old-checks.mjs</span></code><span class="what">the lock: nobody changes an older check to make their own work pass</span></span></li>
@@ -1198,7 +1200,8 @@ details p { padding-bottom: var(--space-4); max-width: 46em; color: var(--text-2
     ['settings', 'The set-up', 'When a session starts', 'Installs what the project needs, on any computer and any account.'],
     ['shield-check', 'The gate', 'When a session wants to finish', 'Runs the checks. If one fails, the session is sent back to mend it. If it cannot, it must tell you plainly.'],
     ['layers', 'The shape check', 'As part of the gate', 'Finds files that grew too long, folders in the wrong place, parts that reach into each other, unfinished steps, a status report that is behind, and colours that are not the theme’s.'],
-    ['lock', 'The start lock', 'When one session starts another', 'Refuses a worker whose step is not Ready or not next in the plan, and a new coordinator before the handover is complete.'],
+    ['lock', 'The start lock', 'When one session starts another', 'Refuses a worker whose step is not Ready or not next in the plan, or whose model is weaker than the project allows, and a new coordinator before the handover is complete.'],
+    ['history', 'The memory check', 'After everything a session does', 'Measures how full the session’s memory is. At 60% the coordinator is told to bring the status page up to date, at 70% to hand over, and again until it does. From then on no new worker can be started.'],
     ['hammer', 'The one-step lock', 'When a worker saves its work', 'Refuses a second step in the same session.'],
     ['eye', 'The older-checks lock', 'On every pull request', 'An agent may not change an older check to make its own work pass. If one was changed, removed or skipped, the work is held until somebody who did not build it has decided: is the check out of date, or is the work wrong?'],
     ['git-merge', 'The check on GitHub', 'On every pull request', 'Runs everything again on a clean computer. If you protected your main version, nothing gets in while it fails.'],
