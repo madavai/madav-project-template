@@ -11,7 +11,13 @@ import { named, names } from './plan.mjs';
 import { blocks, gather, makeReport, REPORT, reportProblems } from './report.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const BLUEPRINT = fs.readFileSync(path.join(HERE, '../docs/blueprint.md'), 'utf8');
+// The empty form of the project's blueprint: its headings and its guide, without the answers a real project has written there.
+const emptied = (text) => text.replace(/\r\n/g, '\n').split(/^(?=##+ )/m).map((block) => {
+  const kept = block.split('\n').filter((l) => /^(#|> |Kept )/.test(l));
+  const answered = /^(## 1\. |### )/.test(block);
+  return `${kept.map((l, i) => (i && /^> /.test(l) && /^> /.test(kept[i - 1]) ? l : `\n${l}`)).join('\n').trim()}\n${answered ? '\n(not answered yet)\n' : ''}`;
+}).join('\n');
+const BLUEPRINT = emptied(fs.readFileSync(path.join(HERE, '../docs/blueprint.md'), 'utf8'));
 // The template's blueprint with an answer under one of its headings.
 const fill = (heading, words, text = BLUEPRINT) => text.replace(new RegExp(`(^${heading}\\n[\\s\\S]*?)\\(not answered yet\\)`, 'm'), (_, a) => a + words);
 const made = [];
@@ -61,6 +67,14 @@ test('the blueprint: six chapters, each with its guide, and every answer on the 
   assert.deepEqual(d.stages, [{ n: 1, name: 'The shop', steps: [1] }, { n: null, name: '', steps: [2] }]);
   const blank = gather(project().root);
   assert.deepEqual([blank.what, blank.finish, blank.without, blank.parts, blank.always], ['', [], [], '', []], 'a hint or a guide is never an answer');
+});
+
+test('these tests hold in a project whose blueprint is filled in', () => {
+  let text = fill('## 1. What it is', 'A shop.\n\n**Who uses it:** a baker.');
+  for (const h of ['### It is finished when', '### Not in this version', '### The main parts', '### What is always true']) text = fill(h, '- One.\n  Two.\n\n| A | B |\n|---|---|\n| c | d |', text);
+  assert.doesNotMatch(text, /not answered yet/);
+  assert.equal(emptied(text), BLUEPRINT);
+  assert.equal(emptied(BLUEPRINT), BLUEPRINT);
 });
 
 test('a blueprint in a form of its own is refused, and so is what stands in the wrong chapter', () => {

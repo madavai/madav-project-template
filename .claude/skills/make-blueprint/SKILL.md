@@ -6,6 +6,7 @@ description: Make the blueprint with the owner, what is built and in which order
 # Make the blueprint
 
 `docs/blueprint.md` has six chapters. **Read it whole first**: it says for each chapter what it is about, what to write there, and what goes elsewhere. Never another order, another chapter or a document of your own.
+`CLAUDE.md` still says "Not set up yet": the two questions of the skill `start-project` come first. They take a minute, and without them the checks of a filled project stay red.
 Each thing is written once, in the place its chapter names, and `node tools/report.mjs` makes the page he reads.
 
 ## He talks, and you sort
