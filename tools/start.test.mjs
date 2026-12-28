@@ -83,3 +83,27 @@ test('it is refused in the template, twice, without a fit name or kind, and over
   fs.writeFileSync(path.join(p.root, 'CLAUDE.md'), p.read('CLAUDE.md').replace('> Not set up yet.', '>'));
   refused(p, ['small', 'my-shop'], /set up already/);
 });
+
+test('the short name comes from the project\'s name on GitHub', () => {
+  for (const [remote, name] of [['https://github.com/me/My-Shop.git', 'my-shop'], ['git@github.com:me/My_Shop.App.git', 'my-shop-app'], ['https://github.com/me/shop/', 'shop']]) {
+    const p = copy(remote);
+    assert.equal(p.run('tools/start.mjs', 'small').status, 0, remote);
+    assert.equal(JSON.parse(p.read('package.json')).name, name, remote);
+  }
+  const p = copy('https://github.com/me/2048.git');
+  assert.match(p.run('tools/start.mjs', 'small').stderr, /short name in small letters/, 'a name that does not fit is asked for, never made up');
+  assert.ok(!p.has('src'));
+});
+
+test('a new project asks its owner two questions, and names where the others are settled', () => {
+  const said = fs.readFileSync(path.join(HERE, '.claude/skills/start-project/SKILL.md'), 'utf8');
+  const asked = said.slice(said.indexOf('## The two questions'), said.indexOf('## Set it up'));
+  assert.deepEqual([...asked.matchAll(/^\d+\. \*\*(.+?)\*\*/gm)].map((m) => m[1]), ['What is your first name?', 'What are you building?']);
+  const settings = fs.readFileSync(path.join(HERE, 'CLAUDE.md'), 'utf8');
+  assert.match(settings, /^- Workers at once: 2\./m);
+  assert.match(settings, /^- The one link the owner looks at: \(nothing to look at yet\)$/m);
+  assert.match(settings, /What does it here \(a merge, a command\): nothing yet$/m);
+  assert.match(fs.readFileSync(path.join(HERE, '.github/workflows/checks.yml'), 'utf8'), /runs-on: ubuntu-latest/);
+  const merge = fs.readFileSync(path.join(HERE, '.claude/skills/merge-and-report/SKILL.md'), 'utf8');
+  assert.match(merge, /"nothing yet"/); assert.match(merge, /"\(nothing to look at yet\)"/);
+});

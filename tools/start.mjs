@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Lays the first folders of a new project: node tools/start.mjs <small|agent|product> <name>
+// Lays the first folders of a new project: node tools/start.mjs <small|agent|product> [name]
+// The name is taken from the project's name on GitHub: "My-Shop" is my-shop. It is given only where that does not fit.
 // Used once, by the skill start-project, after the owner has chosen. It writes the choice into CLAUDE.md,
 // makes the project's checks run, and then takes the starters and itself away.
 import { spawnSync } from 'node:child_process';
@@ -68,8 +69,9 @@ export function start(root, kind, name) {
   const at = (...p) => path.join(root, ...p);
   const choice = Object.hasOwn(KINDS, kind) ? KINDS[kind] : null;
   if (!choice) throw new Error(`Say what is being built: ${Object.keys(KINDS).join(', ')}.`);
-  if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name ?? '')) throw new Error('Give the project a short name in small letters, with dashes between words, for example my-project.');
   const remote = spawnSync('git', ['remote', 'get-url', 'origin'], { cwd: root, encoding: 'utf8' }).stdout ?? '';
+  name ??= (/([^/:]+?)(?:\.git)?\/?\s*$/.exec(remote)?.[1] ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name)) throw new Error('Give the project a short name in small letters, with dashes between words, for example my-project.');
   if (/\/madav-project-template(\.git)?\/?\s*$/.test(remote)) throw new Error('This is the template itself. It stays blank.');
 
   let claude = fs.readFileSync(at('CLAUDE.md'), 'utf8').replace(/\r\n/g, '\n');

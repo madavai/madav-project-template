@@ -13,6 +13,7 @@ description: Deliver a checked build. Push the branch, open the pull request, me
    - **Worker**: never. Mark the pull request ready and report to the coordinator.
    **Going live is not merging.** What real users will see waits for the owner's yes, each time, for every role: say what goes live and whether it can be taken back.
    Where a merge itself goes live (`CLAUDE.md`, "Going live"), the merge waits for that yes. The one link he looks at himself does not.
+   Two settings of `CLAUDE.md` are asked here, once, and written down. "The one link" says "(nothing to look at yet)": ask where he wants to look, when there is a first build to look at. "Going live" says "nothing yet": ask how it reaches real users, before the first time.
 3. After a merge:
    - **Direct session**: the complete list of what was completed, in plain words, then next steps as a selectable prompt.
    - **Coordinator**: update the one link, the status file and the status report, then one short summary to the owner: what to try and where, and a picture of a new screen.
