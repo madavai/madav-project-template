@@ -10,10 +10,12 @@
 <style data-own>
 /* Where things stand on a document's page. Every look is the House theme's own objects, above (theme.css). */
 .app-v { height: 100vh; height: 100dvh; }
-/* A page to read, not a screen to work in: the theme's own sizes, all a fifth larger, and every text as wide as the page. The owner's word. */
+/* A page to read, not a screen to work in: the theme's own sizes, all a fifth larger, and every text as wide as the window. The owner's word.
+   The widths at which the page changes its form grew with the text: 760 is 912, 1100 is 1320. */
 :root { --text-zoom: 1.2; }
-[data-width] { --column: calc(var(--column-wide) * var(--text-zoom)); --measure: none; --sidebar: calc(var(--unit) * 62 * var(--text-zoom)); }
-@media (min-width: 761px) { .at-page-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .at-page-head > .at-head-words { display: contents; } .at-page-head .page-sub { grid-area: 2 / 1 / auto / -1; } }
+[data-width] { --column: none; --measure: none; --sidebar: calc(var(--unit) * 62 * var(--text-zoom)); }
+.at-page-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-1) var(--space-4); } .at-page-head > .at-head-words { display: contents; }
+.at-page-head .page-title { flex: 1 1 auto; } .at-page-head .page-sub { flex: 1 1 100%; order: 1; }
 #save[hidden] { display: none; }
 .doc-name { font-family: var(--font-title); font-style: italic; font-weight: var(--weight-medium); font-size: var(--size-heading); line-height: 1; color: var(--accent); white-space: nowrap; }
 .doc-brand { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
@@ -62,8 +64,9 @@
 .app-page { scroll-behavior: smooth; outline: none; }
 .at-pager .at-dd > summary { cursor: pointer; }
 .phone-only { display: none; }
-@media (max-width: 1100px) { .doc-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 760px) {
+@media (max-width: 1320px) { .doc-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 912px) {
+  .at-tablewrap { overflow-x: auto; } .at-tablewrap :is(td, th) { overflow-wrap: normal; } .at-top .doc-where { white-space: normal; line-height: var(--line-tight); }
   .app-body { padding: 0; } .app-body > .sb-rail, .app-body > .sb-folded { display: none; }
   .main-col > .at-top { height: calc(var(--control) + var(--space-3)); padding-inline: var(--space-4); }
   .phone-only { display: inline-grid; } .wide-only { display: none !important; }
@@ -265,7 +268,7 @@ function frame() {
   document.documentElement.dataset.width = 'wide';
   const dark = document.documentElement.dataset.theme === 'dark';
   $('#body').innerHTML = `${folded ? `<nav class="at-side-folded sb-folded" aria-label="Pages of this document"><button class="icon-btn round at-press" title="Show the pages" aria-label="Show the pages" data-fold><img class="at-mark sm" src="${MARK}" alt=""></button>${shown().map(([k, p]) => `<button class="icon-btn" title="${p.name}" aria-label="${p.name}" data-go="${k}" ${k === at ? 'aria-current="page"' : ''}>${ic(p.icon)}</button>`).join('')}</nav>` : side()}
-  <div class="main-col"><div class="at-top"><button class="icon-btn round at-press at-side-arrow phone-only" title="Show the pages" aria-label="Show the pages" data-over>${ic('chevron-right')}</button><span class="doc-where">${NAME} · ${PAGES[at].name}</span><div class="at-top-end"><button class="icon-btn round" id="save" title="Download this page as a file" aria-label="Download this page as a file" ${saves ? '' : 'hidden'}>${ic('download')}</button><button class="icon-btn round" id="face" title="${dark ? 'Light' : 'Dark'}" aria-label="${dark ? 'Change to light' : 'Change to dark'}">${ic(dark ? 'sun' : 'moon')}</button></div></div>
+  <div class="main-col"><div class="at-top"><button class="icon-btn round at-press at-side-arrow phone-only" title="Show the pages" aria-label="Show the pages" data-over>${ic('chevron-right')}</button><span class="doc-where"><span class="wide-only">${NAME} · </span>${PAGES[at].name}</span><div class="at-top-end"><button class="icon-btn round" id="save" title="Download this page as a file" aria-label="Download this page as a file" ${saves ? '' : 'hidden'}>${ic('download')}</button><button class="icon-btn round" id="face" title="${dark ? 'Light' : 'Dark'}" aria-label="${dark ? 'Change to light' : 'Change to dark'}">${ic(dark ? 'sun' : 'moon')}</button></div></div>
   <div class="main-under"><main class="main-page"><div class="app-page" id="page" tabindex="-1"><div class="at-page-col" id="col"></div></div></main></div></div>`;
   draw();
 }

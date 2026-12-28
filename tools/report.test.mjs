@@ -204,14 +204,64 @@ test('every picture the page asks for is there', () => {
   assert.deepEqual([...new Set(asked)].filter((k) => !there.includes(`id="i-${k}"`)), []);
 });
 
-test('the page is made to be read: larger, as wide as it is, and it can be kept as a file', () => {
+test('the page is made to be read: larger, and as wide as the window', () => {
   const page = fs.readFileSync(path.join(HERE, 'report/page.html'), 'utf8');
   assert.match(page, /:root \{ --text-zoom: 1\.2; \}/, 'every text a fifth larger than on a screen of the app');
-  assert.match(page, /\[data-width\] \{[^}]*--measure: none;/, 'no text ends before the page does');
+  assert.match(page, /\[data-width\] \{ --column: none; --measure: none; /, 'neither the page nor a text ends before the window does');
   assert.ok(page.indexOf('/*THEME*/') < page.indexOf('--text-zoom: 1.2'), 'after the theme, or the theme wins');
-  assert.match(page, /id="save"[^>]*>\$\{ic\('download'\)\}<\/button><button class="icon-btn round" id="face"/, 'beside the switch for dark and light');
+  assert.match(page, /dataset\.width = 'wide';/);
+  assert.match(page, /@media \(max-width: 912px\) \{\n  \.at-tablewrap \{ overflow-x: auto; \}/, 'a wide table is moved sideways on a phone, never cut');
+});
+
+// The download, run for real on a small stand-in for the browser's page.
+class El {
+  constructor(tag, attrs = {}, kids = []) { Object.assign(this, { tag, attrs, kids, dataset: attrs }); }
+  get children() { return this.kids.filter((k) => k instanceof El); }
+  get attributes() { return Object.keys(this.attrs).map((name) => ({ name })); }
+  removeAttribute(k) { delete this.attrs[k]; }
+  set innerHTML(v) { this.kids = v ? [v] : []; }
+  replaceChildren(...k) { this.kids = k; }
+  cloneNode() { return new El(this.tag, { ...this.attrs }, this.kids.map((k) => (k instanceof El ? k.cloneNode() : k))); }
+  matches(s) { return s.split(',').some((one) => { const m = /^\s*(\w+)?(?:#([\w-]+))?(?:\[([\w-]+)(?:="(.*)")?\])?\s*$/.exec(one); return (!m[1] || m[1] === this.tag) && (!m[2] || m[2] === this.attrs.id) && (!m[3] || (m[3] in this.attrs && (m[4] === undefined || m[4] === this.attrs[m[3]]))); }); }
+  find(s) { for (const k of this.children) { const hit = k.matches(s) ? k : k.find(s); if (hit) return hit; } return null; }
+  get outerHTML() { return `<${this.tag}${Object.entries(this.attrs).map(([k, v]) => ` ${k}="${v}"`).join('')}>${this.kids.map((k) => k.outerHTML ?? k).join('')}</${this.tag}>`; }
+}
+async function download(claude, { framed = false, name = 'Söhne & "Co"' } = {}) {
+  const page = fs.readFileSync(path.join(HERE, 'report/page.html'), 'utf8');
+  const own = (tag, text, more = {}) => new El(tag, { 'data-own': '', ...more }, [text]);
+  const SELF = new El('script', {}, ['the page itself']), icon = new El('button', { id: 'save' });
+  const root = new El('html', { lang: 'en', 'data-theme': 'dark', 'data-host': 'x' }, [
+    new El('head', {}, [new El('script', {}, ['of the host']), new El('meta', { charset: 'utf-8' }), new El('meta', { name: 'viewport' }), new El('title', {}, ['T']), own('style', 'the look')]),
+    new El('body', { class: 'host' }, [own('div', 'icons'), own('div', '', {}), new El('div', { id: 'hostbar' }, ['of the host']), new El('script', { id: 'data' }, ['{"asof":1}']), SELF])]);
+  root.kids[1].kids[1].kids = [new El('div', { id: 'body', inert: '' }, ['what the reader opened'])];
+  for (const id of ['over', 'toast']) root.kids[1].kids.splice(2, 0, new El('div', { 'data-own': '', id }, ['what the reader opened']));
+  const saved = [], said = [];
+  const window = claude === undefined ? {} : { claude: { use: async (what) => (what === 'downloads' && claude ? { save: async (q) => { saved.push(q); if (claude !== 'ok') throw { code: claude }; } } : null) } };
+  const top = {}, context = { window, self: framed ? {} : top, top, SELF, D: { name, asof: '28 December 2026, 14:38 UTC' }, document: { documentElement: root, createElement: () => ({ click() { saved.push({ filename: this.download, data: this.href }); } }) },
+    $: (s, r = root) => (s === '#save' ? icon : r.find(s)), Blob: class { constructor([t]) { this.t = t; } }, URL: { createObjectURL: (b) => b.t, revokeObjectURL() {} }, setTimeout() {}, toast: (t) => said.push(t) };
+  root.dataset = { get theme() { return root.attrs['data-theme']; } };
+  const code = page.slice(page.indexOf('function whole()'), page.indexOf('function toast(t)')).replace("d.dataset.theme = ", "d.attrs['data-theme'] = ");
+  const shown = vm.runInNewContext(`${code}; () => saves`, context);
+  const pressed = /else if \(b\.id === 'save'\) (save\(\));/.exec(page)[1];
+  await new Promise((r) => setImmediate(r));
+  if (shown()) await vm.runInNewContext(`${pressed}`, context);
+  return { shown: shown(), icon, saved, said };
+}
+test('the page can be kept as a file: whole, clean, and only where that is possible', async () => {
+  const page = fs.readFileSync(path.join(HERE, 'report/page.html'), 'utf8');
+  assert.match(page, /id="save"[^>]*\$\{saves \? '' : 'hidden'\}>\$\{ic\('download'\)\}<\/button><button class="icon-btn round" id="face"/, 'beside the switch for dark and light');
+  const alone = await download();
+  assert.deepEqual([alone.shown, alone.saved.length, alone.said], [true, 1, ['The page is saved as a file.']]);
+  const { filename, data: file } = alone.saved[0];
+  assert.equal(filename, 'söhne-co-blueprint-and-status-28-december-2026.html');
+  for (const piece of ['<!DOCTYPE html>', 'charset="utf-8"', 'name="viewport"', '<title>T', 'the look', 'icons', '{"asof":1}', 'the page itself', 'data-theme="dark"', 'id="body"', 'id="over"', 'id="toast"']) assert.ok(file.includes(piece), piece);
+  assert.doesNotMatch(file, /of the host|hostbar|data-host|class="host"|what the reader opened|inert/);
+  const inClaude = await download('ok');
+  assert.deepEqual([inClaude.icon.hidden, inClaude.saved[0].filename, inClaude.saved[0].data], [false, filename, file], 'Claude saves the same file');
+  assert.deepEqual([(await download(null)).shown, (await download(undefined, { framed: true })).shown], [false, false], 'no icon where it could do nothing');
+  assert.deepEqual([(await download('declined')).said, (await download('rate_limited')).said], [[], ['Try again in a moment.']]);
+  assert.match((await download('unavailable')).said[0], /cannot be saved here/);
+  // Every piece of the page carries the mark that keeps it in the file.
+  for (const [tag] of [...page.matchAll(/^<style.*>$/gm), ...page.slice(page.indexOf('<body>')).matchAll(/^<div\b[^>]*>/gm)]) assert.match(tag, /^<\w+ data-own/, tag);
   assert.deepEqual([page.match(/<\/body>/g).length, page.match(/<\/html>/g).length], [1, 1], 'who shows the page may add to its end, never into its code');
-  // What the file is put together from says so. A piece without the mark would be left out of it.
-  const body = page.slice(page.indexOf('<body>'));
-  for (const [tag] of [...page.matchAll(/^<style.*>$/gm), ...body.matchAll(/^<div\b[^>]*>/gm)]) assert.match(tag, /^<\w+ data-own/, tag);
 });
