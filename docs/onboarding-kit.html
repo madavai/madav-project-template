@@ -265,7 +265,7 @@ section { padding-top: calc(var(--section-gap) * 2); }
     </ul></div>
     <ol class="steps box">
       <li><div><p class="name">Make your own copy</p><p class="sub">Open <a href="https://github.com/madavai/madav-project-template">the template on GitHub</a>. Press <b>Use this template</b>, then <b>Create a new repository</b>. Name it and choose Private. Never build in the template itself.</p></div></li>
-      <li><div><p class="name">Open your copy in Claude</p><p class="sub">Start a new Claude Code session and choose your new project. The session reads the rules by itself.</p></div></li>
+      <li><div><p class="name">Open your copy in Claude</p><p class="sub">Start a new Claude Code session and choose your new project, that one alone. With a second project in the same session, the locks that run by themselves are off. The session reads the rules by itself.</p></div></li>
       <li><div><p class="name">Say the first two words</p><button class="say box press" data-copy="start project"><span>start project</span><svg><use href="#i-copy"/></svg></button></div></li>
       <li><div><p class="name">Answer two questions</p><p class="sub">What is your first name, so that every message can start with it? And what are you building: something small, something big or an AI agent? The session sets up the rest by itself, and you can change it later.</p></div></li>
       <li><div><p class="name">Make the blueprint together</p><p class="sub">Talk freely. The session puts each thing you say into one of <a href="#blueprint">six chapters</a> and asks what is missing: what it is, when it is finished, how it works, what is decided, the plan, and what is still open. When it is right, say:</p><button class="say box press" data-copy="I agree with the blueprint. Start building."><span>I agree with the blueprint. Start building.</span><svg><use href="#i-copy"/></svg></button></div></li>
@@ -375,6 +375,7 @@ section { padding-top: calc(var(--section-gap) * 2); }
 <li data-at="tools/report/fonts/OFL-SourceSerif4.txt"><span class="r" style="--d:3"><code><svg><use href="#i-file-text"/></svg><span>OFL-SourceSerif4.txt</span></code><span class="what">the free licence of the second</span></span></li>
 </ul></details></li>
 </ul></details></li>
+<li data-at="tools/locks-on.test.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>locks-on.test.mjs</span></code><span class="what">tests that a session is told when its locks are on</span></span></li>
 <li data-at="tools/one-step.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>one-step.mjs</span></code><span class="what">the lock: one worker, one step</span></span></li>
 <li data-at="tools/one-step.test.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>one-step.test.mjs</span></code><span class="what">tests it</span></span></li>
 <li data-at="tools/memory-check.mjs"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>memory-check.mjs</span></code><span class="what">tells a coordinator how full its memory is, and when to hand over</span></span></li>
@@ -1197,6 +1198,7 @@ details p { padding-bottom: var(--space-4); max-width: 46em; color: var(--text-2
 
   // ---- Checks and locks
   const LOCKS = [
+    ['check', 'The sign that the locks are on', 'When a session starts', 'Tells the session that its locks run. A session that does not get this sign must tell you. It happens when a second project was opened in the same session. Then start a new session with your project alone.'],
     ['settings', 'The set-up', 'When a session starts', 'Installs what the project needs, on any computer and any account.'],
     ['shield-check', 'The gate', 'When a session wants to finish', 'Runs the checks. If one fails, the session is sent back to mend it. If it cannot, it must tell you plainly.'],
     ['layers', 'The shape check', 'As part of the gate', 'Finds files that grew too long, folders in the wrong place, parts that reach into each other, unfinished steps, a status report that is behind, and colours that are not the theme’s.'],

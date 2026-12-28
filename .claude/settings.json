@@ -16,6 +16,15 @@
   "hooks": {
     "SessionStart": [
       {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -p \"'The locks are on. They go off when another repository is added to this session: then say so (AGENTS.md, Everyone).'\"",
+            "timeout": 20
+          }
+        ]
+      },
+      {
         "matcher": "startup",
         "hooks": [
           {

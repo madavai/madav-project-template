@@ -23,7 +23,7 @@ An agent is a Claude session that does a job for you. A new session knows nothin
 Have ready: a GitHub account that may open this template, and a Claude account that can open your GitHub projects. For a project with screens you also need access to `madavai/madav-house-theme`, which holds the Madav look.
 
 1. Press **Use this template** at the top of this page, then **Create a new repository**. Choose Private. Never build in the template itself.
-2. Open your new project in a Claude Code session.
+2. Open your new project in a Claude Code session, and choose that one repository alone. With a second one in the session, the locks that run by themselves are off.
 3. Say **"start project"** and answer two questions: your first name, and whether you build something small, something big or an agent. The session sets up the rest.
 4. Talk freely about what you want. The session sorts it into the six chapters of your blueprint: what it is, when it is finished, how it works, what is decided, the plan, and what is still open.
 5. Say **"I agree with the blueprint. Start building."**

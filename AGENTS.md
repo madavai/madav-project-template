@@ -16,6 +16,7 @@ Read "Everyone", then your own role. The other roles' sections are not yours to 
 
 ## Everyone
 
+- The app tells each session at its start "The locks are on". It did not, or a repository was added since: they are off. Tell the owner or your coordinator, and run `node tools/gate.mjs --ci`.
 - Start by reading the status file. `CLAUDE.md` names it.
 - After a compaction, read it again, check what is true now (your branch, the pull requests, the sessions named as running), and say in a few lines where things stand before doing anything else.
 - If it is not in the repository, it is not known. Never rely on an earlier chat or on a summary. No assumptions: a fact that is missing is checked or asked, never invented.
@@ -25,8 +26,7 @@ Read "Everyone", then your own role. The other roles' sections are not yours to 
 - `CLAUDE.md` and `AGENTS.md` change only on the owner's yes. A rule you think is missing is proposed, never written in.
 - Never remove a capability already built, also when redesigning.
 - When the owner says "remove", ask how far it goes: off the screen only, or out of the codebase. Say first what depends on it. Nothing is left half removed.
-- Nothing is done without evidence: test output, a screenshot, or a file to open.
-- A fix comes with a check that fails without it. Fix the cause where it lives, never the symptom.
+- Nothing is done without evidence: test output, a screenshot, or a file to open. A fix comes with a check that fails without it. Fix the cause where it lives, never the symptom.
 - Who built the work never changes, removes or skips an older check. It stays red until somebody else decides: is the check behind, or the work wrong (the skill `check-step`)?
 - `README.md` says in plain words what the project is, how to try it and where things are. A change that makes it untrue updates it.
 - Check each change with the targeted checks of the part you touched (the skill `check-step`). Never the full walk for one change.
