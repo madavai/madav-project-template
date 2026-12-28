@@ -197,11 +197,6 @@ test('two sentences that stood in two paragraphs keep the space between them', (
   assert.equal(plain('Dark <i>mode</i>'), 'Dark mode');
 });
 
-test('a stage of this version is never told to be for Later', () => {
-  const said = fs.readFileSync(path.join(HERE, '../.claude/skills/make-blueprint/SKILL.md'), 'utf8');
-  assert.match(said, /every other stage of this version get `- When: Next`\. Later is only for what this version leaves out/);
-});
-
 test('every picture the page asks for is there', () => {
   const page = fs.readFileSync(path.join(HERE, 'report/page.html'), 'utf8'), there = fs.readFileSync(path.join(HERE, 'report/icons.svg'), 'utf8');
   const asked = [...page.matchAll(/(?:\bic\(|icon: |points\()'([a-z][a-z0-9-]*)'/g), ...page.matchAll(/href="#i-([a-z0-9-]+)"/g)].map((m) => m[1]);

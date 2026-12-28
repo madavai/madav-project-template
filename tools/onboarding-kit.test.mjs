@@ -60,3 +60,8 @@ test('the template\'s own blueprint is the empty form: six chapters with their g
   assert.deepEqual([d.what, d.finish, d.without, d.parts, d.always, d.steps, d.decisions], ['', [], [], '', [], [], []], 'the template stays blank');
   assert.equal(text.match(/^\(not answered yet\)$/gm)?.length, 5, 'every place for an answer says so');
 });
+
+test('a stage of this version is never told to be for Later', () => {
+  const said = fs.readFileSync(path.join(root, '.claude/skills/make-blueprint/SKILL.md'), 'utf8');
+  assert.match(said, /every other stage of this version get `- When: Next`\. Later is only for what this version leaves out/);
+});
