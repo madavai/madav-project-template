@@ -74,12 +74,14 @@ function plain(files, rule = RULE) {
   return shapeProblems(root).filter((p) => /JavaScript/.test(p)).map((p) => p.split(':')[0]).sort();
 }
 test('a project in TypeScript has no JavaScript in its product code', () => {
-  const wrong = ['apps/main/src/view.jsx', 'packages/core/src/sum.js', 'packages/core/test/sum.test.mjs', 'src/old.cjs'];
+  const wrong = ['apps/main/src/view.jsx', 'packages/core/src/sum.js', 'packages/core/src/tools/a.JS', 'packages/core/test/sum.test.mjs', 'src/old.cjs'];
   assert.deepEqual(plain([...wrong, 'src/index.ts', 'src/view.tsx', 'apps/helper/agent.py']), wrong);
+  assert.deepEqual(plain(['apps/phone/babel.config.js', 'apps/main/next.config.mjs']), [], 'the set-up file of a tool is not the product');
   assert.deepEqual(plain(['tools/gate.mjs', 'docs/pages/a.js', 'design/house-theme/a.js']), [], 'the small programs of the template are not the product');
 });
 test('what the owner said yes to stands on that line, and a project without the line is not held to it', () => {
   const files = ['apps/main/public/worker.js', 'apps/old/a.js', 'apps/old/deep/b.js', 'apps/older/c.js'];
+  for (const folder of ['apps/old', 'apps/old/', './apps/old/', 'apps/old/**']) assert.deepEqual(plain(files, `${RULE} Yes to \`${folder}\`.`), ['apps/main/public/worker.js', 'apps/older/c.js'], folder);
   assert.deepEqual(plain(files, `${RULE} Yes to \`apps/old/\` and \`apps/main/public/worker.js\`.`), ['apps/older/c.js']);
   assert.deepEqual(plain(files, '- Project type: small app'), []);
 });

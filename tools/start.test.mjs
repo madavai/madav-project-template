@@ -64,7 +64,8 @@ for (const [kind, files] of Object.entries(EXPECTED)) {
     }
     assert.equal(p.run('tools/gate.mjs', '--ci').status, 1, 'a fault put in is caught');
     // The rule on the language is written in, and held from the first day.
-    assert.equal(/^- Language: all product code is TypeScript/m.test(p.read('CLAUDE.md')), kind !== 'agent');
+    assert.equal(/^- Language: .*$/m.exec(p.read('CLAUDE.md'))?.[0],
+      kind === 'agent' ? undefined : "- Language: all product code is TypeScript, an agent's is Python. Another one only on the owner's yes: its paths then stand on this line.");
     if (kind !== 'agent') {
       fs.writeFileSync(path.join(p.root, path.dirname(files[1]), 'plain.js'), '');
       assert.match(p.run('tools/check-shape.mjs').stderr, /plain\.js: JavaScript in the product code/);

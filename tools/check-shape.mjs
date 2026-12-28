@@ -261,11 +261,12 @@ export function shapeProblems(root) {
   }
 
   // The language: a project whose settings say TypeScript has no JavaScript in its product code. The paths on that line are the owner's yes.
+  // The set-up file of a tool (babel.config.js) is not product code.
   const language = /^- Language: all product code is TypeScript\b.*$/m.exec(project);
   if (language) {
-    const agreed = [...language[0].matchAll(/`([^`]+)`/g)].map((m) => matcher(m[1].replace(/\/$/, '/**')));
-    const plain = (files ?? []).filter((f) => /\.(js|mjs|cjs|jsx)$/i.test(f) && !/^(tools|docs|design|\.claude|\.github)\//.test(f) && fs.existsSync(at(f)) && !agreed.some((t) => t.test(f)));
-    for (const f of plain.slice(0, 10)) problems.push(`${f}: JavaScript in the product code. Write it in TypeScript, or ask the owner and name its path on the line "Language" in CLAUDE.md.`);
+    const agreed = [...language[0].matchAll(/`([^`]+)`/g)].map((m) => m[1].replace(/^\.\//, '').replace(/\/$/, '')).flatMap((p) => [matcher(p), matcher(`${p}/**`)]);
+    const plain = (files ?? []).filter((f) => /\.(js|mjs|cjs|jsx)$/i.test(f) && !/^(tools|docs|design|\.claude|\.github)\//.test(f) && !/\.config\.\w+$/.test(f) && fs.existsSync(at(f)) && !agreed.some((t) => t.test(f)));
+    for (const f of plain.slice(0, 10)) problems.push(`${f}: JavaScript in the product code. Write it in TypeScript. Is it made by a tool, put it in .gitignore. Else ask the owner, and name its path in backticks on the line "Language" in CLAUDE.md.`);
   }
 
   // The House theme: the project's copy as it was taken in, and no colour written by hand in a screen.
