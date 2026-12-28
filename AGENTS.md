@@ -16,7 +16,7 @@ Read "Everyone", then your own role. The other roles' sections are not yours to 
 
 ## Everyone
 
-- The app tells each session at its start "The locks are on". It did not, or a repository was added since: they are off. Tell the owner or your coordinator, and run `node tools/gate.mjs --ci`.
+- The app tells you at your start "The locks are on". If not, or a repository was added since, they are off: tell the owner or your coordinator, run the set-up now, and the gate before you finish.
 - Start by reading the status file. `CLAUDE.md` names it.
 - After a compaction, read it again, check what is true now (your branch, the pull requests, the sessions named as running), and say in a few lines where things stand before doing anything else.
 - If it is not in the repository, it is not known. Never rely on an earlier chat or on a summary. No assumptions: a fact that is missing is checked or asked, never invented.
