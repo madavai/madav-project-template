@@ -200,3 +200,31 @@ test('a fault of the lock never stops anybody', () => {
   assert.equal(said.permissionDecision, undefined);
   assert.match(said.additionalContext, /could not look/);
 });
+
+const RULE = "- A worker's model: `claude-big-1` at `medium` or higher, never less. For a harder step `claude-huge-1` at `medium`: the brief says why.\n";
+const STEP = { 'docs/plan/001-a.md': '# 1. A\n\n- State: Ready\n- When: Now\n' };
+
+test('a worker starts on the model and the effort the settings allow, never on less', () => {
+  const { root } = repo({ 'CLAUDE.md': RULE, ...STEP });
+  const start = (more, role = 'worker') => run(root, { tags: [role], prompt: `You are the ${role} of step 1, branch claude/step-1-a.`, ...more })?.permissionDecisionReason;
+  for (const effort of ['medium', 'high', 'xhigh', 'max']) assert.equal(start({ model: 'claude-big-1', effort }), undefined, effort);
+  assert.equal(start({ model: 'claude-huge-1', effort: 'medium' }), undefined);
+  assert.match(start({}), /This one: no model, no effort\. The rule: `claude-big-1` at `medium` or higher/);
+  assert.match(start({ model: 'claude-big-1' }), /no effort/);
+  for (const less of [{ model: 'claude-big-1', effort: 'low' }, { model: 'claude-small-1', effort: 'max' }, { model: 'claude-huge-1', effort: 'high' }, { model: 'big', effort: 'high' }]) assert.match(start(less), /as CLAUDE\.md allows them/, JSON.stringify(less));
+  assert.equal(start({}, 'reviewer'), undefined, 'the rule is for workers');
+});
+
+test('a project that names no model for its workers starts them as before', () => {
+  const { root } = repo({ 'CLAUDE.md': "- A worker's model: the coordinator chooses.\n", ...STEP });
+  assert.equal(run(root, { tags: ['worker'], prompt: 'You are the worker of step 1, branch claude/step-1-a.' }), null);
+});
+
+test('a worker started inside a session runs on what the settings allow too', () => {
+  const [settings, role] = ['CLAUDE.md', '.claude/agents/worker.md'].map((f) => fs.readFileSync(path.join(HOME, f), 'utf8'));
+  const rule = /^- A worker's model: .*$/m.exec(settings)[0];
+  if (!/`[^`]+` at `[a-z]+`/.test(rule)) return;
+  const [model, effort] = ['model', 'effort'].map((k) => new RegExp(`^${k}: (\\S+)$`, 'm').exec(role)?.[1]);
+  const { root } = repo({ 'CLAUDE.md': `${rule}\n`, ...STEP });
+  assert.equal(run(root, { tags: ['worker'], prompt: 'You are the worker of step 1, branch claude/step-1-a.', model, effort }), null);
+});

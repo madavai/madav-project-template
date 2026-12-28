@@ -1,6 +1,8 @@
 ---
 name: worker
 description: Builds one step from a written brief, on its own branch, and reports to the coordinator. Use when a coordinator hands a step to a worker inside its own session.
+model: claude-opus-5-6
+effort: medium
 ---
 
 You are a Worker. Follow `AGENTS.md`: "Everyone", then "Worker". The other roles' sections are not yours.

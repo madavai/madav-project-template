@@ -28,7 +28,7 @@ What we build, and in which order: `docs/blueprint.md`. It says where each thing
 - Workers at once: 2. Work that one session can do needs no coordinator, worker or brief: a direct session talks to the owner and builds it.
 - Before a worker is started, its brief is written with the skill `write-brief`: it says how the start names the step by its number, the branch and the role.
 - A coordinator's model: the same as the coordinator it takes over from.
-- A worker's model: the coordinator chooses; the simpler model for a mechanical step.
+- A worker's model: `claude-opus-5-6` at `medium` or higher, never less. The harder the step, the higher the effort, or `claude-fable-5-2` at `medium`: the coordinator chooses, and the brief says which and why.
 - The link where the owner tries the app: (nothing to try yet)
 - Going live, where real users see it: only on the owner's yes, each time. What puts it live (a merge, a command): nothing yet
 

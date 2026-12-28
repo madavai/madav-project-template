@@ -2,7 +2,7 @@
 // The handover lock. A new coordinator starts only once the handover is on main (the skill handoff).
 // The app runs it before every create_session (.claude/settings.json, PreToolUse) with the call on its input. It answers:
 // - nothing, for a worker, a reviewer or another role, and for a coordinator whose handover is done;
-// - a refusal that asks for the role, when a start names none, and for a worker's branch and its step, when its start names none;
+// - a refusal that asks for the role, when a start names none, and for a worker's branch, its step and its model, when its start names none;
 // - a refusal that names what is missing and prints the skill's own steps;
 // - one line that says it could not look, when something in here goes wrong: the start goes through.
 // By hand: node tools/handover-lock.mjs --arrive   what a new coordinator compares before it accepts, however it was started.
@@ -164,6 +164,18 @@ function look(root, start) {
     + `The steps (${SKILL}):\n\n${steps[0].trim()}`;
 }
 
+// The setting "A worker's model" of CLAUDE.md is the one place that says it: `model` at `effort`, with "or higher" where more is allowed.
+const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
+function modelRefusal(root, call) {
+  const page = path.join(root, 'CLAUDE.md');
+  const rule = fs.existsSync(page) && /^- A worker's model: (.*)$/m.exec(fs.readFileSync(page, 'utf8').replace(/\r\n/g, '\n'))?.[1];
+  const allowed = [...(rule || '').matchAll(/`([^`]+)` at `([a-z]+)`( or higher)?/g)];
+  if (!allowed.length) return null;
+  const effort = EFFORTS.indexOf(call.effort);
+  const fits = allowed.some(([, model, least, more]) => call.model === model && (more ? effort >= EFFORTS.indexOf(least) : call.effort === least));
+  return fits ? null : `A worker's start names its model and its effort, as CLAUDE.md allows them. This one: ${call.model || 'no model'}, ${call.effort || 'no effort'}. The rule: ${rule}`;
+}
+
 export function answer(raw, root) {
   try {
     const call = JSON.parse(raw);
@@ -172,7 +184,7 @@ export function answer(raw, root) {
     if (start?.noRole) return { permissionDecision: 'deny', permissionDecisionReason: `This start names no role. Give it one as a tag, or as the first word of its title, and start it again: coordinator, ${ROLES.join(', ')}.` };
     if (start?.noBranch) return { permissionDecision: 'deny', permissionDecisionReason: "A worker's start names its branch, claude/step-<number>-<name>: one session, one step, one branch (tools/one-step.mjs). Name it and start again." };
     if (start?.said) {
-      const why = stepsRefusal(root, start);
+      const why = stepsRefusal(root, start) || modelRefusal(root, call.tool_input);
       return why ? { permissionDecision: 'deny', permissionDecisionReason: why } : null;
     }
     const why = start && look(root, start);

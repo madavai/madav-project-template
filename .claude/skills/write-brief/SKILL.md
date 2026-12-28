@@ -19,11 +19,13 @@ First line: "Step 12: Dark mode". Then which build the step belongs to, and its 
 4. **What not to do, and who else is in these files**: the parts to leave alone, and other sessions' open work on the same files.
 5. **The checks**: the targeted checks to run.
 6. **The report**: what the worker sends back.
+7. **The model**: which model and effort its worker runs on, by "A worker's model" in `CLAUDE.md`, and why when it is more than the least.
 
 Its worker is always a new session, never one that already built a step, and works on the branch `claude/step-<number>-<name>`, as `claude/step-12-dark-mode`, which the start names. Its pull request is titled "Step 12: Dark mode".
 A step that was merged and goes back to be mended gets a new worker and a new branch, with the same number: `claude/step-12-dark-mode-2`, then `-3`.
 A worker's commits on another branch, or after its step is merged, are refused (`tools/one-step.mjs`).
 Start its session with the tag `worker` (a reviewer's with `reviewer`): a start that names no role is refused.
+The start names the brief's `model` and `effort`: a worker's start without them, or with less than `CLAUDE.md` allows, is refused.
 Before the brief is final, ask the owner its open choices as selectable prompts.
 The start names the step, as "step 12": a worker with no step, or with one that is not Ready, is refused, and so is a step whose turn has not come. The step becomes Building.
 Once a step is merged and nothing reads its brief any more, delete the brief. It stays in git history.
