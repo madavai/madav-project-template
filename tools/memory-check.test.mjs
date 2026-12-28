@@ -90,9 +90,22 @@ test('a compaction by hand, or early while idle, says nothing about the size', (
 
 test('a full session is known at any size, also after a long tool', () => {
   const s = session();
-  s.add(answered(265000), { type: 'user', timestamp: '2026-01-01T12:39:00Z' }, compacted(267000, 'full', 'auto', '2026-01-01T12:40:00Z'), answered(180000));
+  s.add(answered(265000), { type: 'user', timestamp: '2026-01-01T12:39:00Z', message: { content: [{ type: 'tool_result', content: 'done' }] } }, compacted(267000, 'full', 'auto', '2026-01-01T12:40:00Z'), answered(180000));
   assert.equal(s.call()?.additionalContext.includes('handover is due'), false);
   assert.match(s.after(188000), /70% of 267,000.*handover is due/);
+});
+
+test('a waiting session that is woken by a message and then compacted was idle', () => {
+  const s = session();
+  s.add(answered(320000), { type: 'user', timestamp: '2026-01-01T12:39:50Z', message: { content: 'go on' } }, compacted(320000, 'woken', 'auto', '2026-01-01T12:40:00Z'));
+  assert.equal(s.after(230000), null);
+  assert.equal(s.start(NEW, { tags: ['worker'] }), null);
+});
+
+test('a handover that is due stays due when the session goes a little past its size', () => {
+  const s = session();
+  s.add(answered(366000), compacted(367000), answered(368000));
+  assert.match(s.call().additionalContext, /100% of 367,000.*handover is due/);
 });
 
 test('a size that the session has passed is not its size', () => {

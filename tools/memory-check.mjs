@@ -25,7 +25,7 @@ export function room(call, { tokens, limit }, env = process.env) {
   const size = Number(call.context_window?.context_window_size);
   if (!(size > 0)) throw new Error('the app does not say how large the context window is');
   const usual = Math.min(size, USUAL);
-  if (limit > 0 && tokens <= limit) return { window: Math.min(size, limit), sure: true };
+  if (limit > 0 && tokens <= limit * 1.1) return { window: Math.min(size, limit), sure: true };
   const said = /^(\d+(?:\.\d+)?)([kKmM]?)$/.exec(String(env.CLAUDE_CODE_AUTO_COMPACT_WINDOW ?? '').trim());
   if (said) return { window: Math.min(size, Math.max(100000, Number(said[1]) * ({ k: 1e3, m: 1e6 }[said[2].toLowerCase()] ?? 1))), sure: true };
   return tokens > USUAL || usual === size ? { window: size, sure: true } : { window: usual, sure: false };
@@ -47,7 +47,9 @@ export function look(file, was = {}) {
       rest = Buffer.concat([rest, part.subarray(0, n)]);
       const end = rest.lastIndexOf(10) + 1;   // a line that is still being written waits for the next look
       for (const line of rest.subarray(0, end).toString('utf8').split('\n')) {
-        const at = line.includes('"isSidechain":true') ? 0 : Date.parse(/"timestamp":"([^"]+)"/.exec(line)?.[1] ?? '') || 0;
+        // Work is an answer or what a tool gave back. A message that wakes a waiting session is not.
+        const work = /"type":"(?:assistant|tool_result)"/.test(line) || line.includes('compact_boundary');
+        const at = !work || line.includes('"isSidechain":true') ? 0 : Date.parse(/"timestamp":"([^"]+)"/.exec(line)?.[1] ?? '') || 0;
         const quiet = at && now.last ? at - now.last : Infinity;
         if (at) now.last = at;
         if (!line.includes('"usage"') && !line.includes('compact_boundary')) continue;
