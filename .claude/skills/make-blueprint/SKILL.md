@@ -44,8 +44,8 @@ A long discussion is never written down as a talk. What came out of it is kept, 
 4. **Show him the page** (the skill `status-report`), and read chapters 1 and 2 back to him in the chat.
 5. **"I agree with the blueprint. Start building."** Before these words nothing is built. After them:
    - write it down as a decision, with his words and the date;
-   - each step of stage 1 that is clear becomes agreed and Ready, with those same words, and gets `- When: Now`. The steps of stage 2 get `- When: Next`, all others stay for Later. One with an open question waits for its answer;
-   - build stage 1. Before stage 2 begins, ask its details, read them back, and go on when he says yes: then its steps are for Now, and those of stage 3 for Next.
+   - each step of stage 1 that is clear becomes agreed and Ready, with those same words, and gets `- When: Now`. The steps of every other stage of this version get `- When: Next`. Later is only for what this version leaves out: his page counts it as "Not part of the scope". One with an open question waits for its answer;
+   - build stage 1. Before stage 2 begins, ask its details, read them back, and go on when he says yes: then its steps are for Now.
 
 **A change later** goes to the same place, and the page follows. Chapter 2 changes only on his word.
 **A next version**: the old lines of chapter 2 move to `docs/history/`, and the new ones take their place. The numbers of the steps go on.

@@ -86,7 +86,7 @@ const WORD = '/*WORDMARK*/', MARK = '/*MARK*/';
 document.title = `${D.name}: blueprint and status`;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const n = (v) => v.toLocaleString('en-US');
-const plain = (h) => h.replace(/<[^>]*>/g, '');
+const plain = (h) => h.replace(/<\/(?:p|li|h\d|div|td|th)>/g, ' ').replace(/<[^>]*>/g, '').trim();
 const attr = (t) => t.replace(/"/g, '&quot;');
 const ic = (k) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-${k}"/></svg>`;
 const safe = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');

@@ -29,7 +29,7 @@ The top of a step says what is built. "How we got there", below it, says how tha
    Then read "What we agreed" back to him. It is agreed when he says yes: `- Agreed: <date>, "<his words>"`. If it changes later, it is read back and agreed anew.
 5. **Something big** is split into small steps with one `- Stage: <number>. <name>` line, as `- Stage: 1. The shop`. The stages are built in the order of their numbers, and the steps in a stage by theirs.
    A step that cannot be built before another says so: `- Waits for: <number>`. Show him the split before anything is built.
-6. **When**: Now, Next or Later, by his word. Without one: Later.
+6. **When**: Now (this stage), Next (a later stage of this version) or Later (not in this version), by his word. Without one: Later.
    **Does it fit?** Hold it against "It is finished when" and "Not in this version" in `docs/blueprint.md`. It fits, or nothing is set there: ask nothing.
    It is needed for none of those lines, or is something this version leaves out: say so, and ask once, as a selectable prompt:
    - **Later** (recommended, unless the last one below holds): the step waits, and this version stays as small as agreed.
