@@ -24,6 +24,7 @@ What he has already told you is not asked again. **Ask nothing else now.** These
 |---|---|
 | The short name | From the project's name on GitHub: `tools/start.mjs` takes it from there |
 | Workers at once | Two, as `CLAUDE.md` says |
+| The language | TypeScript for a small or a big project, Python for an agent. Another one only on his yes |
 | Where the checks run | GitHub's machines, as `.github/workflows/checks.yml` says |
 | The link where he tries the app | "(nothing to try yet)". Asked when there is a first build to try (the skill `merge-and-report`) |
 | What puts it in front of real users | "nothing yet". Asked before the first time (the skill `merge-and-report`) |
@@ -51,6 +52,7 @@ The skill `make-blueprint`: what is built, and in which order. Nothing is built 
   Write the screens' paths into "Screens" in the settings, and into `paths:` of `.claude/rules/house-theme.md`.
 - **An agent**: what it knows goes into `agent/`, never into `.claude/`, which holds the rules for building it. A tool that lets it change something is added only on the owner's yes.
 - **A product the starter's tools cannot build** (a phone app, another language) gets the tools it needs in their place. The folders, the front doors and a real check stay the same.
+  Another language needs his yes first: then name its paths on the line "Language" in the settings.
   Say so to the owner in one line. Take the versions from the current documentation, never from memory.
 - **It turns out bigger or smaller than he chose**: say so, and ask once whether to change it. Folders are changed with the skill `add-feature`.
 - **Protect `main`**: when he has agreed with the blueprint, ask him, once, to switch it on: a pull request is required, and so is the check named `checks`.

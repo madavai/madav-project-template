@@ -260,6 +260,14 @@ export function shapeProblems(root) {
     problems.push(...partProblems(at, files ?? [], holders));
   }
 
+  // The language: a project whose settings say TypeScript has no JavaScript in its product code. The paths on that line are the owner's yes.
+  const language = /^- Language: all product code is TypeScript\b.*$/m.exec(project);
+  if (language) {
+    const agreed = [...language[0].matchAll(/`([^`]+)`/g)].map((m) => matcher(m[1].replace(/\/$/, '/**')));
+    const plain = (files ?? []).filter((f) => /\.(js|mjs|cjs|jsx)$/i.test(f) && !/^(tools|docs|design|\.claude|\.github)\//.test(f) && fs.existsSync(at(f)) && !agreed.some((t) => t.test(f)));
+    for (const f of plain.slice(0, 10)) problems.push(`${f}: JavaScript in the product code. Write it in TypeScript, or ask the owner and name its path on the line "Language" in CLAUDE.md.`);
+  }
+
   // The House theme: the project's copy as it was taken in, and no colour written by hand in a screen.
   problems.push(...themeProblems(root));
   const screens = /^- Screens: (.+)$/m.exec(project);

@@ -50,6 +50,8 @@ export const KINDS = {
     checks: ['node tools/python.mjs agent.py --check'],
   },
 };
+// The rule on the language, for a project of product code. The shape check holds it. An agent project is Python as it is laid.
+const LANGUAGE = "- Language: all product code is TypeScript, an agent's is Python. Another one only on the owner's yes: its paths then stand on this line.";
 const NOTE = '> Not set up yet.';
 
 function files(dir, base = dir) {
@@ -82,7 +84,7 @@ export function start(root, kind, name) {
   if (taken.length) throw new Error(`Already here, and never written over: ${taken.join(', ')}`);
 
   // Everything is worked out first, so a fault leaves the project as it was.
-  claude = swap(claude, '- Project type: (not set)', `- Project type: ${choice.type}`, 'CLAUDE.md');
+  claude = swap(claude, '- Project type: (not set)', `- Project type: ${choice.type}${kind === 'agent' ? '' : `\n${LANGUAGE}`}`, 'CLAUDE.md');
   claude = swap(claude, "- A part's shape: (not set)", `- A part's shape: ${choice.shape}`, 'CLAUDE.md');
   claude = swap(claude, '- Targeted checks for one change: (not set)',
     Object.entries(choice.commands).map(([k, v]) => `- ${k}: ${v}`).join('\n'), 'CLAUDE.md');

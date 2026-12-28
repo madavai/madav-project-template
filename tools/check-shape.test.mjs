@@ -60,3 +60,26 @@ test('a big decision has its page, and the list names it', () => {
   assert.match(says({ 'docs/decisions.md': list, [page]: 'a line\n'.repeat(81) })[0], /81 lines; the budget is 80/);
   assert.deepEqual(says({ [page]: '# A project with a list of its own\n' }), []);
 });
+
+// The words tools/start.mjs writes into the settings of a new project.
+const RULE = "- Language: all product code is TypeScript, an agent's is Python. Another one only on the owner's yes: its paths then stand on this line.";
+function plain(files, rule = RULE) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shape-'));
+  made.push(root);
+  for (const [f, text] of Object.entries({ ...Object.fromEntries(files.map((x) => [x, ''])), 'CLAUDE.md': `@AGENTS.md\n\n${rule}\n` })) {
+    fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+    fs.writeFileSync(path.join(root, f), text);
+  }
+  execFileSync('git', ['init', '-q'], { cwd: root });
+  return shapeProblems(root).filter((p) => /JavaScript/.test(p)).map((p) => p.split(':')[0]).sort();
+}
+test('a project in TypeScript has no JavaScript in its product code', () => {
+  const wrong = ['apps/main/src/view.jsx', 'packages/core/src/sum.js', 'packages/core/test/sum.test.mjs', 'src/old.cjs'];
+  assert.deepEqual(plain([...wrong, 'src/index.ts', 'src/view.tsx', 'apps/helper/agent.py']), wrong);
+  assert.deepEqual(plain(['tools/gate.mjs', 'docs/pages/a.js', 'design/house-theme/a.js']), [], 'the small programs of the template are not the product');
+});
+test('what the owner said yes to stands on that line, and a project without the line is not held to it', () => {
+  const files = ['apps/main/public/worker.js', 'apps/old/a.js', 'apps/old/deep/b.js', 'apps/older/c.js'];
+  assert.deepEqual(plain(files, `${RULE} Yes to \`apps/old/\` and \`apps/main/public/worker.js\`.`), ['apps/older/c.js']);
+  assert.deepEqual(plain(files, '- Project type: small app'), []);
+});
