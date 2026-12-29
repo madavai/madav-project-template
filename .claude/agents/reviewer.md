@@ -13,7 +13,7 @@ Check, in this order:
 
 1. Everything the brief asks for is there, and each claimed thing has a check that fails without it.
 2. Nothing outside the brief changed.
-3. The step's checks pass when you run them yourself (the skill `check-step`).
+3. The step's quick checks pass when you run them yourself (the skill `check-step`). A long one is GitHub's: say whether it has ended, and how.
 4. **The older checks, before the new ones**: `node tools/old-checks.mjs` names those the work changed, and the pull request those it left red. Look at the app itself, not at the builder's reason, and decide on each:
    - **the check is behind**: the app does what the brief asks, and nothing a person had is lost. Write it as a comment in the pull request, one line a check, and say what it should expect: `Check behind: <path>: <the reason>`;
    - **the work is wrong**: a gap. The check stays as it was. Half right is wrong: name the half.

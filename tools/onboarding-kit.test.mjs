@@ -66,9 +66,14 @@ test('a stage of this version is never told to be for Later', () => {
   assert.match(said, /every other stage of this version get `- When: Next`\. Later is only for what this version leaves out/);
 });
 
-test('a long check is GitHub\'s, and every procedure that names checks says so', () => {
-  const skill = (s) => fs.readFileSync(path.join(root, '.claude/skills', s, 'SKILL.md'), 'utf8');
-  const rule = skill('check-step').split('## A check that takes longer than about ten minutes')[1] ?? '';
-  for (const part of ['It runs on GitHub, never in a session.', 'did not run exactly once', 'reads while GitHub runs', 'Never propose to make a repository public for this.']) assert.ok(rule.includes(part), part);
-  for (const s of ['write-brief', 'full-walk']) assert.ok(skill(s).includes('(the skill `check-step`, last part)'), s);
+test('a long check is GitHub\'s, none is lost on the way, and nothing merges before it has ended green', () => {
+  const at = (f) => fs.readFileSync(path.join(root, '.claude', f), 'utf8');
+  const rule = at('skills/check-step/SKILL.md').split('## A check that takes longer than about ten minutes')[1] ?? '';
+  for (const part of ['It runs on GitHub, split over several machines', 'no check is ever left out', '`if: always()`', 'counted against all the checks there were before the move', 'require that last job on `main`', 'marks its pull request ready when its quick checks pass',
+    'An older check stays as it is', 'started at once, without waiting for GitHub', '**Nothing merges** before the review has passed and every check on GitHub has ended green', 'tell the owner what a check would use', 'Never propose to make a repository public for this.']) assert.ok(rule.includes(part), part);
+  for (const s of ['write-brief', 'full-walk']) assert.ok(at(`skills/${s}/SKILL.md`).includes('(the skill `check-step`, last part)'), s);
+  assert.match(at('skills/merge-and-report/SKILL.md'), /\*\*Direct session\*\*: when the owner says the build is good, and every check of the pull request has ended green/);
+  assert.match(at('skills/merge-and-report/SKILL.md'), /checks are green on the very commit that is merged/);
+  assert.match(at('agents/reviewer.md'), /A long one is GitHub's: say whether it has ended/);
+  assert.match(fs.readFileSync(path.join(root, 'docs/onboarding-kit.html'), 'utf8'), /A check that takes long runs there on several machines at once/);
 });

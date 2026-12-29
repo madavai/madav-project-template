@@ -8,7 +8,7 @@ description: Deliver a checked build. Push the branch, open the pull request, me
 1. If the change makes `README.md` untrue (what the project is, how to try it, where things are), bring it up to date first.
    Then commit and push your branch, and open a pull request into `main`. Its title begins with the step it builds: "Step 12: Dark mode".
 2. Merge by your role (`AGENTS.md`):
-   - **Direct session**: when the owner says the build is good.
+   - **Direct session**: when the owner says the build is good, and every check of the pull request has ended green on the very commit that is merged.
    - **Coordinator**: once the review has passed (the `reviewer` role, or yourself where `CLAUDE.md` says so) and the pull request's checks are green on the very commit that is merged, without waiting for the owner. A builder's word that they are green is not enough: look. First check that no open pull request of another session touches the same files, and remove scratch files nothing reads.
    - **Worker**: never. Mark the pull request ready and report to the coordinator.
    **Going live is not merging.** What real users will see waits for the owner's yes, each time, for every role: say what goes live and whether it can be taken back.
