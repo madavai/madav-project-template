@@ -28,8 +28,8 @@ The gate (`tools/gate.mjs`) runs the fast checks again when you finish. Never go
 It runs on GitHub, split over several machines side by side. Sessions run the quick checks of what they changed. Until it has moved there, or when GitHub cannot run it, a session still runs it: no check is ever left out.
 
 - **Moving it there** is a step of its own, as soon as a check has grown that long: a workflow beside `.github/workflows/checks.yml`, for every pull request. The full walk goes the same way, but the session that needs it starts it, when `AGENTS.md` asks for it.
-  One last job always runs (`if: always()`) and adds the parts up. It is red when a check failed, was skipped, or did not run exactly once, counted against all the checks there were before the move. The reviewer compares the two counts.
-  Then ask the owner to require that last job on `main`, beside `checks`, and say where: the repository's Settings, then Branches. Until he has, a red one does not stop a merge by itself.
+  One last job always runs (`if: always()`) and adds the parts up. It is red when a check failed, was skipped, or did not run exactly once, counted against all the checks there were before the move and every one added since. The reviewer compares the two counts.
+  Then ask the owner to require that last job on `main`, beside `checks` (never the full walk's: it does not run for a pull request, and every merge would wait for it), and say where: the repository's Settings, then Branches. Until he has, a red one does not stop a merge by itself.
 - **The worker** marks its pull request ready when its quick checks pass, and says what still runs on GitHub. When something turns red there, it may run that one check in its session. An older check stays as it is, by point 4 above.
 - **The reviewer** is started at once, without waiting for GitHub, and says in its report whether the long checks have ended. One that turns red later goes back to it.
 - **Nothing merges** before the review has passed and every check on GitHub has ended green, both on the newest commit.
