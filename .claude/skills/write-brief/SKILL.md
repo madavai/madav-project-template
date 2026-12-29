@@ -17,7 +17,7 @@ First line: "Step 12: Dark mode". Then which build the step belongs to, and its 
 2. **What the owner will see**: where to look and what is new, point by point.
 3. **What to build**: the files and the parts, by name, where the skill `add-feature` said the feature lands. In a big project also the one page of `docs/reference/` it needs, and the page it keeps true.
 4. **What not to do, and who else is in these files**: the parts to leave alone, and other sessions' open work on the same files.
-5. **The checks**: the targeted checks to run.
+5. **The checks**: the quick checks to run, by name, and no more. A long one is named as GitHub's (the skill `check-step`, last part).
 6. **The report**: what the worker sends back.
 7. **The model**: which model and effort its worker runs on, by "A worker's model" in `CLAUDE.md`, and why when it is more than the least.
 

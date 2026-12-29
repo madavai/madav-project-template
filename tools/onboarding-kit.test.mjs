@@ -65,3 +65,10 @@ test('a stage of this version is never told to be for Later', () => {
   const said = fs.readFileSync(path.join(root, '.claude/skills/make-blueprint/SKILL.md'), 'utf8');
   assert.match(said, /every other stage of this version get `- When: Next`\. Later is only for what this version leaves out/);
 });
+
+test('a long check is GitHub\'s, and every procedure that names checks says so', () => {
+  const skill = (s) => fs.readFileSync(path.join(root, '.claude/skills', s, 'SKILL.md'), 'utf8');
+  const rule = skill('check-step').split('## A check that takes longer than about ten minutes')[1] ?? '';
+  for (const part of ['It runs on GitHub, never in a session.', 'did not run exactly once', 'reads while GitHub runs', 'Never propose to make a repository public for this.']) assert.ok(rule.includes(part), part);
+  for (const s of ['write-brief', 'full-walk']) assert.ok(skill(s).includes('(the skill `check-step`, last part)'), s);
+});

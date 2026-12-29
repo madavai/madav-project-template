@@ -5,7 +5,7 @@ description: Run the project's one full check of everything and deal with what i
 
 # The full walk
 
-1. Run the full walk `CLAUDE.md` names under "Commands", on the built result and on the published link if there is one.
+1. Run the full walk `CLAUDE.md` names under "Commands", on the built result and on the published link if there is one. One that takes long runs on GitHub (the skill `check-step`, last part).
 2. Fix what it finds, each fix checked with the skill `check-step`. In a coordinated build, report the findings to the coordinator.
 3. **Tidy the rules**, when a round closes: read `AGENTS.md`, `CLAUDE.md`, `.claude/` and the status files as one, and look for
    - two sentences that say opposite things;

@@ -1206,7 +1206,7 @@ details p { padding-bottom: var(--space-4); max-width: 46em; color: var(--text-2
     ['history', 'The memory check', 'After everything a session does', 'Measures how full the session’s memory is. At 60% the coordinator is told to bring the status page up to date. Its memory may be shortened once. In the round after that it is told at 70% to hand over, and again until it does. From then on no new worker can be started.'],
     ['hammer', 'The one-step lock', 'When a worker saves its work', 'Refuses a second step in the same session.'],
     ['eye', 'The older-checks lock', 'On every pull request', 'An agent may not change an older check to make its own work pass. If one was changed, removed or skipped, the work is held until somebody who did not build it has decided: is the check out of date, or is the work wrong?'],
-    ['git-merge', 'The check on GitHub', 'On every pull request', 'Runs everything again on a clean computer. If you protected your main version, nothing gets in while it fails.'],
+    ['git-merge', 'The check on GitHub', 'On every pull request', 'Runs everything again on a clean computer. A check that takes long runs only there, on several machines at once, so no session waits for it. If you protected your main version, nothing gets in while it fails.'],
     ['x', 'Never allowed', 'Always', 'Reading files with secrets, wiping whole folders by force, and overwriting the project’s history.'],
   ];
   $('#locks').innerHTML = LOCKS.map(([i, n, when, t]) => `<div class="row"><span class="icon">${ic(i)}</span><div><p class="name">${n}</p><p class="small">${when}</p><p class="sub">${t}</p></div></div>`).join('');

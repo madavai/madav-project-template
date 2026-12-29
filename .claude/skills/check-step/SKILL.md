@@ -22,3 +22,13 @@ description: Check one change or one step with the targeted checks of the part t
 
 If `CLAUDE.md` names no targeted check, say so and ask the coordinator or the owner. Never mark a step done without a check.
 The gate (`tools/gate.mjs`) runs the fast checks again when you finish. Never go around it.
+
+## A check that takes longer than about ten minutes
+
+It runs on GitHub, never in a session. Sessions run the quick checks of what they changed, and nothing more.
+
+- **Moving it there** is a step of its own, as soon as a check has grown that long: a workflow beside `.github/workflows/checks.yml`, for every pull request, split over several machines side by side.
+  One last job adds the parts up: it is red when a check failed, was skipped, or did not run exactly once. The full walk goes the same way, but is started by hand, when `AGENTS.md` asks for it.
+- **The worker** marks its pull request ready when its quick checks pass, and says what still runs on GitHub. What turns red there is its to mend.
+- **The reviewer** starts at once and reads while GitHub runs. Nothing merges before the review has passed and GitHub is green, both on the newest commit.
+- **A private repository** has a number of free minutes a month. After them it costs money, or the checks stop: tell the owner what it would use before you move a check. Never propose to make a repository public for this.
