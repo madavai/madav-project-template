@@ -1,0 +1,26 @@
+name: Auto-sync from template
+
+on:
+  schedule:
+    - cron: "17 * * * *"    # checks once an hour
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    if: github.repository != 'madavai/madav-project-template'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Pull in template changes
+        run: |
+          git config user.name "template-sync-bot"
+          git config user.email "template-sync-bot@users.noreply.github.com"
+          git remote add template https://github.com/madavai/madav-project-template.git
+          git fetch template main
+          git merge template/main --allow-unrelated-histories -X theirs --no-edit
+          git push
