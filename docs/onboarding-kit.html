@@ -334,7 +334,7 @@ section { padding-top: calc(var(--section-gap) * 2); }
 <li data-at=".claude/skills/add-feature/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>add-feature/SKILL.md</span></code><span class="what">decides where a new feature goes, before it is built</span></span></li>
 <li data-at=".claude/skills/write-brief/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>write-brief/SKILL.md</span></code><span class="what">writes the work order for a worker</span></span></li>
 <li data-at=".claude/skills/check-step/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>check-step/SKILL.md</span></code><span class="what">checks one step</span></span></li>
-<li data-at=".claude/skills/full-walk/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>full-walk/SKILL.md</span></code><span class="what">tries everything once, at the end of a round</span></span></li>
+<li data-at=".claude/skills/full-walk/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>full-walk/SKILL.md</span></code><span class="what">tries everything once, at the end of a stage or a round</span></span></li>
 <li data-at=".claude/skills/merge-and-report/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>merge-and-report/SKILL.md</span></code><span class="what">brings finished work in, and tells you</span></span></li>
 <li data-at=".claude/skills/status-report/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>status-report/SKILL.md</span></code><span class="what">keeps your status report true</span></span></li>
 <li data-at=".claude/skills/handoff/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>handoff/SKILL.md</span></code><span class="what">passes the work to a new session</span></span></li>
@@ -999,7 +999,7 @@ details p { padding-bottom: var(--space-4); max-width: 46em; color: var(--text-2
     ['hammer', 'Worker', 'Builds one step, on its own branch, in its own session.', ['Builds what its brief says', 'Runs the checks and reports'], ['Speaks to you', 'Brings in its own work', 'Changes an older check to pass', 'Takes a second step']],
     ['eye', 'Reviewer', 'Looks at work it did not build, with fresh eyes.', ['Reads the whole change', 'Tries every line of the step'], ['Changes anything itself', 'Reports matters of taste']],
     ['message-square', 'Capture session', 'Optional. For when you have many ideas at once.', ['Writes down one wish at a time', 'Asks what is unclear'], ['Builds']],
-    ['search', 'Walkthrough session', 'Optional. Walks through the whole product at the end of a round.', ['Tries everything once', 'Reports what it finds'], []],
+    ['search', 'Walkthrough session', 'Optional. Walks through the whole product at the end of a stage or a round.', ['Tries everything once', 'Reports what it finds'], []],
   ];
   $('#roles-out').innerHTML = ROLES.map(([i, n, s, yes, no]) => `<article class="card box role"><header><span class="icon">${ic(i)}</span><p class="name">${n}</p></header><p class="small">${s}</p><ul>${yes.map((x) => `<li class="yes">${ic('check')}<span>${x}</span></li>`).join('')}${no.map((x) => `<li class="no">${ic('x')}<span>Never: ${x.charAt(0).toLowerCase() + x.slice(1)}</span></li>`).join('')}</ul></article>`).join('');
 

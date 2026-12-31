@@ -84,6 +84,8 @@ test('a stage closes only on a full walk that passes, and a rule that lasts is n
   for (const part of ['nothing is red but what the owner has accepted by name', 'never explained away', 'the next stage does not begin', 'run the whole walk again']) assert.ok(skill('full-walk').includes(part), part);
   assert.match(skill('merge-and-report'), /When a round closes [^\n]*, on a full walk that passes/);
   assert.match(skill('merge-and-report'), /It is finished only on a full walk that passes\./);
-  assert.match(skill('handoff'), /\*\*A rule is no status\.\*\* What still holds after the next handover [^\n]* goes to a page of `docs\/reference\/`/);
+  assert.match(skill('handoff'), /\*\*A rule is no status\.\*\* What still holds after the next handover [^\n]* goes to a page of `docs\/reference\/`[^\n]*"Read first: `<that page>`"/);
+  for (const f of ['.claude/skills/handoff/SKILL.md', '.claude/after-compact.md', '.claude/skills/reference-pages/SKILL.md']) assert.match(at(f), /names under "Read first"/, f);
+  assert.match(at('AGENTS.md'), /^- Run the full walk before the session closes [^\n]* A stage or round closes only when it passes\.$/m);
   assert.match(at('docs/status.md'), /A rule that lasts stands in `docs\/reference\/` or `docs\/decisions\.md`, and is only named here\./);
 });

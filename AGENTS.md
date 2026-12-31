@@ -61,7 +61,7 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 - After every merge, give the complete list of what was completed.
 - End every finished piece of work with proposed next steps, as a selectable prompt. A coordinator does not: it builds on.
 - One session per step of a long build. Say when it is time for a new session, at a clean point.
-- Run the full walk once before the session closes (the skill `full-walk`), and fix what it finds.
+- Run the full walk before the session closes (the skill `full-walk`), and fix what it finds. A stage or round closes only when it passes.
 
 ## Coordinator
 
