@@ -1,6 +1,7 @@
 # Status
 
 Rewritten at every step, never added to. What it no longer needs moves to `docs/history/`.
+It says what is happening now. A rule that lasts stands in `docs/reference/` or `docs/decisions.md`, and is only named here.
 One file a build: a second build has its own, `docs/status-<build>.md`, with these same parts.
 It is for agents. The owner reads his own page, which takes "In one line" and "Waiting for the owner" from here (the skill `status-report`).
 

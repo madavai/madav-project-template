@@ -9,7 +9,7 @@ Three places, from short to detailed. Each thing stands in one of them only:
 
 1. `CLAUDE.md`, "Where things are": every part in one line. Every session reads it.
 2. A part's own `CLAUDE.md`: its short rules. Read when the part is worked on.
-3. `docs/reference/`: the details, one page a subject. Read only when the work needs it.
+3. `docs/reference/`: the details, one page a subject. Read only when the work needs it, but the one the status file names under "Read first": every coordinator reads that.
 
 **To find something**: open `docs/reference/README.md`, the overview with the list of pages. Open the one page you need, never the whole folder.
 
