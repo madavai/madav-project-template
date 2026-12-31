@@ -12,6 +12,8 @@ Before the first compaction it only says, at 60%, that the status file must be w
 
 1. Stop at a clean point: nothing of your own half done, and every finished step merged. Start no new step. Workers that are running carry on.
 2. Rewrite your own build's status file, never another's, so that it holds only what is in force: which build it is, who coordinates, what is merged, what is running (session, branch, pull request), what waits for the owner, and the questions waiting for their step.
+   **A rule is no status.** What still holds after the next handover (how a step is built or checked here, how the owner wants to be written to) goes to a page of `docs/reference/` that every coordinator reads first (the skill `reference-pages`), and the status file names that page.
+   A decision goes to `docs/decisions.md`, and in a small project, which has no such pages, the rule does too. So nothing has to be copied from one handover to the next, and nothing gets lost on the way.
    Make the status report anew with it, and update the owner's link (the skill `status-report`).
    Under "Who coordinates" stands your session (`session_...`). The short list stands under these headings, word for word. Where there is nothing, write "None.", also under "Running":
 

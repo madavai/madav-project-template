@@ -80,7 +80,7 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 - At 60% of its context window: brings the status file fully up to date and carries on, without asking. It may be compacted once, and carries on after it.
 - At 70% after that compaction, at once after a second: stops at the next clean point, starts the new coordinator itself and passes the build on (the skill `handoff`).
 - The owner is told of a handover in one short message, never asked. He starts the new session only where a session cannot.
-- When a section or round closes: has the full walk run once, then gives the complete list of what the section completed.
+- A stage or round closes only on a full walk that passes. A red one goes to the owner and is mended first; the next stage waits. Then: the complete list of what was completed.
 
 ## Worker
 
