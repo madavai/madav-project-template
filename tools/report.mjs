@@ -11,6 +11,8 @@ import { DIR, names, part, stages, steps } from './plan.mjs';
 export const REPORT = 'docs/status-report.html';
 const BLUEPRINT = 'docs/blueprint.md';
 const PAGES = 'docs/pages';
+const TALKS = 'docs/brainstorm';   // what the owner is still thinking about, one file a subject: pages to read too
+const talks = (root) => (fs.existsSync(path.join(root, TALKS)) ? fs.readdirSync(path.join(root, TALKS)) : []).filter((f) => f.endsWith('.md') && f !== 'README.md').sort();
 const LOOK = path.join(path.dirname(fileURLToPath(import.meta.url)), 'report');
 const NOTHING = /^(nothing|none|not set)( yet)?\.?$/i;
 
@@ -167,11 +169,11 @@ export function gather(root) {
       const page = /`?(docs\/adr\/[\w.-]+\.md)`?/.exec(m[3])?.[1];
       return { n: Number(m[1]), when: safe(m[2]), t: inline(m[3].replace(/\s*(?:See )?`?docs\/adr\/[\w.-]+\.md`?\.?/, '').trim()), more: page ? big(page) : '' };
     }).reverse(),
-    pages: (fs.existsSync(at(PAGES)) ? fs.readdirSync(at(PAGES)) : []).filter((f) => f.endsWith('.md')).sort().map((f) => {
-      const text = read(at(PAGES, f));
+    pages: [...(fs.existsSync(at(PAGES)) ? fs.readdirSync(at(PAGES)) : []).filter((f) => f.endsWith('.md')).sort().map((f) => [PAGES, f, '']), ...talks(root).map((f) => [TALKS, f, 'brainstorm-'])].map(([dir, f, mark]) => {
+      const text = read(at(dir, f));
       const [top, ...parts] = text.split(/^## /m);
       const kind = /^- Kind: (.+)$/m.exec(top)?.[1].trim() ?? 'Guide';
-      return { id: f.slice(0, -3), kind, t: safe(/^# (.+)$/m.exec(top)?.[1].trim() ?? f), sub: inline(top.replace(/^# .*$/m, '').replace(/^- Kind: .*$/m, '').trim().replace(/\s*\n\s*/g, ' ')), parts: parts.map((p) => [inline(p.split('\n')[0].trim()), blocks(p.split('\n').slice(1).join('\n'))]) };
+      return { id: mark + f.slice(0, -3), kind, t: safe(/^# (.+)$/m.exec(top)?.[1].trim() ?? f), sub: inline(top.replace(/^# .*$/m, '').replace(/^- Kind: .*$/m, '').trim().replace(/\s*\n\s*/g, ' ')), parts: parts.map((p) => [inline(p.split('\n')[0].trim()), blocks(p.split('\n').slice(1).join('\n'))]) };
     }),
   };
 }
@@ -206,6 +208,10 @@ export function reportProblems(root) {
   for (const f of fs.existsSync(path.join(root, PAGES)) ? fs.readdirSync(path.join(root, PAGES)) : []) {
     if (!/^[a-z0-9-]+\.md$/.test(f)) out.push(`${PAGES}/${f}: only pages to read stand here, as <name>.md in small letters`);
     else if (!/^# \S/.test(read(path.join(root, PAGES, f)))) out.push(`${PAGES}/${f}: its first line must be "# <title>"`);
+  }
+  for (const f of talks(root)) {
+    if (!/^[a-z0-9-]+\.md$/.test(f)) out.push(`${TALKS}/${f}: a subject is <name>.md in small letters`);
+    else if (!/^# \S/.test(read(path.join(root, TALKS, f)))) out.push(`${TALKS}/${f}: its first line must be "# <title>"`);
   }
   const file = path.join(root, REPORT);
   if (!fs.existsSync(file)) return steps(root).length ? [...out, `${REPORT} is missing: run node tools/report.mjs, and update the owner's link (the skill status-report)`] : out;

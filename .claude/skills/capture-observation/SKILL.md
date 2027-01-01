@@ -5,6 +5,7 @@ description: Write down a requirement, an observation, a change of mind or feedb
 
 # Write down what the owner wants
 
+While he is brainstorming a subject (`docs/brainstorm/` holds it as open), nothing of it becomes a step: the skill `brainstorm`.
 One step for one thing: `docs/plan/<number>-<name>.md`. `node tools/plan.mjs` shows the whole plan. The owner may say "card": he means a step.
 The program gives the number, once. It never changes and is never used again, so a step is never deleted: what is not wanted is Dropped. No other number, letter or code names it, anywhere.
 The top of a step says what is built. "How we got there", below it, says how that was agreed: for the owner to understand later, never to build from.

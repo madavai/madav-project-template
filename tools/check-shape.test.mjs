@@ -85,3 +85,26 @@ test('what the owner said yes to stands on that line, and a project without the 
   assert.deepEqual(plain(files, `${RULE} Yes to \`apps/old/\` and \`apps/main/public/worker.js\`.`), ['apps/older/c.js']);
   assert.deepEqual(plain(files, '- Project type: small app'), []);
 });
+
+test('a brainstorm keeps its notes short, and an open one is named in a status file', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shape-'));
+  made.push(root);
+  const write = (f, text) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), text); };
+  const said = () => shapeProblems(root).filter((p) => p.startsWith('docs/brainstorm/'));
+  const notes = (kind, more = '') => `# Brainstorm: the engine\n\n- Kind: Brainstorm, ${kind}\n${more}`;
+  write('CLAUDE.md', '@AGENTS.md\n');
+  write('docs/status.md', '# Status\n');
+  write('docs/brainstorm/README.md', 'a line\n'.repeat(400));   // the folder's own page is no subject
+  write('docs/brainstorm/engine/mock.js', 'a line\n'.repeat(400));   // and neither is a mock
+  write('docs/brainstorm/engine.md', notes('open'));
+  execFileSync('git', ['init', '-q'], { cwd: root });
+  assert.equal(said().length, 1);
+  assert.match(said()[0], /^docs\/brainstorm\/engine\.md is open, and no status file names it/);
+  write('docs/status.md', '# Status\n\n## Who coordinates\n\nRead first: `docs/brainstorm/engine.md`\n');
+  assert.deepEqual(said(), []);
+  write('docs/status.md', '# Status\n');
+  write('docs/brainstorm/engine.md', notes('drafted into the blueprint on 3 March 2026'));
+  assert.deepEqual(said(), [], 'a closed one stays in its folder, and no status file has to name it');
+  write('docs/brainstorm/engine.md', notes('drafted into the blueprint on 3 March 2026', 'a line\n'.repeat(148)));
+  assert.match(said()[0], /151 lines; the budget is 150/);
+});

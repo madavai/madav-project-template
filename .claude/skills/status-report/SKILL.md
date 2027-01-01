@@ -25,7 +25,7 @@ A capture session makes it anew with each step it writes; the owner's link stays
 | Work in progress | Steps that are Building |
 | Next steps | Every other step for Now, then for Next |
 | Not part of the scope | Steps that are Dropped, or for Later |
-| Pages to read | `docs/pages/<name>.md` |
+| Pages to read | `docs/pages/<name>.md`, and each subject he is brainstorming, `docs/brainstorm/<subject>.md` |
 
 So a wrong page is mended where it is written, never on the page. A long list of what is done gets a page of its own by itself.
 

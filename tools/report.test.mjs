@@ -265,3 +265,18 @@ test('the page can be kept as a file: whole, clean, and only where that is possi
   for (const [tag] of [...page.matchAll(/^<style.*>$/gm), ...page.slice(page.indexOf('<body>')).matchAll(/^<div\b[^>]*>/gm)]) assert.match(tag, /^<\w+ data-own/, tag);
   assert.deepEqual([page.match(/<\/body>/g).length, page.match(/<\/html>/g).length], [1, 1], 'who shows the page may add to its end, never into its code');
 });
+
+test('what the owner is brainstorming stands on his page, a subject each, and his page follows it', () => {
+  const notes = '# Brainstorm: the engine\n\n- Kind: Brainstorm, open\n\nWhat the engine should do.\n\n## What we think now\n\n- Two colours and a mood.\n';
+  const p = project({ [`${R}001-a.md`]: step(1, 'Search', 'Building', 'Now'), 'docs/pages/colours.md': '# The colours\n\nWhat each one says.\n', 'docs/brainstorm/README.md': '# Brainstorm\n\nWhat this folder is.\n', 'docs/brainstorm/engine.md': notes, 'docs/brainstorm/engine/index.html': '<p>a mock</p>' });
+  makeReport(p.root);
+  const pages = data(p.page()).pages;
+  assert.deepEqual(pages.map((x) => [x.id, x.kind, x.t]), [['colours', 'Guide', 'The colours'], ['brainstorm-engine', 'Brainstorm, open', 'Brainstorm: the engine']]);
+  assert.equal(pages[1].sub, 'What the engine should do.');
+  assert.match(pages[1].parts[0][1], /Two colours and a mood/);
+  assert.deepEqual(reportProblems(p.root), []);
+  p.put('docs/brainstorm/engine.md', notes.replace('Two colours', 'Three colours'));
+  assert.match(reportProblems(p.root)[0], /is behind what the project says/);
+  p.put('docs/brainstorm/The Engine.md', notes);
+  assert.match(reportProblems(p.root)[0], /docs\/brainstorm\/The Engine\.md: a subject is <name>\.md in small letters/);
+});

@@ -13,6 +13,7 @@ import { themeProblems } from './theme.mjs';
 export const BUDGET = {
   rulebook: { lines: 120, line: 200 },    // AGENTS.md
   project: { lines: 150, line: 300 },     // CLAUDE.md
+  brainstorm: { lines: 150, line: 300 },  // docs/brainstorm/<subject>.md, the notes of one subject
   status: { lines: 150, line: 300 },      // the status file CLAUDE.md names, and docs/status-<build>.md, one a build
   readme: { lines: 80, line: 300 },       // README.md, the page for a person
   decision: { lines: 80, line: 300 },     // docs/adr/*.md, one page a big decision
@@ -162,6 +163,13 @@ export function shapeProblems(root) {
     for (const part of ['Which build', 'Who coordinates', 'Running', 'Waiting for the owner']) {
       if (pages.size > 1 && !lines(text).includes(`## ${part}`)) problems.push(`${page}: the part "## ${part}" is missing`);
     }
+  }
+
+  // A brainstorm: its notes stay short, and an open one is named in a status file, so that a new session finds it.
+  for (const f of fs.existsSync(at('docs/brainstorm')) ? fs.readdirSync(at('docs/brainstorm')).filter((n) => n.endsWith('.md') && n !== 'README.md').sort() : []) {
+    const name = `docs/brainstorm/${f}`, text = read(at(name));
+    sized(problems, name, text, BUDGET.brainstorm);
+    if (/^- Kind: Brainstorm, open\s*$/m.test(text) && ![...pages].some((p) => read(at(p)).includes(name))) problems.push(`${name} is open, and no status file names it: write "Read first: \`${name}\`" under "Who coordinates".`);
   }
 
   // The decisions: a line each in one list, and a big one's page named there, so that no reason is lost or lies unseen.

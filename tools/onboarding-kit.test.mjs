@@ -89,3 +89,21 @@ test('a stage closes only on a full walk that passes, and a rule that lasts is n
   assert.match(at('AGENTS.md'), /^- Run the full walk before the session closes [^\n]* A stage or round closes only when it passes\.$/m);
   assert.match(at('docs/status.md'), /A rule that lasts stands in `docs\/reference\/` or `docs\/decisions\.md`, and is only named here\./);
 });
+
+test('a brainstorm has its own procedure and folder, and nothing of it is written down as agreed', () => {
+  const at = (f) => fs.readFileSync(path.join(root, f), 'utf8'), skill = (s) => at(`.claude/skills/${s}/SKILL.md`);
+  const said = skill('brainstorm');
+  for (const part of ['**Nothing goes into `docs/blueprint.md`, `docs/plan/` or `docs/decisions.md`** until he says "Draft the blueprint".', 'No step, no brief, no worker and no review', '`docs/brainstorm/<subject>.md`', '**It is the memory of the brainstorm: the chat is not.**',
+    '- Kind: Brainstorm, open', '**Rewritten after every round, never added to.**', '"Read first: `docs/brainstorm/<subject>.md`"', '**Advise and challenge.**', '**what goes into a mock is built a second time in the product.**', 'It is never product code',
+    'start the next session yourself', 'its tags hold `brainstorm`', 'from the notes, never from memory of the talk', '"- Kind: Brainstorm, drafted into the blueprint on <date>"']) assert.ok(said.includes(part), part);
+  // The form in the procedure is the one the shape check and his page read.
+  assert.match(said, /^# Brainstorm: [^\n]+\n\n- Kind: Brainstorm, open\n\n[^\n]+\n\n## Your words that hold\n\n## What we think now\n\n## Still open\n\n## Turned down, and why\n\n## The mock$/m);
+  assert.match(at('AGENTS.md'), /^- Capture first, or brainstorm while he is still thinking \(the skill `brainstorm`\)\. Build only after the owner says "start building"\.$/m);
+  assert.match(skill('make-blueprint'), /\*\*He is still thinking\*\* [^\n]*: the skill `brainstorm` comes first, and nothing is sorted into the chapters\./);
+  assert.match(skill('make-blueprint'), /Say 'I am brainstorming' if you are still thinking\./);
+  for (const s of ['start-project', 'capture-observation', 'record-decision']) assert.ok(skill(s).includes('the skill `brainstorm`'), s);
+  assert.ok(skill('status-report').includes('`docs/brainstorm/<subject>.md`'));
+  assert.ok(fs.existsSync(path.join(root, 'docs/brainstorm/README.md')));
+  for (const part of ['**"I am brainstorming"**', '| "I am brainstorming" |', '| "Draft the blueprint" |', '| `docs/brainstorm/` |']) assert.ok(at('README.md').includes(part), part);
+  for (const part of ["['I am brainstorming',", "['Draft the blueprint',", "['docs/brainstorm/', 'message-square', 'Your brainstorm',", 'Say <b>“I am brainstorming”</b> first']) assert.ok(kit.includes(part), part);
+});

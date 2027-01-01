@@ -46,6 +46,7 @@ Tell him in one line that you set it up now, then do all of it without stopping:
 
 ## Then the blueprint, at once
 
+He is still thinking: the skill `brainstorm` first, and the blueprint when he says "Draft the blueprint".
 The skill `make-blueprint`: what is built, and in which order. Nothing is built before the owner agrees with it. What it says settles the rest, before the first step is built:
 
 - **Anything with a screen**: take the Madav House Theme in with the skill `update-theme`, before any screen is built.
