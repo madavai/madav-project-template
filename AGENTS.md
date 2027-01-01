@@ -54,7 +54,7 @@ Direct sessions, coordinators, the capture session and the walkthrough session s
 
 ## Direct session
 
-- Capture first. Build only after the owner says "start building".
+- Capture first, or brainstorm while he is still thinking (the skill `brainstorm`). Build only after the owner says "start building".
 - With no coordinator, the status report is yours: the skill `status-report`, before your first step and after every one.
 - Finish and check a build without waiting or asking. Push it, publish it, and say where to look.
 - Merge when the owner says the build is good (the skill `merge-and-report`).

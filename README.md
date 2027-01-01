@@ -1,7 +1,6 @@
 # Madav project template
 
-The starting point for every Madav project. You bring the idea. Claude does the building, and this template makes sure it works in an organised way.
-You do not need to read code.
+The starting point for every Madav project. You bring the idea. Claude does the building, and this template makes sure it works in an organised way. You do not need to read code.
 
 <a href="https://madavai.github.io/madav-project-template/onboarding-kit.html#top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.webp"><img alt="You say what you want, the project writes it down, agents build it." src="docs/readme/hero-light.webp"></picture></a>
 
@@ -25,7 +24,7 @@ Have ready: a GitHub account that may open this template, and a Claude account t
 1. Press **Use this template** at the top of this page, then **Create a new repository**. Choose Private. Never build in the template itself.
 2. Open your new project in a Claude Code session, and choose that one repository alone. With a second one in the session, the locks that run by themselves are off.
 3. Say **"start project"** and answer two questions: your first name, and whether you build something small, something big or an agent. The session sets up the rest.
-4. Talk freely about what you want. The session sorts it into the six chapters of your blueprint: what it is, when it is finished, how it works, what is decided, the plan, and what is still open.
+4. Talk freely about what you want. The session sorts it into the six chapters of your blueprint. Still thinking? Say **"I am brainstorming"**: nothing is fixed, and your ideas are kept by subject in `docs/brainstorm/`.
 5. Say **"I agree with the blueprint. Start building."**
 
 Your project then gets a page of its own in place of this one. Some folders appear only later: see [when each folder appears](https://madavai.github.io/madav-project-template/onboarding-kit.html#when-folders-appear).
@@ -53,7 +52,8 @@ Not sure? Choose small. It can grow later. [See every folder each one gets](http
 | You say | What happens |
 |---|---|
 | "Write this down: I want …" | Your wish becomes a step of the plan, and you get its number. That number never changes, and everybody uses it |
-| "Draft what we discussed" | The whole talk is sorted into the blueprint, each decision with its reason, and you hear what is still missing |
+| "I am brainstorming" | Nothing is decided while you think. Your ideas are kept by subject in `docs/brainstorm/`, with a mock to try if you ask |
+| "Draft the blueprint" | Your brainstorm is sorted into the blueprint, and only what you approve stands in it. "Draft what we discussed" does the same for one long talk |
 | "Start building" | The steps you agreed to are built, in the order of the plan. Before that, nothing is |
 | "You are the coordinator of this build" | For a big build: this session plans it and starts workers |
 | "Status" | Your page is brought up to date: what waits for you, what is done, what is being built and what comes next |
@@ -61,8 +61,7 @@ Not sure? Choose small. It can grow later. [See every folder each one gets](http
 | "I want a review" | A coordinator pauses and shows you where things stand |
 | "Update the rules" | Your project gets the newest version of this template's rules |
 
-Every message to you starts with your first name. If it is missing, say: "Read `AGENTS.md` and the status file again, then say your role."
-You decide what is built, whether it is right, and what goes live. Never put a password or a key in the chat.
+Every message to you starts with your first name. If it is missing, say: "Read `AGENTS.md` and the status file again, then say your role." You decide what is built, whether it is right, and what goes live. Never put a password or a key in the chat.
 
 ## Where things are
 
@@ -72,6 +71,7 @@ You decide what is built, whether it is right, and what goes live. Never put a p
 | `CLAUDE.md` | The settings of one project |
 | `docs/` | **The blueprint**, `docs/blueprint.md`, every decision in one line, and **your page**, `docs/status-report.html`. In a big project also the details, in `docs/reference/`: one page a subject, opened only when needed |
 | `docs/plan/` | **The plan: what to build.** A small file for each numbered step, such as step 12, "Dark mode". Somebody builds it, and you try it |
+| `docs/brainstorm/` | **What you are still thinking about.** One file a subject, kept for good. Nothing in it is agreed or built |
 | `docs/adr/` | **Decision pages (ADRs): why.** A choice that is hard to undo or took a long discussion, with its reasons. Nothing is built from it |
 | `.claude/` | Step-by-step procedures, ready-made roles, and what is allowed |
 | `tools/` | The checks and locks that run by themselves, and the first folders of a new project |

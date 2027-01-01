@@ -228,3 +228,11 @@ test('a worker started inside a session runs on what the settings allow too', ()
   const { root } = repo({ 'CLAUDE.md': `${rule}\n`, ...STEP });
   assert.equal(run(root, { tags: ['worker'], prompt: 'You are the worker of step 1, branch claude/step-1-a.', model, effort }), null);
 });
+
+test('a brainstorm starts its next session under its own name', () => {
+  const { root } = repo(done);
+  const carry = 'Carry on the brainstorm of the engine. Read docs/status.md and docs/brainstorm/engine.md. You are the session he talks to.';
+  assert.equal(run(root, { title: 'The engine', tags: ['brainstorm'], prompt: carry }), null);
+  assert.equal(run(root, { title: 'Brainstorm: the engine', prompt: carry }), null);
+  assert.match(run(root, { title: 'The engine', prompt: carry }).permissionDecisionReason, /names no role[^\n]*brainstorm/);
+});

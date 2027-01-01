@@ -6,6 +6,7 @@ description: Write down what was decided or agreed, with the reason, so that no 
 # Write down what was agreed
 
 A chat is not kept. What is not in a file, the next session does not know.
+While he is brainstorming, his firm words stand in the notes of the subject, and become decisions when the blueprint is drafted (the skill `brainstorm`).
 
 1. **Look first**: read `docs/decisions.md`. Is it decided already, say so and open its page. It is changed only on the owner's word.
 2. **What kind is it?** A long talk often holds several, and each goes to its own place:

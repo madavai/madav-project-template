@@ -89,3 +89,30 @@ test('a stage closes only on a full walk that passes, and a rule that lasts is n
   assert.match(at('AGENTS.md'), /^- Run the full walk before the session closes [^\n]* A stage or round closes only when it passes\.$/m);
   assert.match(at('docs/status.md'), /A rule that lasts stands in `docs\/reference\/` or `docs\/decisions\.md`, and is only named here\./);
 });
+
+test('a brainstorm has its own procedure and folder, and nothing of it is written down as agreed', () => {
+  const at = (f) => fs.readFileSync(path.join(root, f), 'utf8'), skill = (s) => at(`.claude/skills/${s}/SKILL.md`);
+  const said = skill('brainstorm');
+  for (const part of ['**Nothing goes into `docs/blueprint.md`, `docs/plan/` or `docs/decisions.md`** until he says "Draft the blueprint".', 'No step, no brief, no worker and no review', '`docs/brainstorm/<subject>.md`', '**It is the memory of the brainstorm: the chat is not.**',
+    '- Kind: Brainstorm, open', '**Rewritten after every round, never added to.**', '"Read first: `docs/brainstorm/<subject>.md`"', '**Advise and challenge.**', '**what goes into a mock is built a second time in the product.**', 'It is never product code',
+    'start the next session yourself', 'its tags hold `brainstorm`', 'from the notes, never from memory of the talk', '"- Kind: Brainstorm, drafted into the blueprint on <date>"',
+    'ask once, as a selectable prompt. Never write a thought down as if it were agreed.', 'Your advice is never his decision.', 'It stands beside its notes, in `docs/brainstorm/<subject>/`', 'Only an open subject is drafted',
+    '**Ask what goes in, as a selectable prompt, and wait.** Only what he says yes to is sorted.', 'Nothing is written into the blueprint, the plan or the decisions before his answer.', 'becomes a decision on his yes',
+    '**A coordinator** hands over by the skill `handoff`, as ever', 'Never a second session beside it.']) assert.ok(said.includes(part), part);
+  assert.match(said, /^description: [^\n]*"I am brainstorming"[^\n]*"I am still thinking"/m, 'the words that call the procedure');
+  assert.match(skill('make-blueprint'), /^description: [^\n]*"draft the blueprint"/m);
+  assert.match(skill('make-blueprint'), /sort from its notes in `docs\/brainstorm\/`, never from memory of the talk/);
+  assert.equal(kit.split('["docs/brainstorm/", "what you are still thinking about"]').length - 1, 3, 'in the folders of each kind of project');
+  assert.ok(kit.includes('<code>docs/brainstorm/</code> <code>docs/status-report.html</code>'), 'among the folders of the first minute');
+  assert.ok(at('README.md').includes('only what you approve stands in it. "Draft what we discussed"'));
+  // The form in the procedure is the one the shape check and his page read.
+  assert.match(said, /^# Brainstorm: [^\n]+\n\n- Kind: Brainstorm, open\n\n[^\n]+\n\n## Your words that hold\n\n## What we think now\n\n## Still open\n\n## Turned down, and why\n\n## The mock$/m);
+  assert.match(at('AGENTS.md'), /^- Capture first, or brainstorm while he is still thinking \(the skill `brainstorm`\)\. Build only after the owner says "start building"\.$/m);
+  assert.match(skill('make-blueprint'), /\*\*He is still thinking\*\* [^\n]*: the skill `brainstorm` comes first, and nothing is sorted into the chapters\./);
+  assert.match(skill('make-blueprint'), /Say 'I am brainstorming' if you are still thinking\./);
+  for (const s of ['start-project', 'capture-observation', 'record-decision']) assert.ok(skill(s).includes('the skill `brainstorm`'), s);
+  assert.ok(skill('status-report').includes('`docs/brainstorm/<subject>.md`'));
+  assert.ok(fs.existsSync(path.join(root, 'docs/brainstorm/README.md')));
+  for (const part of ['**"I am brainstorming"**', '| "I am brainstorming" |', '| "Draft the blueprint" |', '| `docs/brainstorm/` |']) assert.ok(at('README.md').includes(part), part);
+  for (const part of ["['I am brainstorming',", "['Draft the blueprint',", "['docs/brainstorm/', 'message-square', 'Your brainstorm',", 'Say <b>“I am brainstorming”</b> first']) assert.ok(kit.includes(part), part);
+});

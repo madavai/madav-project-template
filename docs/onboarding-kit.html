@@ -268,7 +268,7 @@ section { padding-top: calc(var(--section-gap) * 2); }
       <li><div><p class="name">Open your copy in Claude</p><p class="sub">Start a new Claude Code session and choose your new project, that one alone. With a second project in the same session, the locks that run by themselves are off. The session reads the rules by itself.</p></div></li>
       <li><div><p class="name">Say the first two words</p><button class="say box press" data-copy="start project"><span>start project</span><svg><use href="#i-copy"/></svg></button></div></li>
       <li><div><p class="name">Answer two questions</p><p class="sub">What is your first name, so that every message can start with it? And what are you building: something small, something big or an AI agent? The session sets up the rest by itself, and you can change it later.</p></div></li>
-      <li><div><p class="name">Make the blueprint together</p><p class="sub">Talk freely. The session puts each thing you say into one of <a href="#blueprint">six chapters</a> and asks what is missing: what it is, when it is finished, how it works, what is decided, the plan, and what is still open. When it is right, say:</p><button class="say box press" data-copy="I agree with the blueprint. Start building."><span>I agree with the blueprint. Start building.</span><svg><use href="#i-copy"/></svg></button></div></li>
+      <li><div><p class="name">Make the blueprint together</p><p class="sub">Talk freely. The session puts each thing you say into one of <a href="#blueprint">six chapters</a> and asks what is missing: what it is, when it is finished, how it works, what is decided, the plan, and what is still open. Still thinking? Say <b>“I am brainstorming”</b> first: nothing is fixed, and your ideas are kept by subject in <code>docs/brainstorm/</code>. When it is right, say:</p><button class="say box press" data-copy="I agree with the blueprint. Start building."><span>I agree with the blueprint. Start building.</span><svg><use href="#i-copy"/></svg></button></div></li>
       <li><div><p class="name">Protect your main version</p><p class="sub">When you have agreed with the blueprint, the session tells you where to press in GitHub's settings. After that, nothing joins your project without passing its checks. On a private project GitHub may need a paid plan for this. Without it, everything else still works.</p></div></li>
     </ol>
     <div class="note"><svg><use href="#i-circle-help"/></svg><p><b>Do you already have a project?</b> Open it in Claude and say “Adopt the template from madavai/madav-project-template”. Your product stays as it is. It only takes in the way of working.</p></div>
@@ -317,6 +317,9 @@ section { padding-top: calc(var(--section-gap) * 2); }
 <li data-at="docs/plan/.gitkeep"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>.gitkeep</span></code><span class="what">keeps the folder in place while it is empty</span></span></li>
 </ul></details></li>
 <li data-at="docs/decisions.md"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>decisions.md</span></code><span class="what">what you decided, one line each</span></span></li>
+<li data-at="docs/brainstorm/"><details open><summary><span class="r" style="--d:1"><code><svg><use href="#i-folder-open"/></svg><span>brainstorm/</span></code><span class="what">what you are still thinking about, one file a subject</span></span></summary><ul>
+<li data-at="docs/brainstorm/README.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>README.md</span></code><span class="what">what this folder is for</span></span></li>
+</ul></details></li>
 <li data-at="docs/materials/"><details open><summary><span class="r" style="--d:1"><code><svg><use href="#i-folder-open"/></svg><span>materials/</span></code><span class="what">files and screenshots you give</span></span></summary><ul>
 <li data-at="docs/materials/README.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>README.md</span></code><span class="what">how these files are named</span></span></li>
 </ul></details></li>
@@ -325,12 +328,13 @@ section { padding-top: calc(var(--section-gap) * 2); }
 <li data-at="docs/.nojekyll"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>.nojekyll</span></code><span class="what">set-up file for this guide’s web page</span></span></li>
 </ul></details></li>
 <li data-at=".claude/" class="part"><details open data-main><summary><span class="r" style="--d:0"><code><svg><use href="#i-folder-open"/></svg><span>.claude/</span></code><span class="what"><b>How the agents work</b> <span class="chip">For the agents</span></span></span></summary><ul>
-<li data-at=".claude/skills/"><details open><summary><span class="r" style="--d:1"><code><svg><use href="#i-folder-open"/></svg><span>skills/</span></code><span class="what">step-by-step procedures, 15 of them</span></span></summary><ul>
+<li data-at=".claude/skills/"><details open><summary><span class="r" style="--d:1"><code><svg><use href="#i-folder-open"/></svg><span>skills/</span></code><span class="what">step-by-step procedures, 16 of them</span></span></summary><ul>
 <li data-at=".claude/skills/start-project/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>start-project/SKILL.md</span></code><span class="what">sets up a new project</span></span></li>
 <li data-at=".claude/skills/adopt-template/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>adopt-template/SKILL.md</span></code><span class="what">brings a project you already have under these rules</span></span></li>
 <li data-at=".claude/skills/capture-observation/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>capture-observation/SKILL.md</span></code><span class="what">writes your wish into the plan</span></span></li>
 <li data-at=".claude/skills/make-blueprint/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>make-blueprint/SKILL.md</span></code><span class="what">makes the blueprint with you, and sorts your talk into it</span></span></li>
 <li data-at=".claude/skills/record-decision/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>record-decision/SKILL.md</span></code><span class="what">writes down what was decided, and why</span></span></li>
+<li data-at=".claude/skills/brainstorm/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>brainstorm/SKILL.md</span></code><span class="what">thinks with you before anything is decided, and keeps your ideas</span></span></li>
 <li data-at=".claude/skills/add-feature/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>add-feature/SKILL.md</span></code><span class="what">decides where a new feature goes, before it is built</span></span></li>
 <li data-at=".claude/skills/write-brief/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>write-brief/SKILL.md</span></code><span class="what">writes the work order for a worker</span></span></li>
 <li data-at=".claude/skills/check-step/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>check-step/SKILL.md</span></code><span class="what">checks one step</span></span></li>
@@ -535,6 +539,7 @@ section { padding-top: calc(var(--section-gap) * 2); }
    ["docs/plan/<step>.md", "one for each step", "later"],
    ["docs/decisions.md", "what you decided, in short"],
    ["docs/adr/", "big decisions, with reasons", "later"],
+   ["docs/brainstorm/", "what you are still thinking about"],
    ["docs/materials/", "files you give"],
    ["docs/status-report.html", "<b>your page</b>: where everything stands"],
    ["docs/pages/<name>.md", "a page you asked to read", "later"],
@@ -580,6 +585,7 @@ section { padding-top: calc(var(--section-gap) * 2); }
    ["docs/plan/<step>.md", "one for each step", "later"],
    ["docs/decisions.md", "what you decided, in short"],
    ["docs/adr/", "big decisions, with reasons", "later"],
+   ["docs/brainstorm/", "what you are still thinking about"],
    ["docs/materials/", "files you give"],
    ["docs/status-report.html", "<b>your page</b>: where everything stands"],
    ["docs/pages/<name>.md", "a page you asked to read", "later"],
@@ -623,6 +629,7 @@ section { padding-top: calc(var(--section-gap) * 2); }
    ["docs/plan/<step>.md", "one for each step", "later"],
    ["docs/decisions.md", "what you decided, in short"],
    ["docs/adr/", "big decisions, with reasons", "later"],
+   ["docs/brainstorm/", "what you are still thinking about"],
    ["docs/materials/", "files you give"],
    ["docs/status-report.html", "<b>your page</b>: where everything stands"],
    ["docs/pages/<name>.md", "a page you asked to read", "later"],
@@ -723,7 +730,7 @@ section { padding-top: calc(var(--section-gap) * 2); }
     <h3 id="when-folders-appear">When does each folder appear?</h3>
     <p>You will not see all of them at once. Some come only when your project needs them, so a small project stays clean.</p>
     <div class="grid">
-      <div class="card box"><p class="name">1. When you make your copy</p><p class="small">Every project has these from the first minute: the rulebook, the settings, the checks, your status report, and an empty blueprint.</p><p class="small"><code>docs/blueprint.md</code> <code>docs/plan/</code> <code>docs/decisions.md</code> <code>docs/status-report.html</code></p></div>
+      <div class="card box"><p class="name">1. When you make your copy</p><p class="small">Every project has these from the first minute: the rulebook, the settings, the checks, your status report, and an empty blueprint.</p><p class="small"><code>docs/blueprint.md</code> <code>docs/plan/</code> <code>docs/decisions.md</code> <code>docs/brainstorm/</code> <code>docs/status-report.html</code></p></div>
       <div class="card box"><p class="name">2. When you say “start project”</p><p class="small">The session asks what you are building and lays the folders that fit. Then you make the blueprint together.</p><p class="small"><b>Small:</b> <code>src/</code> <code>tests/</code></p><p class="small"><b>Big:</b> <code>apps/</code> <code>packages/</code> <code>docs/reference/</code></p><p class="small"><b>Agent:</b> <code>agent/</code></p></div>
       <div class="card box"><p class="name">3. When it is first needed</p><p class="small"><code>docs/adr/</code> with your first big decision.</p><p class="small"><code>docs/briefs/</code> when the first worker gets a step.</p><p class="small"><code>docs/history/</code> at the first handover.</p><p class="small"><code>design/house-theme/</code> when your project has a screen.</p></div>
     </div>
@@ -1007,6 +1014,8 @@ details p { padding-bottom: var(--space-4); max-width: 46em; color: var(--text-2
   const SAYS = [
     ['Write this down: I want …', 'Your wish becomes a step, and you get its number. No number means it was not saved.'],
     ['Start building', 'The steps you agreed to are built, in the order of the plan. Before these words, nothing is.'],
+    ['I am brainstorming', 'Nothing is decided while you think. Your ideas are kept by subject, with a mock to try if you ask. Nothing goes into the blueprint or the plan.'],
+    ['Draft the blueprint', 'Your brainstorm is sorted into the six chapters of your blueprint. Only what you approve stands in it.'],
     ['Draft what we discussed', 'A whole talk is sorted into the six chapters of your blueprint, and you hear what is still missing.'],
     ['Write down what we agreed', 'After a long discussion: each wish becomes a step, and each decision is kept with its reason.'],
     ['You are the coordinator of this build', 'For a big build. This session now plans and starts workers for you.'],
@@ -1031,6 +1040,7 @@ details p { padding-bottom: var(--space-4); max-width: 46em; color: var(--text-2
     ['What you want', [
       ['docs/blueprint.md', 'compass', 'The blueprint', 'What you build, in six chapters. Each chapter says what it is about, what to write there, and what belongs elsewhere, so every session sorts your words the same way.', 'Everyone who plans or builds', 'An agent, in your words'],
       ['docs/plan/', 'clipboard-list', 'The plan', 'One small file for each step, with its number. The top says what you agreed and how to tell it is right. Below stands how you got there, for you to understand later.', 'You, the coordinator, and the worker and reviewer of that step', 'The agent you talk to. A worker never does.'],
+      ['docs/brainstorm/', 'message-square', 'Your brainstorm', 'What you are still thinking about: one file a subject, kept for good, so you can go back to it. Nothing in it is agreed, and nothing is built from it. A mock to try stands beside it.', 'You, and the session you think with', 'The session you talk to, after every round of ideas'],
       ['docs/materials/', 'folder', 'What you hand over', 'Screenshots, examples and files, named after their step.', 'Whoever works on that step', 'The agent you gave it to'],
     ]],
     ['Where things stand', [

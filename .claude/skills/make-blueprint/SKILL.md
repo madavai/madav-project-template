@@ -1,6 +1,6 @@
 ---
 name: make-blueprint
-description: Make the blueprint with the owner, what is built and in which order, in the same six chapters in every project, and sort his requirements and discussions into them. Use at the start of a project, for a next version, when he talks freely about what he wants, when he says "make a blueprint", "draft what we discussed" or "I agree with the blueprint", and when he hands over a plan he wrote elsewhere. Nothing of the product is built.
+description: Make the blueprint with the owner, what is built and in which order, in the same six chapters in every project, and sort his requirements and discussions into them. Use at the start of a project, for a next version, when he talks freely about what he wants, when he says "make a blueprint", "draft the blueprint", "draft what we discussed" or "I agree with the blueprint", and when he hands over a plan he wrote elsewhere. Nothing of the product is built.
 ---
 
 # Make the blueprint
@@ -8,10 +8,13 @@ description: Make the blueprint with the owner, what is built and in which order
 `docs/blueprint.md` has six chapters. **Read it whole first**: it says for each chapter what it is about, what to write there, and what goes elsewhere. Never another order, another chapter or a document of your own.
 `CLAUDE.md` still says "Not set up yet": the two questions of the skill `start-project` come first. They take a minute, and without them the checks of a filled project stay red.
 Each thing is written once, in the place its chapter names, and `node tools/report.mjs` makes the page he reads.
+**He is still thinking** (he says "I am brainstorming", asks for ideas or a mock, or you are not sure): the skill `brainstorm` comes first, and nothing is sorted into the chapters.
+When he says "Draft the blueprint", sort from its notes in `docs/brainstorm/`, never from memory of the talk.
 
 ## He talks, and you sort
 
-He may talk in any order, about several things at once. Take his words apart, and put each piece where it belongs the same turn:
+He may talk in any order, about several things at once. Take his words apart, and put each piece where it belongs the same turn.
+Before the first piece is written, tell him in one line: "I write this into your blueprint. Say 'I am brainstorming' if you are still thinking."
 
 | He says something like | It is | It goes to |
 |---|---|---|

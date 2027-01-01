@@ -20,7 +20,7 @@ const DIRS = ['Decided for the owner since the last handover', 'Faults found sin
 const SECONDS = 40;   // for everything git does; the app itself stops waiting at the hook's timeout
 
 // Nobody's role is guessed from how a message is worded: every start says it, as a tag or as the first word of its title.
-const ROLES = ['worker', 'reviewer', 'capture', 'walkthrough', 'checker'];
+const ROLES = ['worker', 'reviewer', 'capture', 'walkthrough', 'checker', 'brainstorm'];
 const TAKES_OVER = /^\W*(?:please |now )?(?:take|taking) over\b/i;
 const SAYS_ONE = /^\W*(?:(?:please |now )?(?:take|taking) over\b[^.\n]{0,80}?\bcoordinator\b|you are (?:now )?(?:the |a )?(?:new |next )?coordinator\b(?!['’]s))/i;
 
