@@ -53,7 +53,7 @@ Not sure? Choose small. It can grow later. [See every folder each one gets](http
 |---|---|
 | "Write this down: I want …" | Your wish becomes a step of the plan, and you get its number. That number never changes, and everybody uses it |
 | "I am brainstorming" | Nothing is decided while you think. Your ideas are kept by subject in `docs/brainstorm/`, with a mock to try if you ask |
-| "Draft the blueprint" | The whole talk is sorted into the blueprint, each decision with its reason, and you hear what is still missing |
+| "Draft the blueprint" | Your brainstorm is sorted into the blueprint, and only what you approve stands in it. "Draft what we discussed" does the same for one long talk |
 | "Start building" | The steps you agreed to are built, in the order of the plan. Before that, nothing is |
 | "You are the coordinator of this build" | For a big build: this session plans it and starts workers |
 | "Status" | Your page is brought up to date: what waits for you, what is done, what is being built and what comes next |

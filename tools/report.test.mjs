@@ -279,4 +279,11 @@ test('what the owner is brainstorming stands on his page, a subject each, and hi
   assert.match(reportProblems(p.root)[0], /is behind what the project says/);
   p.put('docs/brainstorm/The Engine.md', notes);
   assert.match(reportProblems(p.root)[0], /docs\/brainstorm\/The Engine\.md: a subject is <name>\.md in small letters/);
+  fs.rmSync(path.join(p.root, 'docs/brainstorm/The Engine.md'));
+  p.put('docs/brainstorm/colours.md', 'No title.\n');
+  assert.match(reportProblems(p.root)[0], /docs\/brainstorm\/colours\.md: its first line must be "# <title>"/);
+  fs.rmSync(path.join(p.root, 'docs/brainstorm/colours.md'));
+  p.put('docs/brainstorm/old.md/mock.html', '<p>a folder, whatever its name</p>');
+  makeReport(p.root);
+  assert.deepEqual([reportProblems(p.root), data(p.page()).pages.length], [[], 2]);
 });

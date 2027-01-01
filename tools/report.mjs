@@ -12,7 +12,7 @@ export const REPORT = 'docs/status-report.html';
 const BLUEPRINT = 'docs/blueprint.md';
 const PAGES = 'docs/pages';
 const TALKS = 'docs/brainstorm';   // what the owner is still thinking about, one file a subject: pages to read too
-const talks = (root) => (fs.existsSync(path.join(root, TALKS)) ? fs.readdirSync(path.join(root, TALKS)) : []).filter((f) => f.endsWith('.md') && f !== 'README.md').sort();
+const talks = (root) => (fs.existsSync(path.join(root, TALKS)) ? fs.readdirSync(path.join(root, TALKS), { withFileTypes: true }) : []).filter((e) => e.isFile() && e.name.endsWith('.md') && e.name !== 'README.md').map((e) => e.name).sort();
 const LOOK = path.join(path.dirname(fileURLToPath(import.meta.url)), 'report');
 const NOTHING = /^(nothing|none|not set)( yet)?\.?$/i;
 

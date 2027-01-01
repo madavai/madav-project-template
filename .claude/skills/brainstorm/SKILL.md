@@ -61,19 +61,24 @@ One turn of thinking: he asks, you answer, he chooses.
 - It stands beside its notes, in `docs/brainstorm/<subject>/`, with a `README.md` that says what each file is and how it is built and shown.
 - It is never product code, and nothing of the project reads it. The product is built anew from the blueprint.
 - It never pretends: what only looks real says so on the mock itself, and in the notes.
-- He tries it on a private link, which the notes name. The rules of `AGENTS.md` hold for it too: nothing of another company, and the Madav look.
+- He tries it on a private link, which the notes name. The rules of `AGENTS.md` hold for it too: nothing of another company is copied into it.
 
 ## When the session grows long
 
 - The memory check speaks: bring the notes fully up to date at once.
 - The handover is due, or the talk has become slow: finish the round and merge it. Then start the next session yourself (`create_session`, on this repository, from `main`, on your own model, its tags hold `brainstorm`).
   Its first message: "Carry on the brainstorm of <subject>. Read `docs/status.md` and `docs/brainstorm/<subject>.md`, then tell the owner in two lines where the thinking stands. You are the session he talks to."
-  Tell him its link in one line. If he writes to you after that, send his words on. Where a session cannot start one: the last part of the skill `handoff`.
+  Tell him its link in one line. If he writes to you after that, send his words on.
+  Where a session cannot start one (the last part of the skill `handoff` says when), give him that first message to paste into a new session.
+- **A coordinator** hands over by the skill `handoff`, as ever: the new coordinator finds the notes under "Read first" and carries the brainstorm on. Never a second session beside it.
 - A session that takes a brainstorm over reads the status file, the notes and the mock's `README.md`, and nothing else.
 
 ## When he says "Draft the blueprint"
 
-1. Read the notes back to him in a few lines: what is in, what you would leave for later, and what is still open. An open question stays open, never a guess.
-2. The skill `make-blueprint`, from the notes, never from memory of the talk: each kept idea goes to its chapter, and each of "Your words that hold" becomes a decision, read back to him (the skill `record-decision`).
-3. The Kind line becomes "- Kind: Brainstorm, drafted into the blueprint on <date>", and "Read first" leaves the status file. The file stays where it is.
+1. Only an open subject is drafted: one that says "drafted" is history. Several are open: ask which one.
+   Read its notes back to him in a few lines: what would go in, what you would leave for later, and what is still open. An open question stays open, never a guess.
+2. **Ask what goes in, as a selectable prompt, and wait.** Only what he says yes to is sorted. Nothing is written into the blueprint, the plan or the decisions before his answer.
+3. Then the skill `make-blueprint`, from the notes, never from memory of the talk: each idea he said yes to goes to its chapter.
+   Each of "Your words that hold" is read back to him first, and becomes a decision on his yes (the skill `record-decision`). A wish, or a word on how to work, is no decision.
+4. The Kind line becomes "- Kind: Brainstorm, drafted into the blueprint on <date>", the line under the title begins with "Drafted into the blueprint on <date>.", and "Read first" leaves the status file. The file stays where it is.
    The mock stays until he says it can go. The build never reads it.

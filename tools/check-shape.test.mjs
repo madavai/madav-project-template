@@ -107,4 +107,10 @@ test('a brainstorm keeps its notes short, and an open one is named in a status f
   assert.deepEqual(said(), [], 'a closed one stays in its folder, and no status file has to name it');
   write('docs/brainstorm/engine.md', notes('drafted into the blueprint on 3 March 2026', 'a line\n'.repeat(148)));
   assert.match(said()[0], /151 lines; the budget is 150/);
+  write('docs/brainstorm/engine.md', notes('open', `${'a'.repeat(301)}\n`));
+  write('docs/status.md', '# Status\n\nRead first: `docs/brainstorm/engine.md`\n');
+  assert.match(said()[0], /line 4: 301 characters; the budget is 300/);
+  write('docs/brainstorm/engine.md', notes('open'));
+  write('docs/brainstorm/old.md/mock.html', '<p>a folder, whatever its name</p>');
+  assert.deepEqual(said(), []);
 });

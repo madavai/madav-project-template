@@ -166,7 +166,7 @@ export function shapeProblems(root) {
   }
 
   // A brainstorm: its notes stay short, and an open one is named in a status file, so that a new session finds it.
-  for (const f of fs.existsSync(at('docs/brainstorm')) ? fs.readdirSync(at('docs/brainstorm')).filter((n) => n.endsWith('.md') && n !== 'README.md').sort() : []) {
+  for (const f of fs.existsSync(at('docs/brainstorm')) ? fs.readdirSync(at('docs/brainstorm'), { withFileTypes: true }).filter((e) => e.isFile() && e.name.endsWith('.md') && e.name !== 'README.md').map((e) => e.name).sort() : []) {
     const name = `docs/brainstorm/${f}`, text = read(at(name));
     sized(problems, name, text, BUDGET.brainstorm);
     if (/^- Kind: Brainstorm, open\s*$/m.test(text) && ![...pages].some((p) => read(at(p)).includes(name))) problems.push(`${name} is open, and no status file names it: write "Read first: \`${name}\`" under "Who coordinates".`);
