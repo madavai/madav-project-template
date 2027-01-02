@@ -138,10 +138,14 @@ test('another repository is read from a copy or by a helper, and never added to 
 
 test('a session that builds nothing of the product may have a second repository, and says so once', () => {
   const said = fs.readFileSync(path.join(root, '.claude/skills/another-repository/SKILL.md'), 'utf8');
-  for (const part of ['**A session that builds nothing of the product may have a second repository**, where the owner gave it for reference: a talk with him, a look-up, a brainstorm.', 'It says so once, never again, and carries on: it asks for no new session.',
-    'What is to be built from it is built in a session that has this repository alone.', '**A session that builds has one all the same**', 'Say so once (`AGENTS.md`, "Everyone") and stop at the next clean point.']) assert.ok(said.includes(part), part);
+  for (const part of ['**A session that builds nothing of the product, coordinates no build and reviews none may have a second repository**, where the owner gave it for reference: a talk with him, a look-up, a brainstorm.',
+    'Its locks are off. It says so once, never again, and carries on: it asks for no new session.', 'It still runs the set-up and the gate by hand', 'watches its own context window',
+    'What is to be built from it is built in a session that has this repository alone.', 'Nothing of a private repository goes into a public project without the owner\'s yes.',
+    '**A session that builds, coordinates or reviews has one all the same**, by mistake, because the owner gave it, or because the work must change both: the locks are off.',
+    'Say so once (`AGENTS.md`, "Everyone") and stop at the next clean point.', 'any other session by telling the owner.']) assert.ok(said.includes(part), part);
   assert.match(said, /^description: [^\n]*and when the owner gave this session a second repository\.$/m);
   const page = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
   assert.ok(page.includes('For a session that builds, choose that one repository alone') && page.includes('Where you only discuss or look something up, a second one does no harm.'));
-  assert.ok(kit.includes('For a session that builds, choose that one alone') && kit.includes('A session where you only discuss or look something up may have a second project.'));
+  for (const part of ['For a session that builds, choose that one alone', 'Where you only discuss or look something up, a second one does no harm. The session reads the rules by itself.', 'Then, where the session builds, start a new one with your project alone.',
+    'A session that builds and needs something from another project reads a copy of it', 'A session where you only discuss or look something up may have a second project.']) assert.ok(kit.includes(part), part);
 });
