@@ -16,6 +16,6 @@ The layout is in `CLAUDE.md`, under "Where things are". It is followed, never im
 5. **A new part, or anything new at the top of the repository, needs the owner's yes.** Ask it as a selectable prompt,
    the recommended option first, with what speaks for and against. Then add its line to "Where things are" and write the decision down (the skill `record-decision`).
    **A small app that has outgrown one folder** (several jobs, or several workers in each other's way): propose to the owner to make it a product of several parts.
-   The shape to follow is `tools/starters/product` in `madavai/madav-project-template`, read from a copy (the skill `another-repository`). It is a step of its own, and nothing new is built in it.
+   The shape to follow is `tools/starters/product` in `madavai/madav-project-template`. It is a step of its own, and nothing new is built in it.
 6. **Never** a second way of doing what a part already does, a folder outside the layout, or a file that belongs to another part.
 7. Then write the brief (the skill `write-brief`) or build. Run `node tools/check-shape.mjs` before you say where it landed.
