@@ -328,12 +328,13 @@ section { padding-top: calc(var(--section-gap) * 2); }
 <li data-at="docs/.nojekyll"><span class="r" style="--d:1"><code><svg><use href="#i-file-text"/></svg><span>.nojekyll</span></code><span class="what">set-up file for this guide’s web page</span></span></li>
 </ul></details></li>
 <li data-at=".claude/" class="part"><details open data-main><summary><span class="r" style="--d:0"><code><svg><use href="#i-folder-open"/></svg><span>.claude/</span></code><span class="what"><b>How the agents work</b> <span class="chip">For the agents</span></span></span></summary><ul>
-<li data-at=".claude/skills/"><details open><summary><span class="r" style="--d:1"><code><svg><use href="#i-folder-open"/></svg><span>skills/</span></code><span class="what">step-by-step procedures, 16 of them</span></span></summary><ul>
+<li data-at=".claude/skills/"><details open><summary><span class="r" style="--d:1"><code><svg><use href="#i-folder-open"/></svg><span>skills/</span></code><span class="what">step-by-step procedures, 17 of them</span></span></summary><ul>
 <li data-at=".claude/skills/start-project/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>start-project/SKILL.md</span></code><span class="what">sets up a new project</span></span></li>
 <li data-at=".claude/skills/adopt-template/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>adopt-template/SKILL.md</span></code><span class="what">brings a project you already have under these rules</span></span></li>
 <li data-at=".claude/skills/capture-observation/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>capture-observation/SKILL.md</span></code><span class="what">writes your wish into the plan</span></span></li>
 <li data-at=".claude/skills/make-blueprint/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>make-blueprint/SKILL.md</span></code><span class="what">makes the blueprint with you, and sorts your talk into it</span></span></li>
 <li data-at=".claude/skills/record-decision/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>record-decision/SKILL.md</span></code><span class="what">writes down what was decided, and why</span></span></li>
+<li data-at=".claude/skills/another-repository/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>another-repository/SKILL.md</span></code><span class="what">reads what is needed from another project, and keeps the locks on</span></span></li>
 <li data-at=".claude/skills/brainstorm/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>brainstorm/SKILL.md</span></code><span class="what">thinks with you before anything is decided, and keeps your ideas</span></span></li>
 <li data-at=".claude/skills/add-feature/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>add-feature/SKILL.md</span></code><span class="what">decides where a new feature goes, before it is built</span></span></li>
 <li data-at=".claude/skills/write-brief/SKILL.md"><span class="r" style="--d:2"><code><svg><use href="#i-file-text"/></svg><span>write-brief/SKILL.md</span></code><span class="what">writes the work order for a worker</span></span></li>
@@ -1208,7 +1209,7 @@ details p { padding-bottom: var(--space-4); max-width: 46em; color: var(--text-2
 
   // ---- Checks and locks
   const LOCKS = [
-    ['check', 'The sign that the locks are on', 'When a session starts', 'Tells the session that its locks run. A session that does not get this sign must tell you. It mostly happens when a second project was opened in the same session. Then start a new session with your project alone.'],
+    ['check', 'The sign that the locks are on', 'When a session starts', 'Tells the session that its locks run. A session that does not get this sign must tell you. It mostly happens when a second project was opened in the same session. Then start a new session with your project alone. A session that needs something from another project reads a copy of it, and never adds it.'],
     ['settings', 'The set-up', 'When a session starts', 'Installs what the project needs, on any computer and any account.'],
     ['shield-check', 'The gate', 'When a session wants to finish', 'Runs the checks. If one fails, the session is sent back to mend it. If it cannot, it must tell you plainly.'],
     ['layers', 'The shape check', 'As part of the gate', 'Finds files that grew too long, folders in the wrong place, parts that reach into each other, unfinished steps, a status report that is behind, JavaScript where your project is TypeScript, and colours that are not the theme’s.'],
