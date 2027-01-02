@@ -61,7 +61,6 @@ One turn of thinking: he asks, you answer, he chooses.
 - It stands beside its notes, in `docs/brainstorm/<subject>/`, with a `README.md` that says what each file is and how it is built and shown.
 - It is never product code, and nothing of the project reads it. The product is built anew from the blueprint.
 - It never pretends: what only looks real says so on the mock itself, and in the notes.
-- What it needs from another repository, such as the House theme, is read from a copy (the skill `another-repository`).
 - He tries it on a private link, which the notes name. The rules of `AGENTS.md` hold for it too: nothing of another company is copied into it.
 
 ## When the session grows long

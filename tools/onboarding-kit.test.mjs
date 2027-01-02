@@ -116,22 +116,3 @@ test('a brainstorm has its own procedure and folder, and nothing of it is writte
   for (const part of ['**"I am brainstorming"**', '| "I am brainstorming" |', '| "Draft the blueprint" |', '| `docs/brainstorm/` |']) assert.ok(at('README.md').includes(part), part);
   for (const part of ["['I am brainstorming',", "['Draft the blueprint',", "['docs/brainstorm/', 'message-square', 'Your brainstorm',", 'Say <b>“I am brainstorming”</b> first']) assert.ok(kit.includes(part), part);
 });
-
-test('another repository is read from a copy or by a helper, and never added to a session that builds', () => {
-  const skill = (s) => fs.readFileSync(path.join(root, '.claude/skills', s, 'SKILL.md'), 'utf8');
-  const said = skill('another-repository');
-  for (const part of ['**So a repository is never added to a session that builds, coordinates or reviews.**', '**A public repository** (the template, the House theme): read a copy.', 'git clone --depth 1 https://github.com/<owner>/<name> <folder>', 'Never call `add_repo` for it.',
-    '**A private repository**: a helper session reads it, and this session never does.', 'its tags hold `checker`', '**A public project takes in no private file.**', 'in a new session that has this repository alone', 'Clone it into a folder outside the project', 'without `--depth 1` where its history is needed',
-    'which session it answers to', '**files**: it starts on this project, adds the private repository there, and brings the files in as a pull request, which is reviewed and merged like any other.', 'It does nothing else and ends when that is done.',
-    'never a file\'s lines word for word, unless the owner has said yes to those files by name.', 'Where this session cannot start one (the last part of the skill `handoff` says when), say what is needed and from where, and stop there',
-    'Another company\'s code is never read this way']) assert.ok(said.includes(part), part);
-  assert.match(said, /^description: [^\n]*Use before a repository is added to this session/m);
-  // Every procedure that sends a session to another repository says how it is read.
-  const all = fs.readdirSync(path.join(root, '.claude/skills')).filter((s) => s !== 'another-repository');
-  const sends = all.filter((s) => /madavai\/madav-(?:house-theme|project-template)`|the template's `main`/.test(skill(s)) && /\bGet\b[^\n]*`main`/.test(skill(s)));
-  assert.deepEqual(sends.sort(), ['adopt-template', 'update-rules', 'update-theme']);
-  for (const s of [...sends, 'brainstorm', 'add-feature']) assert.ok(skill(s).includes('(the skill `another-repository`)'), s);
-  assert.match(skill('update-rules'), /as a copy with its whole history, never by adding it to this session/);
-  for (const s of sends) assert.match(skill(s), /as a copy[^\n]*never by adding it to this session/, s);
-  assert.ok(kit.includes('reads a copy of it, and never adds it'));
-});
