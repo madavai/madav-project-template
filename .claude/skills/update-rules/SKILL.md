@@ -9,7 +9,7 @@ The rulebook is changed in one place only: the template repository `madavai/mada
 A project never edits `AGENTS.md` by hand. It takes the template's copy in with this procedure.
 
 1. If this repository is the template itself, stop and say so.
-2. Get the template's `main`. If this session cannot reach that repository, say so and stop. Never rebuild the rulebook from memory.
+2. Get the template's `main` as a copy with its whole history, never by adding it to this session (the skill `another-repository`). If this session cannot reach that repository, say so and stop. Never rebuild the rulebook from memory.
 3. If `CLAUDE.md` does not start with the line `@AGENTS.md`, this project has not taken the rulebook in yet. Say so and stop: the first time needs a brief of its own, because the project's old working rules have to move out.
 4. Compare `AGENTS.md` with the template's. If they are the same, say the rulebook is up to date. If not, tell the owner in a few plain lines what changes (rules added, removed, reworded), then replace the file with the template's, word for word.
 5. Go through each file under the template's `.claude/`, `tools/` and `.github/workflows/`, with the template's whole history at hand (a full clone, not a shallow one).

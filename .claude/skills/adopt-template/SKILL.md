@@ -9,7 +9,7 @@ For a project made from the template, use `start-project`. For one that already 
 If this repository is the template itself, stop and say so.
 
 1. **Start at a clean point**: the work in hand is merged or pushed. Work on a branch of your own, as one pull request. Nothing of the product changes, and no file of the project is moved.
-2. **Get `main` of `madavai/madav-project-template`.** If this session cannot reach it, say so and stop. Never rebuild it from memory.
+2. **Get `main` of `madavai/madav-project-template`**, as a copy, never by adding it to this session (the skill `another-repository`). If this session cannot reach it, say so and stop. Never rebuild it from memory.
 3. **Bring in what the project lacks**: `AGENTS.md`, `.claude/skills/`, `.claude/agents/`, `.claude/rules/house-theme.md`, `.claude/after-compact.md`, `tools/` and `.github/workflows/checks.yml`.
    Leave out `tools/starters/`, `tools/start.mjs`, `tools/start.test.mjs` and `tools/onboarding-kit.test.mjs`: they are for a new project only.
    Bring the skill `reference-pages` only to a product of several parts. Details it already has stay where they are, and "Where things are" names the place.
